@@ -42,9 +42,9 @@ export const GUIDES = [
   },
   {
     slug: "reading-inspection-reports",
-    title: "Making Sense of Inspection Reports",
-    summary: "How to use what HIQA found to compare homes and ask informed questions.",
-    lastChecked: "2026-11-25",
+    title: "Understanding Inspection Reports",
+    summary: "How to read a HIQA inspection report, and how ClearCare shows what it found.",
+    lastChecked: "2026-11-29",
     photo: "/home/report.jpg",
     // Keep her glasses and the documents she is holding.
     photoFocus: "object-[50%_45%]",

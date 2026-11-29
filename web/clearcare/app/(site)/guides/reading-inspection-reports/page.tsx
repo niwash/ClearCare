@@ -3,8 +3,8 @@ import { JudgementIcon } from "@/components/centre/judgement-icon";
 import { GuideEnding } from "@/components/guides/guide-ending";
 import { guideMetadata } from "@/components/guides/guide-header";
 import { GuideHero } from "@/components/guides/guide-hero";
+import { ImageViewer } from "@/components/guides/image-viewer";
 import { ChecklistBox, ChecklistIntro, StageProgress } from "@/components/guides/question-checklist";
-import { StepTracker } from "@/components/guides/step-tracker";
 import type { Judgement } from "@/lib/centres";
 import { CENTRE_SECTION_TITLES } from "@/lib/centre-record";
 import { getGuide } from "@/lib/guides";
@@ -30,6 +30,14 @@ const JUDGEMENTS: { judgement: Judgement; label: string; meaning: string }[] = [
     meaning: "The requirement was largely met, but some improvement was needed.",
   },
   { judgement: "not-compliant", label: "Not Compliant", meaning: "The requirement was not met and action was needed." },
+  // Not one of HIQA's judgements but ClearCare's mark, in its words for it (JUDGEMENT_MEANINGS,
+  // components/centre/judgement-icon.tsx; the glossary), as the grid of judgements shows it (CCARE-325).
+  {
+    judgement: "not-assessed",
+    label: "Not assessed",
+    meaning:
+      "The inspection didn’t look at this regulation. This doesn’t mean it was met or not. This is ClearCare’s mark, not one of HIQA’s judgements.",
+  },
 ];
 
 const QUESTIONS = [
@@ -41,8 +49,8 @@ const QUESTIONS = [
 
 // The steps, for the tracker; the titles are the cards' own.
 const STEPS = [
-  "Start with the basic information",
-  "Understand how ClearCare shows the judgements",
+  "Start with the report’s basic information",
+  "How ClearCare shows the judgements",
   "Read why the inspector made each judgement",
   "Check for repeating issues and follow-ups",
   "Read how the provider will address discovered issues",
@@ -65,34 +73,209 @@ const CHECKLIST = [
   "Use the report to prepare questions—not to create a simple ranking of homes.",
 ];
 
+// Side by side (CCARE-325): a part of a real HIQA report, and the same thing on ClearCare, so a
+// reader can match what they see in a report to what the site shows. All from one home's
+// inspections, Regulation 17: Premises, judged Not compliant on 3 October 2025 and again on 17 April
+// 2026. The home's name, its provider and a named part of the building are blacked out, on both
+// sides, so the guide doesn't single out a home. The report parts are cropped from the PDFs, the
+// ClearCare parts captured from the home's tabs; a red outline marks the part each step is about.
+// HIQA is credited under each part of a report.
+type Picture = { src: string; width: number; height: number; alt: string };
+// A tab's name, as the guide names every tab: in bold (CCARE-325).
+function Tab({ section }: { section: keyof typeof CENTRE_SECTION_TITLES }) {
+  return <strong>{CENTRE_SECTION_TITLES[section]}</strong>;
+}
+
+type ComparisonProps = { hiqa: Picture; clearcare: Picture; hiqaNote: string; clearcareNote: ReactNode };
+
+const PICTURES = "/guides/inspection-reports";
+const HIQA_CREDIT = "Source: HIQA inspection report.";
+
+const COMPARE = {
+  judgements: {
+    hiqa: {
+      src: `${PICTURES}/step2-hiqa-judgements.png`,
+      width: 1351,
+      height: 1099,
+      alt: "The table of judgements at the end of a HIQA inspection report: each regulation with Compliant, Substantially compliant or Not compliant. Regulation 17: Premises, outlined, is Not compliant.",
+    },
+    hiqaNote: "The table of judgements in Appendix 1, near the end of the report",
+    clearcare: {
+      src: `${PICTURES}/step2-clearcare-judgements.png`,
+      width: 1484,
+      height: 368,
+      alt: "ClearCare's key of symbols for Compliant, Substantially compliant, Not compliant and Not assessed, and the same inspection on a home's Inspection history tab, with Premises outlined beside its Not compliant symbol.",
+    },
+    clearcareNote: (
+      <>
+        The key of symbols, and the same inspection on the <Tab section="inspections" /> tab
+      </>
+    ),
+  },
+  finding: {
+    hiqa: {
+      src: `${PICTURES}/step3-hiqa-finding.png`,
+      width: 1381,
+      height: 495,
+      alt: "A finding in a HIQA report: under Regulation 9: Residents' rights, the inspector writes that residents could not always choose when to get up, as some reported delays with morning personal care. Judgment: Substantially compliant, outlined.",
+    },
+    hiqaNote: "What the inspector found, then the judgement it led to",
+    clearcare: {
+      src: `${PICTURES}/step3-clearcare-finding.png`,
+      width: 1576,
+      height: 771,
+      alt: "The same finding on ClearCare's Issues found tab: Residents' rights, Regulation 9, Substantially compliant, with the inspector's words quoted and the page of the report they are on. The judgement from that inspection, Substantially compliant, is outlined.",
+    },
+    clearcareNote: (
+      <>
+        The same finding, in the inspector&apos;s words, on the <Tab section="issues-found" /> tab
+      </>
+    ),
+  },
+  repeat: {
+    hiqa: {
+      src: `${PICTURES}/step4-hiqa-repeat.png`,
+      width: 1354,
+      height: 613,
+      alt: "Regulation 17: Premises in the tables of two HIQA inspection reports, from 3 October 2025 and 17 April 2026. It is Not compliant in both.",
+    },
+    hiqaNote: "The same regulation in two reports, one after the other",
+    clearcare: {
+      src: `${PICTURES}/step4-clearcare-repeat.png`,
+      width: 1405,
+      height: 197,
+      alt: "The Premises row on ClearCare's Inspection history tab, with a symbol for each inspection from September 2023 to April 2026: Substantially compliant four times, not looked at once, then Not compliant in October 2025 and April 2026.",
+    },
+    clearcareNote: (
+      <>
+        Every inspection of that regulation in one row, on the <Tab section="inspections" /> tab
+      </>
+    ),
+  },
+  response: {
+    hiqa: {
+      src: `${PICTURES}/step5-hiqa-response.png`,
+      width: 1394,
+      height: 975,
+      alt: "The compliance plan in a HIQA report. Under Regulation 17: Premises, Not Compliant, the home lists what it will do, such as a maintenance plan, repainting, repairing wardrobes and replacing worn equipment. The name of a part of the building is blacked out.",
+    },
+    hiqaNote: "The home's compliance plan, at the end of the report",
+    clearcare: {
+      src: `${PICTURES}/step5-clearcare-response.png`,
+      width: 1572,
+      height: 1574,
+      alt: "The same plan on ClearCare's How the home responded tab: Premises, Regulation 17, found 3 October 2025, Not compliant again, and under it what the home said it would do. The name of a part of the building is blacked out.",
+    },
+    clearcareNote: (
+      <>
+        The same plan on the <Tab section="how-the-home-responded" /> tab
+      </>
+    ),
+  },
+} satisfies Record<string, ComparisonProps>;
+
+// Side by side from desktop width, the report on the left, now that the sections take the page's
+// whole width; one under the other on narrower screens, where side by side each would be too narrow
+// for a report's words to be read. Each opens full size when selected.
+function Comparison({ hiqa, clearcare, hiqaNote, clearcareNote }: ComparisonProps) {
+  return (
+    <div className="grid items-start gap-5 lg:grid-cols-2 lg:gap-6">
+      <figure className="flex flex-col gap-2">
+        <span className="text-sm font-bold tracking-wider text-ink-muted uppercase">In a HIQA report</span>
+        <ImageViewer {...hiqa} priority={false} />
+        <figcaption className="flex flex-col gap-0.5 text-sm">
+          <span>{hiqaNote}</span>
+          <span className="text-ink-muted">{HIQA_CREDIT}</span>
+        </figcaption>
+      </figure>
+      <figure className="flex flex-col gap-2">
+        <span className="text-sm font-bold tracking-wider text-(--step) uppercase">On ClearCare</span>
+        <ImageViewer {...clearcare} priority={false} />
+        <figcaption className="text-sm">{clearcareNote}</figcaption>
+      </figure>
+    </div>
+  );
+}
+
 function Prose({ children }: { children: ReactNode }) {
   return <div className="flex max-w-3xl flex-col gap-3 leading-relaxed">{children}</div>;
 }
 
-// One step of the guide as a card, open (CCARE-325), so the tracker beside the steps can follow
-// them as they are read; they once opened one at a time (CCARE-164). The same card as the steps of
-// The Process for Getting Long-Term Care: its number in a disc, a soft fade of the colour from its
-// corner (plain in the adult-centred design), and clear of the tracker's bar when jumped to.
+// One part of the guide as a plain section across the page's whole width (CCARE-325), headed by its
+// title and parted from the one before by a line, rather than a numbered step in a card beside a
+// tracker, so its words and pictures have the room. They once opened one at a time (CCARE-164).
 function Step({ number, children }: { number: number; children: ReactNode }) {
   return (
-    <li
+    <section
       id={`step-${number}`}
-      className="flex scroll-mt-[calc(var(--header-offset)+6rem)] flex-col gap-4 rounded-2xl border border-line bg-linear-to-br from-(--step)/8 to-surface to-40% p-5 shadow-sm md:p-6 lg:scroll-mt-[calc(var(--header-offset)+1.5rem)] adult:bg-none adult:bg-surface adult:shadow-none"
+      aria-labelledby={`step-${number}-h`}
+      className="flex scroll-mt-[calc(var(--header-offset)+1.5rem)] flex-col gap-4 border-t border-line pt-8 first:border-t-0 first:pt-0"
     >
-      <div className="flex items-center gap-4">
-        <span
-          aria-hidden
-          className="grid size-10 shrink-0 place-items-center rounded-full bg-(--step) font-heading text-lg font-semibold text-on-step shadow-md md:size-12 md:text-xl adult:shadow-none"
-        >
-          {number}
-        </span>
-        <h2 className="font-heading text-xl font-semibold text-(--step) md:text-2xl">
-          <span className="sr-only">Step {number}: </span>
-          {STEPS[number - 1]}
-        </h2>
-      </div>
+      <h2 id={`step-${number}-h`} className="font-heading text-2xl font-semibold md:text-3xl">
+        {STEPS[number - 1]}
+      </h2>
       {children}
-    </li>
+    </section>
+  );
+}
+
+// The tabs of a home's page on ClearCare, each in its tab's colour (centreTabs, lib/centre-record.ts)
+// and with what it shows in the words of its own page, so a reader knows where each part of a
+// report ends up (CCARE-325).
+const TABS: { label: string; band: string; shows: string }[] = [
+  {
+    label: "Overview",
+    band: "bg-page",
+    shows: "The home at a glance: what has changed lately, about the home, and what it offers, such as its types of care, rooms, activities and facilities.",
+  },
+  {
+    label: CENTRE_SECTION_TITLES["issues-found"],
+    band: "bg-tint-gold",
+    shows: "The findings from the home's reports most worth reading first, in the inspector's or the home's own words.",
+  },
+  {
+    label: CENTRE_SECTION_TITLES["how-the-home-responded"],
+    band: "bg-tint-sage",
+    shows: "For each issue found: what the inspector found, what the home said it would do, and how it was judged the next time it was inspected.",
+  },
+  {
+    label: CENTRE_SECTION_TITLES.inspections,
+    band: "bg-band",
+    shows: "What has happened at the home over time, such as each inspection and changes to its registration, and how each regulation it has fallen short on was judged at every inspection.",
+  },
+  {
+    label: CENTRE_SECTION_TITLES["what-to-ask"],
+    band: "bg-tint-blue",
+    shows: "Questions to take with you when you visit or call the home, to print or keep on your phone.",
+  },
+];
+
+// The first section: the tabs, each a tab shape sitting on the line under it, as on a home's page,
+// with what it shows beside it from tablet width and under it on phones.
+function TabsSection() {
+  return (
+    <section aria-labelledby="tabs-h" className="flex flex-col gap-4">
+      <h2 id="tabs-h" className="font-heading text-2xl font-semibold md:text-3xl">
+        How ClearCare summarises reports
+      </h2>
+      {/* Lines of even length, so no word or two is left alone on the last (CCARE-325). */}
+      <p className="leading-relaxed text-balance">
+        Each home on ClearCare has five tabs. They set out what HIQA&apos;s inspection reports say about the home in
+        different ways:
+      </p>
+      <dl className="flex flex-col gap-4 md:gap-3">
+        {TABS.map((tab) => (
+          <div key={tab.label} className="flex flex-col gap-2 border-b border-ink/30 md:flex-row md:items-end md:gap-6">
+            <dt className="shrink-0 md:w-60">
+              <span className={`inline-flex rounded-t-xl border border-b-0 border-ink/40 px-4 py-2 font-semibold ${tab.band}`}>
+                {tab.label}
+              </span>
+            </dt>
+            <dd className="pb-2 leading-relaxed text-balance">{tab.shows}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 
@@ -101,24 +284,20 @@ export default function ReadingInspectionReportsGuide() {
     <>
       <GuideHero guide={guide} />
 
-      {/* The steps with a tracker that stays in view as they scroll, as in the other guides
-          (CCARE-325): beside them from desktop width, a bar under the header above them on smaller
-          screens until they end. The quick checklist follows the steps, to tick through. */}
-      <div style={BRAND} className="grid gap-4 lg:grid-cols-[15rem_1fr] lg:gap-8">
-        <div className="sticky top-(--header-offset) z-10 -mx-4 border-b border-line bg-page/95 px-4 py-2 backdrop-blur md:-mx-8 md:px-8 lg:top-[calc(var(--header-offset)+1.5rem)] lg:mx-0 lg:self-start lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-          <StepTracker
-            items={STEPS.map((title, index) => ({ id: `step-${index + 1}`, title }))}
-            label="Where you are in the steps"
-            coloured={false}
-          />
-        </div>
-        <div className="flex flex-col gap-4">
-      <ol className="flex flex-col gap-4">
+      {/* The sections one after another, then the quick checklist to tick through (CCARE-325). */}
+      <div style={BRAND} className="flex flex-col gap-10">
+      <div className="flex flex-col gap-8">
+        <TabsSection />
         <Step number={1}>
           <Prose>
             <p>
-              Find the nursing home or centre name, the inspection date, and whether the inspection was announced or
-              unannounced. You can find these on the first page of the report.
+              On the first page of a HIQA report, find the nursing home or centre name, the inspection date, and
+              whether the inspection was announced or unannounced.
+            </p>
+            <p>
+              On ClearCare, the home&apos;s name is at the top of its page, and its <Tab section="inspections" /> tab
+              lists each inspection with its date, whether it was announced, and a link to the full report on
+              HIQA&apos;s website while HIQA still has it online.
             </p>
           </Prose>
         </Step>
@@ -126,10 +305,10 @@ export default function ReadingInspectionReportsGuide() {
         <Step number={2}>
           <Prose>
             <p>
-              HIQA uses judgement labels to show how the service met the relevant requirement at the time of inspection
-              (<Cite reference={REFS.hiqaFramework} />).
-              ClearCare shows every label with its own symbol, so you can spot them at a glance on a home’s{" "}
-              <strong>{CENTRE_SECTION_TITLES.inspections}</strong> tab. Common labels include:
+              HIQA uses judgements to show how the service met the relevant requirement at the time of
+              inspection<Cite reference={REFS.hiqaFramework} />.
+              ClearCare shows every judgement with its own symbol, so you can spot them at a glance on a home’s{" "}
+              <strong>{CENTRE_SECTION_TITLES.inspections}</strong> tab. Its symbols are:
             </p>
             <ul className="divide-y divide-line-soft rounded-lg border border-line bg-surface">
               {JUDGEMENTS.map(({ judgement, label, meaning }) => (
@@ -145,26 +324,26 @@ export default function ReadingInspectionReportsGuide() {
               ))}
             </ul>
             <p>
-              Always read the exact wording and context in the report. Do not treat one label as a complete summary of
+              Always read the exact wording and context in the report. Do not treat one judgement as a complete summary of
               every aspect of a home’s care.
             </p>
             <p className="text-sm text-ink-muted">
-              These are ClearCare&apos;s plain words for HIQA&apos;s labels. HIQA&apos;s own definitions are in its
-              assessment-judgment framework (<Cite reference={REFS.hiqaFramework} />), and inspectors judge homes against
-              its National Standards (<Cite reference={REFS.hiqaStandards} />) as well as the regulations.
+              These are ClearCare&apos;s plain words for HIQA&apos;s judgements. HIQA&apos;s own definitions are in its
+              assessment-judgment framework<Cite reference={REFS.hiqaFramework} />, and inspectors judge homes against
+              its National Standards<Cite reference={REFS.hiqaStandards} /> as well as the regulations.
             </p>
           </Prose>
+          <Comparison {...COMPARE.judgements} />
         </Step>
 
         <Step number={3}>
           <Prose>
             <p>
               The findings section explains why inspectors reached a judgement. Look for specific observations, records
-              reviewed, risks identified, and whether an issue was corrected during the inspection. For example, a report
-              may describe fire doors or evacuation plans, maintenance problems, infection-control concerns, care-plan
-              gaps, incident notifications, staffing or training, or residents’ rights and activities.
+              reviewed, risks identified, and whether an issue was corrected during the inspection.
             </p>
           </Prose>
+          <Comparison {...COMPARE.finding} />
         </Step>
 
         <Step number={4}>
@@ -176,25 +355,36 @@ export default function ReadingInspectionReportsGuide() {
               without checking the available context.
             </p>
             <p>
-              On ClearCare, a home’s <strong>{CENTRE_SECTION_TITLES.inspections}</strong> page shows each regulation’s
-              result at every inspection we have, side by side.
+              On ClearCare, a home’s <strong>{CENTRE_SECTION_TITLES.inspections}</strong> tab shows, side by side, how
+              each regulation it has fallen short on was judged at every inspection we have, and lists the regulations
+              it was always found to meet.
             </p>
           </Prose>
+          <Comparison {...COMPARE.repeat} />
         </Step>
 
         <Step number={5}>
           <Prose>
+            {/* From the reports' own compliance plans (CCARE-325): each regulation not fully met, how the
+                provider will comply, and a date, set by the inspector where the risk is high; and HIQA's
+                note where a plan "does not adequately assure the Chief Inspector". */}
             <p>
-              A provider may set out actions it intends to take in a compliance plan. Keep that response distinct from
-              the inspector’s judgement: a promise or planned action is not proof that the issue was later resolved. Look
-              for evidence in a subsequent report where available.
+              At the end of each report is the provider&apos;s compliance plan. The provider is the company or
+              organisation that runs the home. For each regulation it didn&apos;t fully meet, the plan sets out what it
+              will do to put things right, and a date to have it done by. Where the risk is high, the inspector sets
+              that date.
             </p>
             <p>
-              On ClearCare, a home’s <strong>{CENTRE_SECTION_TITLES["how-the-home-responded"]}</strong> page takes the findings
-              worth reading first and sets out what the inspector found, what the home said it would do, and how the
-              regulation was judged when it was next checked.
+              Read the plan as a promise, not proof. HIQA may add a note that a plan doesn&apos;t give enough assurance
+              that the home will comply. Whether the work was done only shows at a later inspection, so check the next
+              report where there is one.
+            </p>
+            <p>
+              On ClearCare, a home&apos;s <Tab section="how-the-home-responded" /> tab puts each plan between what the
+              inspector found and how the regulation was judged at the next inspection.
             </p>
           </Prose>
+          <Comparison {...COMPARE.response} />
         </Step>
 
         <Step number={6}>
@@ -207,7 +397,7 @@ export default function ReadingInspectionReportsGuide() {
             </ul>
           </Prose>
         </Step>
-      </ol>
+      </div>
 
         <section
           aria-labelledby="checklist-h"
@@ -232,7 +422,6 @@ export default function ReadingInspectionReportsGuide() {
             ))}
           </ul>
         </section>
-        </div>
       </div>
 
       {/* The one thing to remember, set apart in the brand colour. */}
@@ -242,7 +431,7 @@ export default function ReadingInspectionReportsGuide() {
         </h2>
         <p className="text-ink md:text-lg">
           Read the inspection date, judgement and supporting evidence together. Use the report to understand
-          documented findings and prepare informed questions, rather than relying on a single label to make a
+          documented findings and prepare informed questions, rather than relying on a single judgement to make a
           decision.
         </p>
       </section>

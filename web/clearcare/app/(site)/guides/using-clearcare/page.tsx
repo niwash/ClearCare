@@ -70,9 +70,9 @@ const STEPS: Step[] = [
   },
   {
     question: "Do you want to make sense of inspection reports?",
-    title: "Read Making Sense of Inspection Reports",
-    detail: "How to use what HIQA found to compare homes and ask informed questions, and how ClearCare shows it.",
-    link: { href: "/guides/reading-inspection-reports", label: "Open Making Sense of Inspection Reports" },
+    title: "Read Understanding Inspection Reports",
+    detail: "How to read a HIQA inspection report, and how ClearCare shows what it found.",
+    link: { href: "/guides/reading-inspection-reports", label: "Open Understanding Inspection Reports" },
   },
   {
     title: "Search for the home",

@@ -273,7 +273,8 @@ function RegulationCard({ regulation, accent }: { regulation: RegulationListing;
             <>
               {" "}
               <span className="text-base text-ink-muted">
-                (as amended by <Cite reference={REFS[guide.amendedBy]} />)
+                (as amended by {REFS[guide.amendedBy].cite}
+                <Cite reference={REFS[guide.amendedBy]} />)
               </span>
             </>
           )}
@@ -310,7 +311,7 @@ function RegulationCard({ regulation, accent }: { regulation: RegulationListing;
         <div className="flex flex-col gap-1.5">
           <p className="text-lg leading-relaxed">{regulation.summary}</p>
           <p className="text-sm text-ink-muted">
-            Our summary of the regulation (<Cite reference={REFS.careRegulations} />). It isn&apos;t
+            Our summary of the regulation<Cite reference={REFS.careRegulations} />. It isn&apos;t
             inspected, so HIQA doesn&apos;t describe it.
           </p>
         </div>
@@ -346,14 +347,19 @@ function Attribution({ quote }: { quote: RegulationQuote }) {
   if (quote.kind === "standard") {
     return (
       <>
-        National Standard {quote.standard} (<Cite reference={REFS.hiqaStandards} />), which HIQA assesses
-        this regulation against (<Cite reference={REFS.hiqaFramework} />)
+        {/* Both citations at the end: straight after the standard's number, "1.1" and a raised 3 would
+            read as "1.13". */}
+        National Standard {quote.standard}, which HIQA assesses this regulation against
+        <Cite reference={REFS.hiqaStandards} />
+        <sup>,</sup>
+        <Cite reference={REFS.hiqaFramework} />
       </>
     );
   }
   return (
     <>
-      A question HIQA&apos;s inspectors ask about this regulation (<Cite reference={REFS.hiqaFramework} />)
+      A question HIQA&apos;s inspectors ask about this regulation
+      <Cite reference={REFS.hiqaFramework} />
     </>
   );
 }
