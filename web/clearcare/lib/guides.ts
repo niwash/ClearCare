@@ -42,7 +42,7 @@ export const GUIDES = [
   },
   {
     slug: "reading-inspection-reports",
-    title: "Making Sense of a HIQA Inspection Report",
+    title: "Making Sense of Inspection Reports",
     summary: "How to use what HIQA found to compare homes and ask informed questions.",
     lastChecked: "2026-11-25",
     photo: "/home/report.jpg",

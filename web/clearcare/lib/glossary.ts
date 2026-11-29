@@ -44,7 +44,7 @@ export type GlossaryGroup = {
   terms: GlossaryTerm[];
 };
 
-const READING_REPORTS: GlossaryLink = { href: "/guides/reading-inspection-reports", label: "Making Sense of a HIQA Inspection Report" };
+const READING_REPORTS: GlossaryLink = { href: "/guides/reading-inspection-reports", label: "Making Sense of Inspection Reports" };
 const fairDeal = (section: string): GlossaryLink => ({ href: `/guides/fair-deal#${section}`, label: "Fair Deal Explained" });
 
 export const GLOSSARY: GlossaryGroup[] = [
