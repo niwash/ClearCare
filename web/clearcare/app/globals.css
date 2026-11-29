@@ -893,6 +893,11 @@ gmp-advanced-marker:focus-visible,
     display: none !important;
   }
 
+  /* A page's banner prints without its wash of colour (CCARE-325). */
+  .welcome-band {
+    background: none !important;
+  }
+
   /* Every closed section prints open: a home's stories (How the home responded), a finding's full
      passage, and the guides' sections below. */
   details::details-content {

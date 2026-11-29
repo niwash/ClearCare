@@ -4,7 +4,7 @@ import { GuideEnding } from "@/components/guides/guide-ending";
 import { guideMetadata } from "@/components/guides/guide-header";
 import { GuideHero } from "@/components/guides/guide-hero";
 import { stepColour, stepId } from "@/components/guides/process-diagram";
-import { ChecklistBox, ChecklistIntro, StageProgress } from "@/components/guides/question-checklist";
+import { ChecklistBox, ChecklistIntro, PrintedOn, StageProgress } from "@/components/guides/question-checklist";
 import { StepTracker } from "@/components/guides/step-tracker";
 import { Placeholder } from "@/components/placeholder/placeholder";
 import { ShowHide } from "@/components/ui/chevron";
@@ -282,14 +282,17 @@ export default function LongTermCareChecklistGuide() {
           the header above them on smaller screens until they end. One step to a row, so the one
           being read is always clear. */}
       <div className="grid gap-4 lg:grid-cols-[15rem_1fr] lg:gap-8">
-        <div className="sticky top-(--header-offset) z-10 -mx-4 border-b border-line bg-page/95 px-4 py-2 backdrop-blur md:-mx-8 md:px-8 lg:top-[calc(var(--header-offset)+1.5rem)] lg:mx-0 lg:self-start lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+        <div className="print:hidden sticky top-(--header-offset) z-10 -mx-4 border-b border-line bg-page/95 px-4 py-2 backdrop-blur md:-mx-8 md:px-8 lg:top-[calc(var(--header-offset)+1.5rem)] lg:mx-0 lg:self-start lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
           <StepTracker
             items={STAGES.map((stage, index) => ({ id: stepId(index + 1), title: stage.short ?? stage.title }))}
             label="Where you are in the steps"
           />
         </div>
         <div className="flex flex-col gap-4">
-        <ChecklistIntro />
+        {/* Printable (CCARE-325): on paper, each step's questions with their boxes, ticked or not, and
+            the answers open, under the guide's title and the day it was printed. */}
+        <ChecklistIntro printLabel="Print checklist" />
+        <PrintedOn />
         <ol className="flex flex-col gap-4">
         {STAGES.map((stage, index) => {
           return (
@@ -301,7 +304,7 @@ export default function LongTermCareChecklistGuide() {
               key={stage.title}
               id={stepId(index + 1)}
               style={stepColour(index + 1)}
-              className="flex scroll-mt-[calc(var(--header-offset)+6rem)] flex-col gap-4 rounded-2xl border border-line bg-linear-to-br from-(--step)/8 to-surface to-40% p-5 shadow-sm md:p-6 lg:scroll-mt-[calc(var(--header-offset)+1.5rem)] adult:bg-none adult:bg-surface adult:shadow-none"
+              className="flex scroll-mt-[calc(var(--header-offset)+6rem)] flex-col gap-4 rounded-2xl border border-line print:bg-none print:bg-white bg-linear-to-br from-(--step)/8 to-surface to-40% p-5 shadow-sm md:p-6 lg:scroll-mt-[calc(var(--header-offset)+1.5rem)] adult:bg-none adult:bg-surface adult:shadow-none"
             >
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 {/* Its number in the step's colour, as in The Process for Getting Long-Term Care. */}
@@ -321,14 +324,14 @@ export default function LongTermCareChecklistGuide() {
                 {stage.questions.map(({ question, answer }) => (
                   // A box to tick beside each question, outside the part that opens, so ticking it
                   // doesn't open it too. A ticked question's words turn muted.
-                  <li key={question} className="group/q flex items-start pl-1">
+                  <li key={question} className="group/q flex items-start pl-1 print:break-inside-avoid">
                     <ChecklistBox question={question} />
                     {/* "Show" or "Hide" as well as the arrow, as in the inspection report guide, so it is
                         clear each question opens. */}
                     <details className="group min-w-0 flex-1">
                       <summary className="flex cursor-pointer list-none items-start justify-between gap-4 py-3 pr-4 pl-1 group-has-[input:checked]/q:text-ink-muted [&::-webkit-details-marker]:hidden">
                         {question}
-                        <ShowHide className="mt-0.5" />
+                        <ShowHide className="mt-0.5 print:hidden" />
                       </summary>
                       <div className="pr-4 pb-3 pl-1 text-sm text-ink-muted">
                         {answer ?? <Placeholder>Answer coming soon</Placeholder>}

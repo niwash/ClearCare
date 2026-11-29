@@ -27,10 +27,13 @@ export function GuideEnding({ current }: { current: Guide }) {
         <ReturnLink />
       </Suspense>
 
-      <GuidesBand id="other-guides-h" title="Other guides" guides={others} />
+      {/* Not on paper (CCARE-325): ways on to other pages. */}
+      <div className="contents print:hidden">
+        <GuidesBand id="other-guides-h" title="Other guides" guides={others} />
 
-      {/* The negative bottom margin cancels the page's padding, so it meets the footer. */}
-      <ContactsBanner className="-mb-6 md:-mb-10" />
+        {/* The negative bottom margin cancels the page's padding, so it meets the footer. */}
+        <ContactsBanner className="-mb-6 md:-mb-10" />
+      </div>
     </>
   );
 }
