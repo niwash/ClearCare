@@ -1,12 +1,11 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { GuideEnding } from "@/components/guides/guide-ending";
 import { guideMetadata } from "@/components/guides/guide-header";
 import { GuideHero } from "@/components/guides/guide-hero";
-import { ImageViewer } from "@/components/guides/image-viewer";
-import { StepNumber } from "@/components/guides/step-number";
 import { smallLinkButtonClass } from "@/components/ui/classes";
-import { Icon } from "@/components/ui/icons";
+import { Icon, type IconName } from "@/components/ui/icons";
 import { CENTRE_SECTION_TITLES } from "@/lib/centre-record";
 import { MAX_COMPARED } from "@/lib/compare";
 import { getGuide } from "@/lib/guides";
@@ -16,144 +15,156 @@ const guide = getGuide("using-clearcare");
 export const metadata = guideMetadata(guide);
 
 // The site is still changing, so the guide says when it was last checked against it. Update this
-// whenever the steps change.
-const LAST_UPDATED = { iso: "2026-11-12", label: "12 November 2026" };
+// whenever the site's parts change.
+const LAST_UPDATED = { iso: "2026-11-29", label: "29 November 2026" };
 
-// The "How to use the ClearCare website" flowchart, rendered to PNG at 2.5x. 3120 x 2925. Its third
-// row has Compare homes as step 5 (CCARE-179); the optional guide is Making Sense of a HIQA
-// Inspection Report, and Compare shows up to 5 homes (CCARE-214). The drawing is the inline SVG in
-// the "Adult-centred User Design" artifact, with that third row added.
-// A new name when the drawing changes, so no cached copy of the old one is shown. v3 says "By name,
-// town, county or Eircode, with a map" at step 4, as the search has since CCARE-230 (CCARE-233):
-// rendered from the same SVG with only that line changed, the drawing and a 24px white margin at
-// 2.5x in the light theme. v4 names the last optional box Support Services, the page's name since
-// CCARE-258, where it said Contacts (CCARE-314): rendered the same way, with v3's step 4 line and
-// those two labels changed. The artifact's SVG still has the old wording in all three places.
-const FLOWCHART = "/guides/using-clearcare-flowchart-v4.png";
 
-// One route through the site, in the flowchart's order. An optional step has a question instead of
-// a number: the reader decides whether they need it.
-type Step = {
+// What ClearCare offers, a card each (CCARE-325): once a route through the site in numbered steps,
+// now what each part of the site is for, so a reader can see what is here and go to it. Each card's
+// id stays step-1 to step-7, which a guide opened from here links back to (return-link.tsx).
+type Feature = {
   title: string;
+  icon: IconName;
   detail: ReactNode;
-  // Says where it goes, never just "Read the guide": several steps link to different guides.
+  // Says where it goes, never just "Read the guide".
   link?: { href: string; label: string };
-  question?: string;
+  // A screenshot of where to find it on the site, beside the words from tablet width.
+  picture?: { src: string; width: number; height: number; alt: string };
+  // A wide picture, such as a row of tabs, goes under the words across the card, not beside them.
+  wide?: boolean;
 };
 
-const STEPS: Step[] = [
+const FEATURES: Feature[] = [
   {
-    question: "Is the website hard to read (e.g., colour, navigation)?",
-    title: "Turn on Easier to read",
+    title: "Easier to read",
+    icon: "vision",
     detail: (
       <>
-        Select <strong>Display options</strong> at the top of any page, then <strong>Easier to read</strong>. It makes the text
-        larger and stronger, underlines the links, cuts down animation, and keeps the menu in view. <strong>Dark mode</strong> is there too.
-        Your choice is remembered on this device.
+        Select <strong>Display options</strong> at the top of any page, then <strong>Easier to read</strong>, for
+        larger text, underlined links and less movement. <strong>Dark mode</strong> is there too.
       </>
     ),
+    // Captured from the site's header with the menu open (CCARE-325). Retake it if the menu changes.
+    picture: {
+      src: "/guides/navigate-display-options.png",
+      width: 688,
+      height: 676,
+      alt: "The Display options menu open at the top of a page, with the Easier to read button outlined, and a Dark mode button under it.",
+    },
   },
   {
-    title: "Read The Process for Getting Long-Term Care",
-    detail: "Start here. It shows every step, from the first conversation to moving in.",
-    link: { href: "/guides/getting-long-term-care", label: "Open The Process for Getting Long-Term Care" },
-  },
-  {
-    title: "Read Fair Deal Explained",
-    detail: "How the scheme works, who qualifies and how to apply. It has its own link in the menu.",
-    link: { href: "/guides/fair-deal", label: "Open Fair Deal Explained" },
-  },
-  {
-    title: "Read The Long-Term Care Checklist",
-    detail: "Questions to tick off at each step, from the first talk to moving in.",
-    link: { href: "/guides/long-term-care-checklist", label: "Open The Long-Term Care Checklist" },
-  },
-  {
-    question: "Do you want to make sense of inspection reports?",
-    title: "Read Understanding Inspection Reports",
-    detail: "How to read a HIQA inspection report, and how ClearCare shows what it found.",
-    link: { href: "/guides/reading-inspection-reports", label: "Open Understanding Inspection Reports" },
-  },
-  {
-    title: "Search for the home",
-    // The record's tabs by their own names (lib/centre-record.ts), so this follows them if they change.
-    detail: (
-      <>
-        Search by the home’s name, a town, a county or an Eircode. The results come as a list, and on a map where
-        the map is available. Select a result to open the home’s record. Its <strong>Overview</strong> has the
-        home’s details and what it offers, and the tabs under the home’s name open{" "}
-        <strong>{CENTRE_SECTION_TITLES["issues-found"]}</strong>, <strong>{CENTRE_SECTION_TITLES["how-the-home-responded"]}</strong>,{" "}
-        <strong>{CENTRE_SECTION_TITLES.inspections}</strong> and <strong>{CENTRE_SECTION_TITLES["what-to-ask"]}</strong>.
-      </>
-    ),
+    title: "Search for homes",
+    icon: "search",
+    detail:
+      "Search by a home’s name, a town, a county or an Eircode.",
     link: { href: "/search", label: "Search for a home" },
   },
   {
-    title: "Compare homes",
+    title: "Each home’s page",
+    icon: "home",
+    // A home's tabs, captured from a home's page without its name (CCARE-325). Retake it if they change.
+    picture: {
+      src: "/guides/navigate-home-tabs.png",
+      width: 1701,
+      height: 164,
+      alt: "The row of tabs on a home's page: Overview, Issues found, How the home responded, Inspection history and What to ask, each in its own colour, like folder tabs.",
+    },
+    wide: true,
+    // The record's tabs by their own names (lib/centre-record.ts), so this follows them if they change.
     detail: (
       <>
-        Choose <strong>Add to shortlist</strong> on a home’s page or in the search results to save up to{" "}
-        {MAX_COMPARED}. <strong>Compare Homes</strong> shows them side by side: the cost, the home and what HIQA
-        found.
+        Its <strong>Overview</strong> has the home&apos;s details, what it offers and its phone number. Its tabs set out
+        what HIQA&apos;s inspections found: <strong>{CENTRE_SECTION_TITLES["issues-found"]}</strong>,{" "}
+        <strong>{CENTRE_SECTION_TITLES["how-the-home-responded"]}</strong>,{" "}
+        <strong>{CENTRE_SECTION_TITLES.inspections}</strong>, and <strong>{CENTRE_SECTION_TITLES["what-to-ask"]}</strong>{" "}
+        for questions to take on a visit. If you log in, you can get an email when a new report is added.
+      </>
+    ),
+  },
+  {
+    title: "Compare homes",
+    icon: "chart",
+    detail: (
+      <>
+        Choose <strong>Add to shortlist</strong> on a home&apos;s page or in the search results to save up to{" "}
+        {MAX_COMPARED}. <strong>Compare Homes</strong> shows them side by side: the cost, the home and what HIQA found.
       </>
     ),
     link: { href: "/compare", label: "Open Compare Homes" },
   },
   {
-    title: "Call the home",
+    title: "Fair Deal",
+    icon: "cost",
     detail: (
       <>
-        Call the number on the home’s Overview: it is the Phone row under About this home. Ask your questions, such
-        as how many beds are free. ClearCare doesn’t show free beds.
+        Fair Deal Explained covers how the scheme works, who qualifies and how to apply. The <strong>Fair Deal calculator</strong> gives a rough weekly figure.
       </>
     ),
+    link: { href: "/guides/fair-deal", label: "Open Fair Deal Explained" },
   },
   {
-    question: "Do you wish to contact someone for help?",
-    title: "Find who to contact",
-    detail: "HIQA, the Fair Deal offices, dementia services, and support and advocacy groups.",
+    title: "Guides",
+    icon: "guides",
+    detail:
+      "The Process for Getting Long-Term Care, The Long-Term Care Checklist, and Understanding Inspection Reports, all under Resources.",
+    link: { href: "/resources", label: "See all guides" },
+  },
+  {
+    title: "Support Services",
+    icon: "people",
+    detail: "Who to contact for help: HIQA, the Fair Deal offices, dementia services, and support and advocacy groups.",
     link: { href: "/support-services", label: "See support services" },
   },
 ];
 
-// A step as a card. Numbered steps are for everyone; an optional one is tinted, labelled
-// "Optional" and opens with its question. Kept compact, one under another (CCARE-164: less
-// scrolling).
-// position counts every step, optional ones too: it names the card's id, step-1 to step-9, which a
-// guide opened from here links back to.
-function StepCard({ step, number, position }: { step: Step; number: number | null; position: number }) {
-  const optional = number === null;
-  // A guide opened from a step offers a way back to that step (components/guides/return-link.tsx).
+// A feature as a card, in the other guides' style: rounded, with a soft fade of the brand colour
+// from its corner (plain in the adult-centred design), its icon in a circle, and its picture, if it
+// has one, beside it from tablet width.
+function FeatureCard({ feature, position }: { feature: Feature; position: number }) {
+  // The page opened from here offers a way back to this card (components/guides/return-link.tsx):
+  // the guides, and Search, Compare, Resources and Support Services (CCARE-325).
   const href =
-    step.link && step.link.href.startsWith("/guides/")
-      ? `${step.link.href}?${new URLSearchParams({ from: "using-clearcare", step: String(position) })}`
-      : step.link?.href;
+    feature.link && `${feature.link.href}?${new URLSearchParams({ from: "using-clearcare", step: String(position) })}`;
 
   return (
     <li
       id={`step-${position}`}
-      className={`flex scroll-mt-6 gap-4 rounded-lg border p-4 md:p-5 ${
-        optional ? "border-line border-l-4 border-l-primary bg-surface-muted" : "border-line bg-surface"
-      }`}
+      className="flex scroll-mt-[calc(var(--header-offset)+1.5rem)] flex-wrap gap-4 rounded-2xl border border-line bg-linear-to-br from-primary/8 to-surface to-40% p-4 shadow-sm md:flex-nowrap md:p-6 adult:bg-none adult:bg-surface adult:shadow-none"
     >
-      {number !== null && <StepNumber number={number} />}
-      <div className="flex min-w-0 flex-col gap-1.5">
-        {optional && (
-          <span className="w-fit rounded border border-field px-1.5 py-0.5 text-xs text-ink-muted">Optional</span>
+      <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-on-primary shadow-md md:size-12 adult:shadow-none">
+        <Icon name={feature.icon} className="size-5 md:size-6" />
+      </span>
+      <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1.5">
+        <h3 className="font-heading text-lg font-semibold text-primary md:text-xl">{feature.title}</h3>
+        <p className="max-w-3xl leading-relaxed">{feature.detail}</p>
+        {feature.picture && feature.wide && (
+          <Image
+            src={feature.picture.src}
+            alt={feature.picture.alt}
+            width={feature.picture.width}
+            height={feature.picture.height}
+            sizes="(min-width: 1280px) 48rem, 100vw"
+            className="mt-2 h-auto w-full max-w-3xl rounded-lg border border-line"
+          />
         )}
-        {step.question && <p className="font-semibold">{step.question} If so:</p>}
-        <h3 className="font-heading text-lg font-semibold md:text-xl">
-          {number !== null && <span className="sr-only">Step {number}: </span>}
-          {step.title}
-        </h3>
-        <p className="max-w-3xl leading-relaxed">{step.detail}</p>
-        {step.link && href && (
+        {feature.link && href && (
           // A button, as the site's other links to a page (CCARE-233).
           <Link href={href} className={`${smallLinkButtonClass} mt-1`}>
-            {step.link.label} <span aria-hidden>→</span>
+            {feature.link.label} <span aria-hidden>→</span>
           </Link>
         )}
       </div>
+      {/* Level with the top of the card's words, beside them from tablet width; under them on phones. */}
+      {feature.picture && !feature.wide && (
+        <Image
+          src={feature.picture.src}
+          alt={feature.picture.alt}
+          width={feature.picture.width}
+          height={feature.picture.height}
+          sizes="16rem"
+          className="h-auto w-full max-w-64 shrink-0 self-start rounded-lg border border-line md:w-64"
+        />
+      )}
     </li>
   );
 }
@@ -178,13 +189,10 @@ export default function UsingClearCareGuide() {
         </div>
       </aside>
 
-      {/* From desktop width the steps and the flowchart are side by side, the picture staying in view
-          as the steps scroll, rather than far below a column that left the rest of its row empty
-          (CCARE-233). On narrower screens the steps come first, in words (CCARE-164). */}
-      <div className="grid items-start gap-8 lg:grid-cols-[3fr_2fr]">
-        <section aria-labelledby="steps-h" className="flex flex-col gap-4">
-          <h2 id="steps-h" className="font-heading text-2xl font-semibold tracking-tight md:text-3xl">
-            Recommended steps
+      {/* What ClearCare offers, a card each (CCARE-325). */}
+        <section aria-labelledby="offers-h" className="flex flex-col gap-4">
+          <h2 id="offers-h" className="font-heading text-2xl font-semibold tracking-tight md:text-3xl">
+            What ClearCare offers
           </h2>
           {/* Starts the welcome tour on arrival (components/home/welcome-tour.tsx). */}
           <p className="flex max-w-3xl flex-wrap items-center gap-x-3 gap-y-2">
@@ -193,37 +201,17 @@ export default function UsingClearCareGuide() {
               Take the tour on the home page <span aria-hidden>→</span>
             </Link>
           </p>
-          <ol className="flex flex-col gap-3">
-            {/* An optional step has no number, so the numbers run 1 to 6 past the optional steps. */}
-            {STEPS.map((step, index) => (
-              <StepCard
-                key={step.title}
-                step={step}
-                number={step.question ? null : STEPS.slice(0, index).filter((s) => !s.question).length + 1}
-                position={index + 1}
-              />
+          <ul className="flex flex-col gap-3">
+            {FEATURES.map((feature, index) => (
+              <FeatureCard key={feature.title} feature={feature} position={index + 1} />
             ))}
-          </ol>
-          <p className="max-w-3xl text-ink-muted">
-            Then visit the homes on your list, ask your questions and decide. ClearCare does not rate or recommend homes.
-            Lost? Select <strong>ClearCare</strong> at the top of any page to go back to the home page.
-          </p>
+          </ul>
+          {/* On one line from desktop width: no 80-character limit (a div, not a paragraph). */}
+          <div className="text-ink-muted">
+            ClearCare does not rate or recommend homes. Lost? Select <strong>ClearCare</strong> at the top of any page to
+            go back to the home page.
+          </div>
         </section>
-
-        {/* It opens full size when selected. */}
-        <div className="flex flex-col gap-3 lg:sticky lg:top-[calc(var(--header-offset)+1.5rem)]">
-          <h2 className="font-heading text-2xl font-semibold tracking-tight md:text-3xl">The steps as a picture</h2>
-          <figure className="flex flex-col gap-2">
-            <ImageViewer
-              src={FLOWCHART}
-              alt="Flowchart of how to use ClearCare, from opening the site to visiting homes. The steps are written out above."
-              width={3120}
-              height={2925}
-            />
-            <figcaption className="text-ink-muted">Select the image to open it in full size.</figcaption>
-          </figure>
-        </div>
-      </div>
 
       <GuideEnding current={guide} />
     </>

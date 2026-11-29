@@ -27,7 +27,10 @@ test("the tour names the parts it points at", () => {
 
 for (const name of named) {
   test(`data-tour="${name}" is set on the page`, () => {
-    assert.equal(sources.split(`data-tour="${name}"`).length - 1, 1, `found ${name} more or less than once`);
+    // Where it is set as an attribute, not where a selector names it ("[data-tour=...]", such as
+    // How to navigate ClearCare's "Show me where", CCARE-325).
+    const set = sources.match(new RegExp(String.raw`(?<!\[)data-tour="${name}"`, "g")) ?? [];
+    assert.equal(set.length, 1, `found ${name} more or less than once`);
   });
 }
 
