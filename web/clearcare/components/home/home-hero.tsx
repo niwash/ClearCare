@@ -131,7 +131,7 @@ export function HomeHero() {
           <div className="flex flex-col items-start gap-3 border-t border-line-soft pt-5">
             <p className="font-semibold">Not sure where to start?</p>
             {/* Filled, like the site's other main buttons, not outlined (CCARE-258). */}
-            <Link href="/guides/how-a-family-chooses" className={actionLinkClass}>
+            <Link href="/guides/getting-long-term-care" className={actionLinkClass}>
               Learn how to choose a nursing home <span aria-hidden>→</span>
             </Link>
           </div>

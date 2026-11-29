@@ -416,7 +416,7 @@ function SearchPrompt({ empty, filters }: { empty: boolean; filters: boolean }) 
         </h2>
         <p className="text-ink-muted">
           Not sure where to start?{" "}
-          <Link href="/guides/how-a-family-chooses" className="text-ink tap-target">
+          <Link href="/guides/getting-long-term-care" className="text-ink tap-target">
             Read the process for getting long-term care →
           </Link>
         </p>
@@ -463,7 +463,7 @@ function WaysToStart({ search, total, points, empty }: { search: PageSearch; tot
         </ul>
       </nav>
 
-      <Link href="/guides/how-a-family-chooses" className="self-start tap-target">
+      <Link href="/guides/getting-long-term-care" className="self-start tap-target">
         Read the process for getting long-term care →
       </Link>
     </section>

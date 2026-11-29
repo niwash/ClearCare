@@ -31,9 +31,9 @@ const FEATURES: Feature[] = [
   {
     title: "How choosing a home works",
     text: "From the first conversation to moving in.",
-    href: "/guides/how-a-family-chooses",
+    href: "/guides/getting-long-term-care",
     action: "See the steps",
-    guide: getGuide("how-a-family-chooses"),
+    guide: getGuide("getting-long-term-care"),
     photo: "/home/family.jpg",
   },
   {

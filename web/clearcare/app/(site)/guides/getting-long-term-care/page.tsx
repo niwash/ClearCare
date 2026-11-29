@@ -8,7 +8,7 @@ import { Section } from "@/components/layout/section";
 import { getGuide } from "@/lib/guides";
 import { Icon } from "@/components/ui/icons";
 
-const guide = getGuide("how-a-family-chooses");
+const guide = getGuide("getting-long-term-care");
 
 export const metadata = guideMetadata(guide);
 
