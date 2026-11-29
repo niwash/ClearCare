@@ -25,8 +25,8 @@ export type Guide = {
 export const GUIDES = [
   {
     slug: "how-a-family-chooses",
-    title: "How a Family Chooses a Nursing Home",
-    summary: "From the first conversation to moving in, and what to do if the answer is no.",
+    title: "The Process for Getting Long-Term Care",
+    summary: "From the first conversation to moving into a nursing home.",
     photo: "/home/family.jpg",
     // The two of them are on the right, faces in the upper half.
     photoFocus: "object-[75%_30%]",

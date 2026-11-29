@@ -54,9 +54,9 @@ const STEPS: Step[] = [
     ),
   },
   {
-    title: "Read How a Family Chooses a Nursing Home",
+    title: "Read The Process for Getting Long-Term Care",
     detail: "Start here. It shows every step, from the first conversation to moving in.",
-    link: { href: "/guides/how-a-family-chooses", label: "Open How a Family Chooses a Nursing Home" },
+    link: { href: "/guides/how-a-family-chooses", label: "Open The Process for Getting Long-Term Care" },
   },
   {
     title: "Read Fair Deal Explained",
