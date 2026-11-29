@@ -17,11 +17,18 @@ const REFERENCES_ID = "references";
 // References (CCARE-325; it once read "HIQA, 2025" in brackets, as a link). Plain text, not a link.
 // Put it straight after the words it supports, before any full stop or comma. Screen readers hear
 // which source it is, as a lone number says nothing out of context.
-export function Cite({ reference }: { reference: Reference }) {
+// at: where in the source, such as "p. 24", shown after the number ("3, p. 24").
+export function Cite({ reference, at }: { reference: Reference; at?: string }) {
   return (
     <sup className="leading-none">
-      <span className="sr-only">(Reference {reference.number}: {reference.cite})</span>
-      <span aria-hidden>{reference.number}</span>
+      <span className="sr-only">
+        (Reference {reference.number}: {reference.cite}
+        {at && `, ${at}`})
+      </span>
+      <span aria-hidden>
+        {reference.number}
+        {at && `, ${at}`}
+      </span>
     </sup>
   );
 }
