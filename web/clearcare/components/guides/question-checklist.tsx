@@ -114,21 +114,25 @@ export function StageProgress({ questions }: { questions: readonly string[] }) {
   );
 }
 
-// What the boxes are for, and a button to clear every tick once there are any.
+// What the boxes are for, and a button to clear every tick once there are any. The button is
+// always there, only unseen (and out of reach of the keyboard and screen readers) with nothing
+// ticked, so the first tick doesn't make the row taller and move the page.
 export function ChecklistIntro() {
   const any = useTicked().size > 0;
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <p className="text-ink-muted">Tick each question once you have an answer. Your answers are kept on this device.</p>
-      {any && (
-        <button
-          type="button"
-          onClick={() => write(new Set())}
-          className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink hover:border-primary adult:rounded-md"
-        >
-          Clear all answers
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={() => write(new Set())}
+        disabled={!any}
+        aria-hidden={!any}
+        className={`inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink hover:border-primary adult:rounded-md ${
+          any ? "" : "invisible"
+        }`}
+      >
+        Clear all answers
+      </button>
     </div>
   );
 }
