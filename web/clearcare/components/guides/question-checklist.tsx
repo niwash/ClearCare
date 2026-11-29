@@ -7,7 +7,7 @@
 // are kept in localStorage, so they survive a reload, and another tab's change shows up here too,
 // as compare-store.ts does for the homes to compare. Each tick is kept by the item's words, so one
 // reworded later starts unticked. Until the page has loaded the boxes are unticked.
-import { useCallback, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 
 // The Long-Term Care Checklist's list; the name it has always been kept under.
 const DEFAULT_LIST = "questions-checklist";
@@ -117,30 +117,60 @@ export function StageProgress({ questions, list = DEFAULT_LIST }: { questions: r
 // What the boxes are for, and a button to clear every tick once there are any. The button is
 // always there, only unseen (and out of reach of the keyboard and screen readers) with nothing
 // ticked, so the first tick doesn't make the row taller and move the page.
+// printLabel: a button to print the page, with what it prints said on it (CCARE-325). The row
+// itself is left off paper; the printed boxes show what is ticked.
 export function ChecklistIntro({
   list = DEFAULT_LIST,
   clearLabel = "Clear all answers",
+  printLabel,
   children = "Tick each question once you have an answer. Your answers are kept on this device.",
 }: {
   list?: string;
   clearLabel?: string;
+  printLabel?: string;
   children?: ReactNode;
 }) {
   const any = useTicked(list).size > 0;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 print:hidden">
       <p className="text-ink-muted">{children}</p>
-      <button
-        type="button"
-        onClick={() => write(list, new Set())}
-        disabled={!any}
-        aria-hidden={!any}
-        className={`inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink hover:border-primary adult:rounded-md ${
-          any ? "" : "invisible"
-        }`}
-      >
-        {clearLabel}
-      </button>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => write(list, new Set())}
+          disabled={!any}
+          aria-hidden={!any}
+          className={`inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink hover:border-primary adult:rounded-md ${
+            any ? "" : "invisible"
+          }`}
+        >
+          {clearLabel}
+        </button>
+        {printLabel && (
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink hover:border-primary adult:rounded-md"
+          >
+            <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z" />
+            </svg>
+            {printLabel}
+          </button>
+        )}
+      </div>
     </div>
   );
+}
+
+// "Printed 29 Nov 2026", on paper only: set by the browser as it prints, so the page served from
+// the server doesn't carry a stale date.
+export function PrintedOn() {
+  const [today, setToday] = useState("");
+  useEffect(() => {
+    const stamp = () => setToday(new Date().toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric" }));
+    window.addEventListener("beforeprint", stamp);
+    return () => window.removeEventListener("beforeprint", stamp);
+  }, []);
+  return <p className="hidden text-sm print:block">{today && `Printed ${today}`}</p>;
 }
