@@ -8,11 +8,14 @@ type ImageViewerProps = {
   alt: string;
   width: number;
   height: number;
+  // Loaded first, for an image near the top of a page; off for images further down, so they don't
+  // hold up the rest (CCARE-325).
+  priority?: boolean;
 };
 
 // An image that opens full size in a dialog on the same page. Esc, the Close button or a click
 // outside the image closes it. Wide images can be scrolled inside the dialog on small screens.
-export function ImageViewer({ src, alt, width, height }: ImageViewerProps) {
+export function ImageViewer({ src, alt, width, height, priority = true }: ImageViewerProps) {
   const dialog = useRef<HTMLDialogElement>(null);
 
   return (
@@ -22,7 +25,7 @@ export function ImageViewer({ src, alt, width, height }: ImageViewerProps) {
         onClick={() => dialog.current?.showModal()}
         className="block w-full cursor-zoom-in overflow-hidden rounded-lg border border-line bg-white"
       >
-        <Image src={src} alt={alt} width={width} height={height} sizes="(min-width: 1280px) 1200px, 100vw" priority className="h-auto w-full" />
+        <Image src={src} alt={alt} width={width} height={height} sizes="(min-width: 1280px) 1200px, 100vw" priority={priority} className="h-auto w-full" />
         <span className="sr-only">Open full size</span>
       </button>
 

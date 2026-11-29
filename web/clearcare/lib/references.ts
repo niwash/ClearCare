@@ -31,7 +31,8 @@ export type Source = {
 
 // A source as one page lists it: its in-text citation, and the year as the list shows it, lettered
 // where the page cites two by the same author in the same year ("HSE, n.d.a", "HSE, n.d.b").
-export type Reference = Source & { cite: string; shownYear: string };
+// number: its place in the page's list, from 1, which its in-text citation shows (CCARE-325).
+export type Reference = Source & { cite: string; shownYear: string; number: number };
 
 const ref = (source: Source) => source;
 
@@ -66,6 +67,7 @@ export function pageReferences<K extends keyof typeof REFERENCES>(keys: readonly
       ...source,
       shownYear,
       cite: source.cite ?? `${source.short ?? source.author}, ${shownYear}`,
+      number: list.length + 1,
     };
     resolved[key] = reference;
     list.push(reference);

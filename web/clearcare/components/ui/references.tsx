@@ -3,8 +3,8 @@
 // first made for the regulations page (CCARE-261). The sources are in lib/references.ts; a page picks
 // its own with pageReferences, which letters them for that page ("HSE, n.d.a").
 //
-// Folded, as most readers won't need it. Pressing a citation opens it and lands on its entry
-// (OpenOnJump), and so does an address with an entry's anchor (/guides/fair-deal#ref-hse-nhss).
+// Folded, as most readers won't need it. An address with an entry's anchor opens it and lands on the
+// entry (OpenOnJump; /guides/fair-deal#ref-hse-nhss).
 import type { ReactNode } from "react";
 import { ShowHide } from "@/components/ui/chevron";
 import { OpenOnJump } from "@/components/ui/open-on-jump";
@@ -13,13 +13,16 @@ import type { Reference } from "@/lib/references";
 // The folded section's id, which every citation's entry sits inside.
 const REFERENCES_ID = "references";
 
-// An in-text citation: "HIQA, 2025", leading to its entry in the page's References. The brackets are
-// the caller's, as a citation can sit inside a sentence's own.
+// An in-text citation: the reference's number, raised, the number of its entry in the page's numbered
+// References (CCARE-325; it once read "HIQA, 2025" in brackets, as a link). Plain text, not a link.
+// Put it straight after the words it supports, before any full stop or comma. Screen readers hear
+// which source it is, as a lone number says nothing out of context.
 export function Cite({ reference }: { reference: Reference }) {
   return (
-    <a href={`#${reference.id}`} className="text-ink-muted">
-      {reference.cite}
-    </a>
+    <sup className="leading-none">
+      <span className="sr-only">(Reference {reference.number}: {reference.cite})</span>
+      <span aria-hidden>{reference.number}</span>
+    </sup>
   );
 }
 
@@ -48,11 +51,11 @@ export function References({
           <ShowHide />
         </summary>
         <div className="flex flex-col gap-3 px-6 pb-6">
-          {/* A bullet each, so where one entry ends and the next begins is plain. */}
-          <ul className="flex list-disc flex-col gap-3 pl-5 text-sm leading-relaxed marker:text-on-tint-blue">
+          {/* Numbered, the numbers the citations in the text show. */}
+          <ol className="flex list-decimal flex-col gap-3 pl-6 text-sm leading-relaxed marker:font-semibold marker:text-on-tint-blue">
             {references.map((reference) => (
               <li key={reference.id} id={reference.id} className="scroll-mt-6">
-                <span className="font-semibold">{reference.cite}.</span> {reference.author} ({reference.shownYear}){" "}
+                {reference.author} ({reference.shownYear}){" "}
                 <cite>{reference.title}</cite>. {reference.detail} Available at:{" "}
                 <a href={reference.url} target="_blank" rel="noopener noreferrer" className="break-all">
                   {reference.url}
@@ -60,7 +63,7 @@ export function References({
                 </a>
               </li>
             ))}
-          </ul>
+          </ol>
           {note && <p className="text-sm text-ink-muted">{note}</p>}
         </div>
       </details>

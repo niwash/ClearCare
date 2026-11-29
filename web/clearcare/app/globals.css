@@ -596,8 +596,13 @@ th.grid-marked .grid-title {
   }
 
   /* No paragraph ends on a word alone, such as "guides." under the resources page's intro, and
-     headings break into lines of even length (CCARE-179). Browsers without it wrap as before. */
-  p {
+     headings break into lines of even length (CCARE-179). List items, descriptions, captions and
+     quotes too (CCARE-325), as they wrap as paragraphs do. Browsers without it wrap as before. */
+  p,
+  li,
+  dd,
+  figcaption,
+  blockquote {
     text-wrap: pretty;
   }
 
