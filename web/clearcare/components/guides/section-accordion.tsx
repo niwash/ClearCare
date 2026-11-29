@@ -13,15 +13,19 @@ function isSection(element: Element | null): element is HTMLDetailsElement {
 }
 
 // Opens the section a link points at (such as /guides/fair-deal#how-much-will-you-pay, from a centre
-// page), on arrival and whenever the address's # changes, then brings it into view. The ids are plain
+// page), or the section holding the part it points at, on arrival and whenever the address's #
+// changes, then brings that into view. The ids are plain
 // ASCII, so the # is used as it is: decoding a broken escape such as "#%" throws.
 function openFromHash() {
   const id = window.location.hash.slice(1);
   if (!id) return;
-  const section = document.getElementById(id)?.closest("details");
-  if (!section || section.open) return;
+  const target = document.getElementById(id);
+  const section = target?.closest("details");
+  if (!target || !section || section.open) return;
   section.open = true;
-  section.scrollIntoView();
+  // The part linked to, which is the section itself or something inside it, such as one step of
+  // How to Apply (CCARE-325).
+  target.scrollIntoView();
 }
 
 // Opening a section closes the open one (they share a name). When that one is above, the page

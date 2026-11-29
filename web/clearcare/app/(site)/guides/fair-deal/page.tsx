@@ -5,7 +5,7 @@ import { GuideEnding } from "@/components/guides/guide-ending";
 import { guideMetadata } from "@/components/guides/guide-header";
 import { GuideHero } from "@/components/guides/guide-hero";
 import { SectionAccordion } from "@/components/guides/section-accordion";
-import { sectionScrollMargin } from "@/components/guides/step-number";
+import { sectionScrollMargin, StepNumber } from "@/components/guides/step-number";
 import { getGuide } from "@/lib/guides";
 import { OrganisationIcon, type OrganisationKind } from "@/components/ui/organisation-icon";
 import { Icon } from "@/components/ui/icons";
@@ -144,12 +144,6 @@ const CONTACTS: { who: string; kind: OrganisationKind; what: string; link?: { hr
     what: "Free support and advocacy for older people",
     link: { href: "https://alone.ie", label: "alone.ie" },
     phone: "0818 222 024",
-  },
-  {
-    who: "Age Action Ireland",
-    kind: "charity",
-    what: "Information and support for older people",
-    link: { href: "https://www.ageaction.ie", label: "ageaction.ie" },
   },
   {
     who: "A solicitor",
@@ -513,6 +507,7 @@ export default function FairDealGuide() {
         </GuideSection>
 
         <GuideSection id="nursing-home-loan">
+          {/* In points, each fact once (CCARE-325). */}
           <p>
             Some people cannot cover their full contribution from income alone, particularly if most of what they own is
             their home. In that case, Fair Deal has an optional <strong>nursing home loan</strong>, officially called
@@ -523,107 +518,144 @@ export default function FairDealGuide() {
           <p>
             Instead of paying the part of your contribution that relates to your home every week, the HSE covers it for
             you. That amount builds up as a loan,{" "}
-            <strong>tied to your home or other property within the State</strong><Cite reference={REFS.hseApplicationForm} at="p. 26" />. You
-            do not have to repay it while you are in the nursing home. If you sell or transfer the property while in care,
-            the loan becomes due straight away. You must tell your local Nursing Homes Support Office within 10 working
-            days and repay the loan to Revenue within 6 months of the sale or transfer, or interest will be charged<Cite reference={REFS.hseApplicationForm} at="p. 27" />.
-          </p>
-          <p>
-            After your death, it is paid back to Revenue within 18 months
-            <Cite reference={REFS.hseNursingHomeLoan} />
-            {/* A semicolon between, as the second has a page: "12, 7, p. 27" would read as one. */}
-            <sup>; </sup>
-            <Cite reference={REFS.hseApplicationForm} at="p. 27" />. The 18 months apply where the
-            person in care died on or after 5 September 2026; before that date, it is 12 months. Bankruptcy or false
-            information on the application can also make the loan due immediately.
+            <strong>tied to your home or other property within the State</strong>
+            <Cite reference={REFS.hseApplicationForm} at="p. 26" />.
           </p>
 
-          <Callout title="This is not a commercial bank loan">
-            The loan amount is adjusted for inflation or deflation using the Consumer Price Index (CPI) while it builds up.
-            If you apply to the HSE for the loan, the HSE pays the amount on your behalf and registers a charge on the
-            property<Cite reference={REFS.hseApplicationForm} at="p. 26" />. If the loan isn&apos;t repaid within 18 months of death
-            (12 months for a death before 5 September 2026), interest is charged from the date of death. After a sale or transfer, interest is
-            charged from 6 months after the sale.
+          <h3 className="font-heading text-lg font-semibold md:text-xl">When it is repaid</h3>
+          <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-primary">
+            <li>
+              <strong>While you are in care:</strong> you don&apos;t repay anything.
+            </li>
+            <li>
+              <strong>If you sell or transfer the property:</strong> the loan is due straight away. Tell your local Nursing
+              Homes Support Office within 10 working days, and repay the loan to Revenue within 6 months, or interest
+              will be charged<Cite reference={REFS.hseApplicationForm} at="p. 27" />.
+            </li>
+            <li>
+              <strong>After your death:</strong> it is repaid to Revenue within 18 months, or 12 months for a death before
+              5 September 2026
+              <Cite reference={REFS.hseNursingHomeLoan} />
+              {/* A semicolon between, as the second has a page: "12, 7, p. 27" would read as one. */}
+              <sup>; </sup>
+              <Cite reference={REFS.hseApplicationForm} at="p. 27" />.
+            </li>
+            <li>
+              <strong>Straight away</strong> if there is a bankruptcy or false information on the application.
+            </li>
+          </ul>
+
+          <Callout title="This is not a commercial bank loan" note>
+            The HSE pays the amount on your behalf and registers a charge on the property
+            <Cite reference={REFS.hseApplicationForm} at="p. 26" />. The loan is adjusted for inflation or deflation
+            using the Consumer Price Index (CPI) while it builds up. Interest is only charged if it isn&apos;t repaid in
+            time: from the date of death if it isn&apos;t repaid within 18 months of it (12 months for a death before 5
+            September 2026), or from 6 months after a sale or transfer.
           </Callout>
 
           <h3 className="font-heading text-lg font-semibold md:text-xl">Key things to know</h3>
           <ul className="flex flex-col gap-3">
             <Tick>
-              You can apply for the nursing home loan when you apply for Fair Deal funding, or later if you are already a
-              resident in a nursing home<Cite reference={REFS.hseApplicationForm} at="p. 26" />. Applying for both at the same time is recommended: a loan applied for later
-              is only paid from its own approval date, and approval can take several months
+              <strong>It is completely optional.</strong> You can instead pay the full amount from savings or income if
+              you prefer.
+            </Tick>
+            <Tick>
+              <strong>Apply for it with Fair Deal if you can.</strong> You can also apply later, once you are in a nursing
+              home<Cite reference={REFS.hseApplicationForm} at="p. 26" />, but a loan applied for later is only paid from
+              its own approval date, and approval can take several months
               <Cite reference={REFS.hseApplicationForm} at="p. 3" />.
             </Tick>
             <Tick>
-              Taking the loan is <strong>completely optional</strong>. You can instead pay the full amount from savings or
-              income if you prefer.
+              <strong>If your spouse or partner still lives in the home,</strong> they must apply to the National Nursing
+              Homes Support Office to defer repaying the loan<Cite reference={REFS.hseApplicationForm} at="p. 28" />. It
+              isn&apos;t automatic, and only applies to a loan on your main home where it is their only home, they lived
+              in it for at least 3 years before the loan was first applied for, and they have no interest in any other
+              property. The loan keeps rising with inflation while deferred<Cite reference={REFS.hseNursingHomeLoan} />.
             </Tick>
             <Tick>
-              If your spouse or partner is still living in the family home, they must apply to the National Nursing Homes
-              Support Office to defer repayment of the loan<Cite reference={REFS.hseApplicationForm} at="p. 28" />. This is not automatic. Deferral only applies if the
-              loan is on your main home, and only if the house is their only residence, they lived in it for at least 3
-              years before the original application for the loan, and they have no interest in any other property. The
-              loan amount continues to rise with inflation (CPI) while deferred<Cite reference={REFS.hseNursingHomeLoan} />.
-            </Tick>
-            <Tick>
-              The 3-year cap applies to the loan on your family home, the proceeds if you sell it, or a farm/business with
-              an approved successor<Cite reference={REFS.hseApplicationForm} at="p. 30" />. A
-              loan on any other land or property has no cap and continues to build for as long as you are in care. The cap
-              limits the home-related contribution to 22.5% of its value for a single person, or 11.25% for a couple.
-              Because the loan amount is adjusted for inflation while it builds up, the final amount actually repaid can be
-              slightly more than that.
+              <strong>The 3-year cap applies</strong> to the loan on your family home, the money if you sell it, or a farm
+              or business with an approved successor<Cite reference={REFS.hseApplicationForm} at="p. 30" />. A loan on
+              any other land or property has no cap and keeps building for as long as you are in care. As the loan rises
+              with inflation, the amount repaid can be slightly more than the cap&apos;s 22.5% of the home&apos;s value
+              (11.25% for a couple).
             </Tick>
           </ul>
         </GuideSection>
 
         <GuideSection id="how-to-apply">
-          <Callout title="Funding cannot be backdated" warning>
+          <Callout title="Funding cannot be backdated" note>
             Start the application as early as you can. It is only paid from the date your application is approved, not
             from when you moved in.
           </Callout>
+          {/* Numbered, as these are steps to take in order (CCARE-325), each with its heading and the
+              detail in short points. */}
           <ol className="flex flex-col gap-3">
-            <ListCard>
-              <strong>Get the application form.</strong> Download it from{" "}
-              <Source href="https://www.hse.ie/nhss/">hse.ie/nhss</Source> (available in both Irish and English) or
-              collect it from your{" "}
-              {/* Straight to the Support Services page's county finder (CCARE-258). */}
-              <Link href="/support-services#offices">local Nursing Homes Support Office</Link>.
-            </ListCard>
-            <ListCard>
-              <strong>Submit your form</strong> to your local Nursing Homes Support Office. You can do this yourself, or get
-              help from a family member, solicitor, or social worker. The following people can apply on your behalf: your
-              spouse or partner, a child or step-child aged 18 or over, a registered doctor, nurse, or social worker, or
-              someone with a Registered Enduring Power of Attorney. A Decision-Making Representative appointed by the
-              Circuit Court can also act on your behalf<Cite reference={REFS.dssBecomingRepresentative} />. If you also want the nursing home loan (see above) to cover the part of your contribution linked to your
-              home, you can request it on the same form. It is optional and not automatic.
-            </ListCard>
-            <ListCard>
-              <strong>Care needs assessment.</strong> The HSE will arrange a visit to assess whether you need long-term
-              nursing home care. This is done by a healthcare professional, such as a public health nurse, a geriatrician or an
-              occupational therapist<Cite reference={REFS.hseCareNeeds} />.
-            </ListCard>
-            <ListCard>
-              <strong>Financial assessment.</strong> The HSE will look at your income and what you own to work out your
-              weekly contribution. You will need to provide things like bank statements, details of any property you own,
-              and your most recent tax notice from Revenue.
-            </ListCard>
-            <ListCard>
-              <strong>Approval and nursing home selection.</strong> You don&apos;t need to wait for approval to start
-              looking: you can shortlist and visit homes once your application is sent. If your application is approved,
-              you will be told your weekly contribution. You can choose any nursing home approved for Fair Deal (public,
-              voluntary, or a private home on the HSE&apos;s approved list). Your contribution amount stays the same
-              regardless of which home you pick. It&apos;s a good idea to contact your preferred nursing home as soon as
-              possible, as there can be waiting lists<Cite reference={REFS.hseFindingAHome} />.
-            </ListCard>
+            <ApplyStep number={1} title="Get the application form">
+              <p>
+                Download it from <Source href="https://www.hse.ie/nhss/">hse.ie/nhss</Source>, in Irish or English, or
+                collect it from your{" "}
+                {/* Straight to the Support Services page's county finder (CCARE-258). */}
+                <Link href="/support-services#offices">local Nursing Homes Support Office</Link>.
+              </p>
+            </ApplyStep>
+            <ApplyStep number={2} title="Send it to your local Nursing Homes Support Office">
+              <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-primary">
+                <li>You can fill it in yourself, or with help from a family member, solicitor or social worker.</li>
+                <li>
+                  <strong>Someone can apply for you:</strong> your spouse or partner, a child or step-child aged 18 or
+                  over, a registered doctor, nurse or social worker, someone with a Registered Enduring Power of Attorney,
+                  or a Decision-Making Representative appointed by the Circuit Court
+                  <Cite reference={REFS.dssBecomingRepresentative} />.
+                </li>
+                <li>
+                  <strong>The nursing home loan</strong> (see above) is asked for on the same form, if you want it. It is
+                  optional and not automatic.
+                </li>
+              </ul>
+            </ApplyStep>
+            <ApplyStep number={3} title="Care needs assessment">
+              <p>
+                The HSE arranges a visit to see whether you need long-term nursing home care. It is done by a healthcare
+                professional, such as a public health nurse, a geriatrician or an occupational therapist
+                <Cite reference={REFS.hseCareNeeds} />.
+              </p>
+            </ApplyStep>
+            <ApplyStep number={4} title="Financial assessment">
+              <p>
+                The HSE looks at your income and what you own to work out your weekly contribution. You will need things
+                like bank statements, details of any property you own, and your most recent tax notice from Revenue.
+              </p>
+            </ApplyStep>
+            <ApplyStep number={5} title="Approval, and choosing a home">
+              <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-primary">
+                <li>
+                  <strong>Start looking early:</strong> you can shortlist and visit homes once your form is sent, without
+                  waiting for approval.
+                </li>
+                <li>
+                  <strong>If you are approved,</strong> you are told your weekly contribution.
+                </li>
+                <li>
+                  <strong>Choose any home approved for Fair Deal:</strong> public, voluntary, or a private home on the
+                  HSE&apos;s approved list. Your contribution is the same whichever you pick.
+                </li>
+                <li>
+                  <strong>Contact your preferred home soon,</strong> as there can be waiting lists
+                  <Cite reference={REFS.hseFindingAHome} />.
+                </li>
+              </ul>
+            </ApplyStep>
           </ol>
-          <Callout title="Important" warning>
+          <Callout title="Important" note>
             If you move into a nursing home before your Fair Deal is approved, you or your family will need to cover the
             full cost in the meantime. Fair Deal will not cover any costs from before your approval date.
           </Callout>
         </GuideSection>
 
         <GuideSection id="contacts">
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Every row as tall as the tallest card (auto-rows-fr), not only the cards in one row, so all
+              the cards are one height; the links and numbers sit at each card's foot (mt-auto). */}
+          <ul className="grid auto-rows-fr gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {CONTACTS.map((contact) => (
               <li key={contact.who} className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-5">
                 <h3 className="flex items-center gap-3 font-semibold md:text-lg">
@@ -658,14 +690,21 @@ export default function FairDealGuide() {
         <h2 id="remember-h" className="font-heading text-2xl font-semibold tracking-tight md:text-3xl">
           Key things to remember
         </h2>
+        {/* Each row as tall as its own longest card, so the cards in a row match without the shorter row
+            being stretched to the longer one's height. Keep the points about the same length. */}
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <RememberCard>
             Apply <strong>as early as possible</strong>. Funding only starts from the date of approval.
           </RememberCard>
+          {/* What the financial assessment asks for, as How to Apply and Your savings, assets and the
+              disregard say (CCARE-325). */}
           <RememberCard>
-            You are free to choose <strong>any nursing home approved for Fair Deal</strong> (public, voluntary, or a
-            private home on the HSE&apos;s approved list). Your contribution does not change based on which one you
-            pick.
+            <strong>Gather your paperwork early</strong>: bank statements, details of your savings, assets and property,
+            and your latest tax notice.
+          </RememberCard>
+          <RememberCard>
+            You are free to choose <strong>any nursing home approved for Fair Deal</strong>. Your contribution does not
+            change based on which one you pick.
           </RememberCard>
           <RememberCard>
             The <strong>family home is protected</strong> after three years in care.
@@ -749,6 +788,22 @@ function Figure({ value, label }: { value: string; label: string }) {
 
 // One of a list's items as a card, in order but not numbered (CCARE-325): each starts with its point
 // in bold, which says what it is. The list around it is still an <ol>, so screen readers hear the order.
+// One step of How to Apply: its number in a circle, its heading, and the detail under it (CCARE-325).
+function ApplyStep({ number, title, children }: { number: number; title: string; children: ReactNode }) {
+  return (
+    <li className="flex gap-4 rounded-lg border border-line bg-surface p-5">
+      <StepNumber number={number} size="small" />
+      <div className="flex min-w-0 flex-col gap-2">
+        <h3 className="font-semibold md:text-lg">
+          <span className="sr-only">Step {number}: </span>
+          {title}
+        </h3>
+        {children}
+      </div>
+    </li>
+  );
+}
+
 function ListCard({ children }: { children: ReactNode }) {
   return (
     <li className="rounded-lg border border-line bg-surface p-5">
