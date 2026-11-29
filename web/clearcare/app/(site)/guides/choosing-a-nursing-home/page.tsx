@@ -3,13 +3,14 @@ import type { ReactNode } from "react";
 import { GuideEnding } from "@/components/guides/guide-ending";
 import { guideMetadata } from "@/components/guides/guide-header";
 import { GuideHero } from "@/components/guides/guide-hero";
-import { ContentsNav, SectionEnd, sectionScrollMargin, StepNumber } from "@/components/guides/step-number";
+import { stepColour, stepId } from "@/components/guides/process-diagram";
+import { ChecklistBox, ChecklistIntro, StageProgress } from "@/components/guides/question-checklist";
+import { StepTracker } from "@/components/guides/step-tracker";
 import { Placeholder } from "@/components/placeholder/placeholder";
 import { ShowHide } from "@/components/ui/chevron";
 import { Icon } from "@/components/ui/icons";
-import { smallLinkButtonClass } from "@/components/ui/classes";
 import { References } from "@/components/ui/references";
-import { getGuide, type GuideSlug } from "@/lib/guides";
+import { getGuide } from "@/lib/guides";
 import { pageReferences } from "@/lib/references";
 
 const guide = getGuide("choosing-a-nursing-home");
@@ -24,16 +25,20 @@ type Question = {
 
 type Stage = {
   title: string;
+  // The few words in the tracker, when the title is too long for it.
+  short?: string;
   questions: Question[];
-  // Another guide that answers this stage's questions, if there is one
-  relatedGuide?: GuideSlug;
 };
 
 // Each answer is a short starting point, not advice for a particular person. Facts about Fair Deal
 // are the Fair Deal guide's, which cites the HSE for each; link there rather than repeat the detail.
+// The six steps of The Process for Getting Long-Term Care, with the same titles, colours and
+// addresses (#step-1 to #step-6), so the two guides line up: the questions for each step of the
+// process (CCARE-325).
 const STAGES: Stage[] = [
   {
-    title: "Recognising the Need",
+    title: "Talk with your loved one about preferences",
+    short: "Talk about preferences",
     questions: [
       {
         question: "Have you accepted that a nursing home is the right next step, rather than home care or another option?",
@@ -58,87 +63,6 @@ const STAGES: Stage[] = [
           </>
         ),
       },
-      {
-        question: "Has a HSE care needs assessment been done, or do you know how to get one?",
-        answer: (
-          <>
-            A care needs assessment checks whether someone needs long-term nursing home care. If you apply for Fair
-            Deal, the HSE arranges it for you, with a visit from a healthcare professional such as a public health
-            nurse. If the person is in hospital, ask their social worker or care team.{" "}
-            <Link href="/guides/fair-deal#how-to-apply">How to apply for Fair Deal →</Link>
-          </>
-        ),
-      },
-    ],
-  },
-  {
-    title: "Understanding the Care Required",
-    questions: [
-      {
-        question: "Do you know what level of care is needed, whether that is personal care, nursing care, or specialist dementia care?",
-        answer: (
-          <>
-            The care needs assessment, the person&apos;s GP and their care team are the best guides. Some people mainly
-            need help with washing, dressing and meals; others need nursing care, such as for wounds or medication.
-            Someone living with dementia may be best in a home with a dedicated dementia unit, so ask each home what it
-            can offer.
-          </>
-        ),
-      },
-      {
-        question: "Do you know whether those needs are likely to change, and have you thought about a home that can grow with them?",
-        answer: (
-          <>
-            Needs often grow over time, and moving homes later can be unsettling. Ask the person&apos;s doctor what to
-            expect, and ask each home whether it can keep caring for someone as their needs increase, including at
-            the end of life.
-          </>
-        ),
-      },
-    ],
-  },
-  {
-    title: "Sorting Out Funding",
-    questions: [
-      {
-        question: "Do you know about the Fair Deal scheme and whether you qualify?",
-        answer: (
-          <>
-            Fair Deal is the government scheme that helps pay for nursing home care. You pay a contribution based on
-            your income and what you own, and the State pays the rest. Anyone who ordinarily lives in Ireland and is
-            assessed as needing long-term nursing home care can apply.{" "}
-            <Link href="/guides/fair-deal#who-can-apply">Who can apply →</Link>
-          </>
-        ),
-      },
-      {
-        question: "Do you know what the application process involves and how long it takes?",
-        answer: (
-          <>
-            You send a form to your local Nursing Homes Support Office, then the HSE carries out a care needs
-            assessment and a financial assessment. How long it takes varies, so apply early: funding is only paid from
-            the date your application is approved, not from when the person moved in.{" "}
-            <Link href="/guides/fair-deal#how-to-apply">The steps to apply →</Link>
-          </>
-        ),
-      },
-      {
-        question: "Do you understand what costs Fair Deal does not cover?",
-        answer: (
-          <>
-            Fair Deal covers standard care, but not extras such as hairdressing, some therapies, outings charged by the
-            home, personal items, or respite. Ask each home for a written list of its extra charges before you
-            decide.{" "}
-            <Link href="/guides/fair-deal#what-does-fair-deal-cover">What Fair Deal covers →</Link>
-          </>
-        ),
-      },
-    ],
-    relatedGuide: "fair-deal",
-  },
-  {
-    title: "Knowing What You Want",
-    questions: [
       {
         question: "Do you know which area or county you want to search in?",
         answer: (
@@ -181,7 +105,73 @@ const STAGES: Stage[] = [
     ],
   },
   {
-    title: "Evaluating Homes",
+    title: "Apply for Fair Deal",
+    questions: [
+      {
+        question: "Do you know about the Fair Deal scheme and whether you qualify?",
+        answer: (
+          <>
+            Fair Deal is the government scheme that helps pay for nursing home care. You pay a contribution based on
+            your income and what you own, and the State pays the rest. Anyone who ordinarily lives in Ireland and is
+            assessed as needing long-term nursing home care can apply.{" "}
+            <Link href="/guides/fair-deal#who-can-apply">Who can apply →</Link>
+          </>
+        ),
+      },
+      {
+        question: "Do you know what the application process involves and how long it takes?",
+        answer: (
+          <>
+            You send a form to your local Nursing Homes Support Office, then the HSE carries out a care needs
+            assessment and a financial assessment. How long it takes varies, so apply early: funding is only paid from
+            the date your application is approved, not from when the person moved in.{" "}
+            <Link href="/guides/fair-deal#how-to-apply">The steps to apply →</Link>
+          </>
+        ),
+      },
+      {
+        question: "Has a HSE care needs assessment been done, or do you know how to get one?",
+        answer: (
+          <>
+            A care needs assessment checks whether someone needs long-term nursing home care. If you apply for Fair
+            Deal, the HSE arranges it for you, with a visit from a healthcare professional such as a public health
+            nurse. If the person is in hospital, ask their social worker or care team.{" "}
+            <Link href="/guides/fair-deal#how-to-apply">How to apply for Fair Deal →</Link>
+          </>
+        ),
+      },
+      {
+        question: "Do you know what level of care is needed, whether that is personal care, nursing care, or specialist dementia care?",
+        answer: (
+          <>
+            The care needs assessment, the person&apos;s GP and their care team are the best guides. Some people mainly
+            need help with washing, dressing and meals; others need nursing care, such as for wounds or medication.
+            Someone living with dementia may be best in a home with a dedicated dementia unit, so ask each home what it
+            can offer.
+          </>
+        ),
+      },
+    ],
+  },
+  {
+    title: "Fair Deal Assessment",
+    questions: [
+      {
+        question: "Do you know what the HSE will look at to work out what you pay?",
+        answer: (
+          <>
+            The HSE looks at your income and what you own to work out your weekly contribution, and pays the rest of
+            the nursing home&apos;s fee. You will need things like bank statements, details of any property you own,
+            and your most recent tax notice from Revenue.{" "}
+            <Link href="/guides/fair-deal#how-much-will-you-pay">How much you will pay →</Link>
+          </>
+        ),
+      },
+    ],
+  },
+  {
+    title: "Search, compare and visit homes",
+    short: "Search, compare and visit",
     questions: [
       {
         question: "Do you know what HIQA is and how to read an inspection report?",
@@ -205,6 +195,21 @@ const STAGES: Stage[] = [
         ),
       },
       {
+        question: "Do you know whether their care needs are likely to change, and have you thought about a home that can grow with them?",
+        answer: (
+          <>
+            Needs often grow over time, and moving homes later can be unsettling. Ask the person&apos;s doctor what to
+            expect, and ask each home whether it can keep caring for someone as their needs increase, including at
+            the end of life.
+          </>
+        ),
+      },
+    ],
+  },
+  {
+    title: "Read the contract",
+    questions: [
+      {
         question: "Do you know what to look for in a contract before signing?",
         answer: (
           <>
@@ -220,8 +225,35 @@ const STAGES: Stage[] = [
           </>
         ),
       },
+      {
+        question: "Do you understand what costs Fair Deal does not cover?",
+        answer: (
+          <>
+            Fair Deal covers standard care, but not extras such as hairdressing, some therapies, outings charged by the
+            home, personal items, or respite. Ask each home for a written list of its extra charges before you
+            decide.{" "}
+            <Link href="/guides/fair-deal#what-does-fair-deal-cover">What Fair Deal covers →</Link>
+          </>
+        ),
+      },
     ],
-    relatedGuide: "reading-inspection-reports",
+  },
+  {
+    title: "Move in",
+    questions: [
+      {
+        question: "Do you know how the home will plan their care once they move in?",
+        answer: (
+          <>
+            {/* The 2013 care and welfare regulations (S.I. 415/2013): a care plan prepared after consultation
+                with the resident and, where appropriate, their family (Individual assessment and care plan). */}
+            The home writes a care plan with your loved one, and the family if they wish, based on an assessment of
+            their needs and wishes, and reviews it as their needs change. Ask how you can be involved, and what they
+            can bring from home to make their room their own.
+          </>
+        ),
+      },
+    ],
   },
 ];
 
@@ -234,73 +266,83 @@ export default function ChoosingANursingHomeGuide() {
     <>
       <GuideHero guide={guide} />
 
-      <div className="flex max-w-3xl flex-col gap-4">
-        <p className="md:text-lg">
-          Before you start browsing homes, it helps to pause and ask yourself a few key questions. This checklist walks
-          you through five stages of choosing a home, so you can search with clarity and confidence.
-        </p>
-        {/* A note to take care, marked by an "i" in a light amber box, as the family guide's note. */}
-        <p className="flex items-start gap-3 rounded-lg border border-on-tint-gold/30 bg-tint-gold p-4 text-ink">
-          <Icon name="info" className="mt-0.5 size-5 shrink-0 text-on-tint-gold" />
-          <span>
-            <span className="sr-only">Note: </span>
-            Every family&apos;s situation is different, so check anything important with the HSE, your GP or the home.
-          </span>
-        </p>
+      {/* A note to take care, marked by an "i" in a light amber box, as the family guide's note. As
+          wide as its words and no wider, so it is one line from tablet width; a div, as a paragraph
+          is held to 80 characters in the adult-centred design and would wrap. */}
+      <div className="flex w-fit items-start gap-3 rounded-lg border border-on-tint-gold/30 bg-tint-gold p-4 text-ink">
+        <Icon name="info" className="mt-0.5 size-5 shrink-0 text-on-tint-gold" />
+        <span>
+          <span className="sr-only">Note: </span>
+          Every family&apos;s situation is different, so check anything important with the HSE, your GP or the home.
+        </span>
       </div>
 
-      {/* The five stages at a glance, each a link down to its card. */}
-      <ContentsNav label="Stages" items={STAGES.map((stage, index) => ({ id: `stage-${index + 1}`, title: stage.title }))} />
-
-      {/* Two stages to a row from desktop width, so the page's whole width is used and the guide is
-          shorter (CCARE-233); the fifth takes a row of its own. One under another on narrower screens. */}
-      <ol className="grid items-start gap-4 lg:grid-cols-2">
+      {/* The steps with a tracker that stays in view as they scroll, as in The Process for Getting
+          Long-Term Care (CCARE-325), in the same colours: beside them from desktop width, a bar under
+          the header above them on smaller screens until they end. One step to a row, so the one
+          being read is always clear. */}
+      <div className="grid gap-4 lg:grid-cols-[15rem_1fr] lg:gap-8">
+        <div className="sticky top-(--header-offset) z-10 -mx-4 border-b border-line bg-page/95 px-4 py-2 backdrop-blur md:-mx-8 md:px-8 lg:top-[calc(var(--header-offset)+1.5rem)] lg:mx-0 lg:self-start lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+          <StepTracker
+            items={STAGES.map((stage, index) => ({ id: stepId(index + 1), title: stage.short ?? stage.title }))}
+            label="Where you are in the steps"
+          />
+        </div>
+        <div className="flex flex-col gap-4">
+        <ChecklistIntro />
+        <ol className="flex flex-col gap-4">
         {STAGES.map((stage, index) => {
-          // A guide that isn't written yet isn't linked, as on the resources page.
-          const relatedGuide = stage.relatedGuide && getGuide(stage.relatedGuide);
-          const related = relatedGuide && relatedGuide.status !== "coming-soon" ? relatedGuide : undefined;
           return (
-            // scroll-mt keeps the card's heading clear of the top of the window when jumped to.
+            // scroll-mt keeps the card's heading clear of the top of the window, and of the tracker's
+            // bar on smaller screens, when jumped to. A soft fade of the step's colour from its corner,
+            // as the step cards of The Process for Getting Long-Term Care; plain in the adult-centred
+            // design.
             <li
               key={stage.title}
-              id={`stage-${index + 1}`}
-              className={`flex ${sectionScrollMargin} flex-col gap-4 rounded-lg border border-line bg-surface p-5 md:p-6 lg:last:odd:col-span-2`}
+              id={stepId(index + 1)}
+              style={stepColour(index + 1)}
+              className="flex scroll-mt-[calc(var(--header-offset)+6rem)] flex-col gap-4 rounded-2xl border border-line bg-linear-to-br from-(--step)/8 to-surface to-40% p-5 shadow-sm md:p-6 lg:scroll-mt-[calc(var(--header-offset)+1.5rem)] adult:bg-none adult:bg-surface adult:shadow-none"
             >
-              <div className="flex items-center gap-4">
-                <StepNumber number={index + 1} />
-                <h2 className="font-heading text-xl font-semibold md:text-2xl">
-                  <span className="sr-only">Stage {index + 1}: </span>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                {/* Its number in the step's colour, as in The Process for Getting Long-Term Care. */}
+                <span
+                  aria-hidden
+                  className="grid size-10 shrink-0 place-items-center rounded-full bg-(--step) font-heading text-lg font-semibold text-on-step shadow-md md:size-12 md:text-xl adult:shadow-none"
+                >
+                  {index + 1}
+                </span>
+                <h2 className="font-heading text-xl font-semibold text-(--step) md:text-2xl">
+                  <span className="sr-only">Step {index + 1}: </span>
                   {stage.title}
                 </h2>
+                <StageProgress questions={stage.questions.map(({ question }) => question)} />
               </div>
               <ul className="divide-y divide-line-soft rounded-lg border border-line-soft">
                 {stage.questions.map(({ question, answer }) => (
-                  <li key={question}>
+                  // A box to tick beside each question, outside the part that opens, so ticking it
+                  // doesn't open it too. A ticked question's words turn muted.
+                  <li key={question} className="group/q flex items-start pl-1">
+                    <ChecklistBox question={question} />
                     {/* "Show" or "Hide" as well as the arrow, as in the inspection report guide, so it is
                         clear each question opens. */}
-                    <details className="group">
-                      <summary className="flex cursor-pointer list-none items-start justify-between gap-4 px-4 py-3 [&::-webkit-details-marker]:hidden">
+                    <details className="group min-w-0 flex-1">
+                      <summary className="flex cursor-pointer list-none items-start justify-between gap-4 py-3 pr-4 pl-1 group-has-[input:checked]/q:text-ink-muted [&::-webkit-details-marker]:hidden">
                         {question}
                         <ShowHide className="mt-0.5" />
                       </summary>
-                      <div className="px-4 pb-3 text-sm text-ink-muted">
+                      <div className="pr-4 pb-3 pl-1 text-sm text-ink-muted">
                         {answer ?? <Placeholder>Answer coming soon</Placeholder>}
                       </div>
                     </details>
                   </li>
                 ))}
               </ul>
-              {related && (
-                // A button, as the site's other links to a page (CCARE-233).
-                <Link href={`/guides/${related.slug}`} className={smallLinkButtonClass}>
-                  Read: {related.title} <span aria-hidden>→</span>
-                </Link>
-              )}
-              <SectionEnd />
             </li>
           );
         })}
-      </ol>
+        </ol>
+        </div>
+      </div>
 
       {/* The outside sources the answers link to, in full, folded (CCARE-299). */}
       <References references={REFS.list} />

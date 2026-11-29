@@ -35,8 +35,7 @@ const STEPS: ProcessStep[] = [
     after:
       "Their GP or nurse can help you decide if a nursing home is right. If it isn't yet, help at home, day care or short stays may suit instead.",
     links: [
-      { href: "/guides/choosing-a-nursing-home#stage-1", label: "Questions to ask at this stage" },
-      { href: "/guides/choosing-a-nursing-home#stage-4", label: "Questions about what you want" },
+      { href: "/guides/choosing-a-nursing-home#step-1", label: "Questions to ask at this step" },
     ],
   },
   {
@@ -78,7 +77,7 @@ const STEPS: ProcessStep[] = [
     detail:
       "The home's contract sets out the room, the care and services it gives, its fees, and any extra charges Fair Deal doesn't cover, such as hairdressing or outings. Ask for a copy and agree these before you sign.",
     links: [
-      { href: "/guides/choosing-a-nursing-home#stage-5", label: "What to look for in a contract" },
+      { href: "/guides/choosing-a-nursing-home#step-5", label: "What to look for in a contract" },
       { href: "/guides/fair-deal#what-does-fair-deal-cover", label: "What Fair Deal doesn't cover" },
     ],
   },
@@ -98,7 +97,7 @@ function StepCard({ step, number }: { step: ProcessStep; number: number }) {
     <li
       id={stepId(number)}
       style={stepColour(number)}
-      className="flex scroll-mt-[calc(var(--header-offset)+6rem)] gap-4 rounded-2xl border border-line bg-linear-to-br from-(--step)/8 to-surface to-40% p-4 shadow-sm target:outline-3 target:outline-offset-2 target:outline-transparent target:animate-[step-flash_2.5s_ease-out] md:p-6 lg:scroll-mt-[calc(var(--header-offset)+1.5rem)] adult:bg-none adult:shadow-none"
+      className="flex scroll-mt-[calc(var(--header-offset)+6rem)] gap-4 rounded-2xl border border-line bg-linear-to-br from-(--step)/8 to-surface to-40% p-4 shadow-sm target:outline-3 target:outline-offset-2 target:outline-transparent target:animate-[step-flash_2.5s_ease-out] md:p-6 lg:scroll-mt-[calc(var(--header-offset)+1.5rem)] adult:bg-none adult:bg-surface adult:shadow-none"
     >
       <span
         aria-hidden
@@ -168,7 +167,10 @@ export default function LongTermCareGuide() {
             step to a row, so the step being read is always clear. */}
         <div className="grid gap-4 lg:grid-cols-[15rem_1fr] lg:gap-8">
           <div className="sticky top-(--header-offset) z-10 -mx-4 border-b border-line bg-page/95 px-4 py-2 backdrop-blur md:-mx-8 md:px-8 lg:top-[calc(var(--header-offset)+1.5rem)] lg:mx-0 lg:self-start lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-            <StepTracker titles={STEPS.map((step) => step.short ?? step.title)} label="Where you are in the steps" />
+            <StepTracker
+              items={STEPS.map((step, index) => ({ id: stepId(index + 1), title: step.short ?? step.title }))}
+              label="Where you are in the steps"
+            />
           </div>
           <ol className="flex flex-col gap-4">
             {STEPS.map((step, index) => (
