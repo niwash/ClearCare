@@ -13,8 +13,6 @@
 import type { CSSProperties } from "react";
 import { Icon, type IconName } from "@/components/ui/icons";
 
-export type ProcessCheck = { question: string; ifNo: string };
-
 export type ProcessStep = {
   title: string;
   // The few words in the diagram's card, when the title is too long for it.
@@ -27,8 +25,9 @@ export type ProcessStep = {
   after?: string;
   // Something that happens within the step, such as the Care Needs Assessment that applying for
   // Fair Deal starts.
-  part?: { title: string; icon: IconName; detail: string; check?: ProcessCheck };
-  check?: ProcessCheck;
+  part?: { title: string; icon: IconName; detail: string; ifNo?: string };
+  // What to do if the step doesn't go your way, as a sentence: a way round, not a step.
+  ifNo?: string;
   links?: { href: string; label: string }[];
 };
 

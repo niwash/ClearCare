@@ -1,13 +1,11 @@
-import Link from "next/link";
 import { GeneralGuideNote } from "@/components/guides/general-guide-note";
 import { GuideEnding } from "@/components/guides/guide-ending";
 import { guideMetadata } from "@/components/guides/guide-header";
 import { GuideHero } from "@/components/guides/guide-hero";
-import { ProcessDiagram, stepColour, stepId, type ProcessCheck, type ProcessStep } from "@/components/guides/process-diagram";
+import { ProcessDiagram, stepColour, stepId, type ProcessStep } from "@/components/guides/process-diagram";
 import { StepTracker } from "@/components/guides/step-tracker";
 import { Section } from "@/components/layout/section";
 import { getGuide } from "@/lib/guides";
-import { smallLinkButtonClass } from "@/components/ui/classes";
 import { Icon } from "@/components/ui/icons";
 
 const guide = getGuide("how-a-family-chooses");
@@ -18,7 +16,7 @@ export const metadata = guideMetadata(guide);
 // what matters is now part of the first talk, the Care Needs Assessment is part of applying for
 // Fair Deal, which starts it, and moving in is a step of its own. The diagram and the cards below
 // it are drawn from these. Links are where ClearCare has a page that helps with the step
-// (CCARE-233), each saying where it goes. The facts match Fair Deal Explained ("How to apply",
+// (CCARE-233), each saying where it goes; the cards don't show them for now. The facts match Fair Deal Explained ("How to apply",
 // "How much will you pay?", "What does Fair Deal cover?"). The contract and the care plan are
 // separate, each with a regulation of its own: "Contract for the provision of services" and
 // "Individual assessment and care plan" (lib/regulations.ts).
@@ -50,7 +48,7 @@ const STEPS: ProcessStep[] = [
       icon: "heart",
       detail:
         "A healthcare professional sent by the HSE, such as a public health nurse, visits to see whether the person needs long-term nursing home care.",
-      check: { question: "Is long-term care needed?", ifNo: "Appeal within 8 weeks, or apply again after 6 months." },
+      ifNo: "If the HSE decides that long-term care is not needed, you can appeal within 8 weeks, or apply again after 6 months.",
     },
     links: [{ href: "/guides/fair-deal#how-to-apply", label: "How to apply for Fair Deal" }],
   },
@@ -66,8 +64,8 @@ const STEPS: ProcessStep[] = [
     short: "Search, compare and visit",
     icon: "search",
     detail:
-      "With the preferences from step 1 in mind, search for homes and compare them, including what HIQA found. Add the best to your shortlist, then call or visit them. You can start as soon as your Fair Deal form is sent.",
-    check: { question: "Room at your top choice?", ifNo: "Join its waiting list, or go elsewhere for now and move later." },
+      "Search for homes based on your preferences and what their inspection reports say. Make a shortlist and call or visit selected homes for any bed availability and/or amenities. You can start as soon as your Fair Deal form is sent.",
+    ifNo: "If the home has no bed available, you can join its waiting list or go elsewhere for now and move later.",
     links: [
       { href: "/search", label: "Search for a home" },
       { href: "/compare", label: "Compare homes" },
@@ -93,14 +91,14 @@ const STEPS: ProcessStep[] = [
 ];
 
 // A step as a card: its number in a disc and its heading in the step's colour, the same as its card
-// in the diagram and its disc in the tracker, which link here. Jumped to, it shows a ring in that
-// colour, clear of the tracker's bar on smaller screens.
+// in the diagram and its disc in the tracker, which link here. Jumped to, it flashes a ring in that
+// colour that fades (step-flash, globals.css), clear of the tracker's bar on smaller screens.
 function StepCard({ step, number }: { step: ProcessStep; number: number }) {
   return (
     <li
       id={stepId(number)}
       style={stepColour(number)}
-      className="flex scroll-mt-[calc(var(--header-offset)+6rem)] gap-4 rounded-2xl border border-line bg-linear-to-br from-(--step)/8 to-surface to-40% p-4 shadow-sm target:outline-3 target:outline-offset-2 target:outline-(--step) md:p-6 lg:scroll-mt-[calc(var(--header-offset)+1.5rem)] adult:bg-none adult:shadow-none"
+      className="flex scroll-mt-[calc(var(--header-offset)+6rem)] gap-4 rounded-2xl border border-line bg-linear-to-br from-(--step)/8 to-surface to-40% p-4 shadow-sm target:outline-3 target:outline-offset-2 target:outline-transparent target:animate-[step-flash_2.5s_ease-out] md:p-6 lg:scroll-mt-[calc(var(--header-offset)+1.5rem)] adult:bg-none adult:shadow-none"
     >
       <span
         aria-hidden
@@ -140,30 +138,17 @@ function StepCard({ step, number }: { step: ProcessStep; number: number }) {
               {step.part.title}
             </h4>
             <p className="leading-relaxed">{step.part.detail}</p>
-            {step.part.check && <IfNot check={step.part.check} />}
+            {step.part.ifNo && <IfNot text={step.part.ifNo} />}
           </div>
         )}
-        {step.check && <IfNot check={step.check} />}
-        {step.links && (
-          <div className="mt-1 flex flex-wrap gap-2">
-            {step.links.map((link) => (
-              <Link key={link.href} href={link.href} className={smallLinkButtonClass}>
-                {link.label} <span aria-hidden>→</span>
-              </Link>
-            ))}
-          </div>
-        )}
+        {step.ifNo && <IfNot text={step.ifNo} />}
       </div>
     </li>
   );
 }
 
-function IfNot({ check }: { check: ProcessCheck }) {
-  return (
-    <p className="rounded-xl border-2 border-dashed border-danger/70 bg-danger/5 px-3 py-2 text-sm">
-      <span className="font-semibold">{check.question}</span> If not: {check.ifNo}
-    </p>
-  );
+function IfNot({ text }: { text: string }) {
+  return <p className="rounded-xl border-2 border-dashed border-danger/70 bg-danger/5 px-3 py-2 text-sm">{text}</p>;
 }
 
 export default function LongTermCareGuide() {

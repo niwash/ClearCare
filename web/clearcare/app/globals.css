@@ -61,11 +61,13 @@
      diagram and its heading below share a colour, so the eye can match them. Kept in the
      adult-centred design too, as the colour is what ties the two together. Each is 7:1 or more on
      every surface of both designs, light and dark (WCAG 1.4.6), so it can carry text, and
-     --on-step is 7:1 or more on each. */
+     --on-step is 7:1 or more on each. Each colour suits its step: blue for talking it over, teal
+     for applying (with its health assessment), gold for the money, purple for choosing a home,
+     red for the contract to read with care, green for moving in. */
   --step-1: light-dark(#1f4f7a, #9cc6ec);
   --step-2: light-dark(#08564f, #7fd3c8);
-  --step-3: light-dark(#5a3a8e, #c9b3f0);
-  --step-4: light-dark(#6e4300, #f0c56e);
+  --step-3: light-dark(#6e4300, #f0c56e);
+  --step-4: light-dark(#5a3a8e, #c9b3f0);
   --step-5: light-dark(#8f2243, #f4a9bd);
   --step-6: light-dark(#275a21, #a9da9b);
   --on-step: light-dark(#ffffff, #11171e);
@@ -468,6 +470,19 @@ th.grid-marked .grid-title {
   }
   100% {
     transform: scale(1);
+  }
+}
+
+/* A step of The Process for Getting Long-Term Care, jumped to from the diagram or the tracker
+   (CCARE-325): its outline shows for a moment, then fades, so a step left in the address (#step-6)
+   isn't still outlined later. Only its colour changes, so it stays with reduced motion. */
+@keyframes step-flash {
+  0%,
+  40% {
+    outline-color: var(--step);
+  }
+  100% {
+    outline-color: transparent;
   }
 }
 
