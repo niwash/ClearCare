@@ -57,6 +57,18 @@
   --on-tint-sage: light-dark(#4f6e4b, #a9c4a3);
   --tint-rose: light-dark(#f4e2df, #352424);
   --on-tint-rose: light-dark(#8a4a45, #e2aaa4);
+  /* The six steps of The Process for Getting Long-Term Care (CCARE-325): each step's box in the
+     diagram and its heading below share a colour, so the eye can match them. Kept in the
+     adult-centred design too, as the colour is what ties the two together. Each is 7:1 or more on
+     every surface of both designs, light and dark (WCAG 1.4.6), so it can carry text, and
+     --on-step is 7:1 or more on each. */
+  --step-1: light-dark(#1f4f7a, #9cc6ec);
+  --step-2: light-dark(#08564f, #7fd3c8);
+  --step-3: light-dark(#5a3a8e, #c9b3f0);
+  --step-4: light-dark(#6e4300, #f0c56e);
+  --step-5: light-dark(#8f2243, #f4a9bd);
+  --step-6: light-dark(#275a21, #a9da9b);
+  --on-step: light-dark(#ffffff, #11171e);
   /* A warm accent for the small touches that say a person is behind the site: eyebrows over
      headings, the mark under a heading, a highlighted step (CCARE-179). 4.6:1 or more on every
      light background and tint here, the warm band included, and 8:1 or more on the dark ones, so
@@ -533,6 +545,7 @@ th.grid-marked .grid-title {
   --color-on-tint-sage: var(--on-tint-sage);
   --color-tint-rose: var(--tint-rose);
   --color-on-tint-rose: var(--on-tint-rose);
+  --color-on-step: var(--on-step);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-warm: var(--warm);

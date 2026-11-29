@@ -50,7 +50,7 @@ const TOUR_STEPS: TourStep[] = [
     title: "Start with our guides",
     body: (
       <>
-        <strong>Resources</strong> has our guides. Start with How a Family Chooses a Nursing Home: it shows every
+        <strong>Resources</strong> has our guides. Start with The Process for Getting Long-Term Care: it shows every
         step, from the first conversation to moving in.
       </>
     ),
@@ -61,7 +61,7 @@ const TOUR_STEPS: TourStep[] = [
         body: (
           <>
             On phones and tablets, the links are in this menu. Open it and choose <strong>Resources</strong> for our
-            guides, starting with How a Family Chooses a Nursing Home.
+            guides, starting with The Process for Getting Long-Term Care.
           </>
         ),
       },
