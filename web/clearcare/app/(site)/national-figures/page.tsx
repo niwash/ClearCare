@@ -100,7 +100,7 @@ const REFS = pageReferences(["hiqaRegister"]);
 const NATIONAL_GUIDES = [
   getGuide("reading-inspection-reports"),
   getGuide("choosing-a-nursing-home"),
-  getGuide("how-a-family-chooses"),
+  getGuide("getting-long-term-care"),
 ];
 
 // The top of the page, flush under the header as on the search page: the breadcrumb, the heading

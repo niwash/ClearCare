@@ -56,7 +56,7 @@ const STEPS: Step[] = [
   {
     title: "Read The Process for Getting Long-Term Care",
     detail: "Start here. It shows every step, from the first conversation to moving in.",
-    link: { href: "/guides/how-a-family-chooses", label: "Open The Process for Getting Long-Term Care" },
+    link: { href: "/guides/getting-long-term-care", label: "Open The Process for Getting Long-Term Care" },
   },
   {
     title: "Read Fair Deal Explained",

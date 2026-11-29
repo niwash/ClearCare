@@ -24,7 +24,7 @@ export type Guide = {
 // In the order a family needs them: the overview, what to ask, the reports, then paying.
 export const GUIDES = [
   {
-    slug: "how-a-family-chooses",
+    slug: "getting-long-term-care",
     title: "The Process for Getting Long-Term Care",
     summary: "From the first conversation to moving into a nursing home.",
     photo: "/home/family.jpg",

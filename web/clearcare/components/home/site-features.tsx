@@ -38,7 +38,7 @@ const STEPS: Step[] = [
     title: "Learn how choosing works",
     // No claim about what every family does: the guide's stages, as it describes them itself.
     text: "The stages of choosing a home, from the first conversation to moving in.",
-    href: "/guides/how-a-family-chooses",
+    href: "/guides/getting-long-term-care",
     action: "See the stages",
     picture: <ListPicture items={["Talk about what to do", "Apply for Fair Deal", "Find and visit homes"]} mark="number" />,
     tint: "bg-tint-sage",
