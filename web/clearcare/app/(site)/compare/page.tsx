@@ -142,7 +142,7 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
 }
 
 // The guides a family needs most while weighing up homes, in the order they need them.
-const DECIDING_GUIDES = [getGuide("getting-long-term-care"), getGuide("choosing-a-nursing-home"), getGuide("fair-deal")];
+const DECIDING_GUIDES = [getGuide("getting-long-term-care"), getGuide("long-term-care-checklist"), getGuide("fair-deal")];
 
 // The top of the page, flush under the header, as on the contacts and resources pages: the
 // breadcrumb, the heading and a line of welcome on the soft welcome band (welcome-band, globals.css),

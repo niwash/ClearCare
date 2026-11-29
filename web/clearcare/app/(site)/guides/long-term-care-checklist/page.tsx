@@ -13,7 +13,7 @@ import { References } from "@/components/ui/references";
 import { getGuide } from "@/lib/guides";
 import { pageReferences } from "@/lib/references";
 
-const guide = getGuide("choosing-a-nursing-home");
+const guide = getGuide("long-term-care-checklist");
 
 export const metadata = guideMetadata(guide);
 
@@ -261,7 +261,7 @@ const STAGES: Stage[] = [
 // helped to decide, and the CCPC's guide to moving in. Listed in a folded References (CCARE-299).
 const REFS = pageReferences(["dssHome", "ccpcMovingIn"]);
 
-export default function ChoosingANursingHomeGuide() {
+export default function LongTermCareChecklistGuide() {
   return (
     <>
       <GuideHero guide={guide} />

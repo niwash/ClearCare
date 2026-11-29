@@ -1,7 +1,7 @@
 "use client";
 
 // components/guides/question-checklist.tsx
-// Questions to Ask as a checklist (CCARE-325): a box beside each question to tick once it is
+// The Long-Term Care Checklist's questions as a checklist (CCARE-325): a box beside each question to tick once it is
 // answered, how many of a stage's questions are ticked, and a button to clear them all. The ticks
 // are kept in localStorage, so they survive a reload, and another tab's change shows up here too,
 // as compare-store.ts does for the homes to compare. Each tick is kept by the question's words, so

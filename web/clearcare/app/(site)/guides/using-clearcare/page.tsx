@@ -64,9 +64,9 @@ const STEPS: Step[] = [
     link: { href: "/guides/fair-deal", label: "Open Fair Deal Explained" },
   },
   {
-    title: "Read Questions to Ask",
-    detail: "What to ask before and during your search.",
-    link: { href: "/guides/choosing-a-nursing-home", label: "Open Questions to Ask" },
+    title: "Read The Long-Term Care Checklist",
+    detail: "Questions to tick off at each step, from the first talk to moving in.",
+    link: { href: "/guides/long-term-care-checklist", label: "Open The Long-Term Care Checklist" },
   },
   {
     question: "Do you want to make sense of inspection reports?",

@@ -35,7 +35,7 @@ const STEPS: ProcessStep[] = [
     after:
       "Their GP or nurse can help you decide if a nursing home is right. If it isn't yet, help at home, day care or short stays may suit instead.",
     links: [
-      { href: "/guides/choosing-a-nursing-home#step-1", label: "Questions to ask at this step" },
+      { href: "/guides/long-term-care-checklist#step-1", label: "Questions to ask at this step" },
     ],
   },
   {
@@ -77,7 +77,7 @@ const STEPS: ProcessStep[] = [
     detail:
       "The home's contract sets out the room, the care and services it gives, its fees, and any extra charges Fair Deal doesn't cover, such as hairdressing or outings. Ask for a copy and agree these before you sign.",
     links: [
-      { href: "/guides/choosing-a-nursing-home#step-5", label: "What to look for in a contract" },
+      { href: "/guides/long-term-care-checklist#step-5", label: "What to look for in a contract" },
       { href: "/guides/fair-deal#what-does-fair-deal-cover", label: "What Fair Deal doesn't cover" },
     ],
   },

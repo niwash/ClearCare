@@ -32,9 +32,9 @@ export const GUIDES = [
     photoFocus: "object-[75%_30%]",
   },
   {
-    slug: "choosing-a-nursing-home",
-    title: "Choosing a Nursing Home: Questions to Ask",
-    summary: "Questions to ask before and during your search.",
+    slug: "long-term-care-checklist",
+    title: "The Long-Term Care Checklist",
+    summary: "Questions to tick off at each step, from the first talk to moving in.",
     lastChecked: "2026-11-25",
     photo: "/home/phone.jpg",
     // The woman is low on the right: keep her face, hand and notes.

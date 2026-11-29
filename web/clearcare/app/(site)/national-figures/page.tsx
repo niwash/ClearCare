@@ -99,7 +99,7 @@ const REFS = pageReferences(["hiqaRegister"]);
 
 const NATIONAL_GUIDES = [
   getGuide("reading-inspection-reports"),
-  getGuide("choosing-a-nursing-home"),
+  getGuide("long-term-care-checklist"),
   getGuide("getting-long-term-care"),
 ];
 

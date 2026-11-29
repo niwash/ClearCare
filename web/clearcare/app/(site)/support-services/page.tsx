@@ -200,7 +200,7 @@ export default function ContactsPage() {
 }
 
 // The guides that help most before a call, in the order a family needs them.
-const CONTACTS_GUIDES = [getGuide("getting-long-term-care"), getGuide("choosing-a-nursing-home"), getGuide("fair-deal")];
+const CONTACTS_GUIDES = [getGuide("getting-long-term-care"), getGuide("long-term-care-checklist"), getGuide("fair-deal")];
 
 // The top of the page, flush under the header as on the resources page: the breadcrumb, the
 // heading and a line of welcome on the soft welcome band (welcome-band, globals.css).

@@ -9,7 +9,7 @@
 // the first marked.
 //
 // In the steps' own colours (The Process for Getting Long-Term Care), or else all in the site's
-// brand colour (Questions to Ask's stages).
+// brand colour.
 import { useEffect, useState, type CSSProperties } from "react";
 import { stepColour } from "@/components/guides/process-diagram";
 
