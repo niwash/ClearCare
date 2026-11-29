@@ -13,7 +13,10 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { stepColour } from "@/components/guides/process-diagram";
 
-export type TrackerItem = { id: string; title: string };
+// mark: what its disc shows in place of its place in the list, such as an optional step's "?" in How
+// to navigate ClearCare, whose numbers skip the optional steps (CCARE-325); and what screen readers
+// hear before its title in place of "Step 3".
+export type TrackerItem = { id: string; title: string; mark?: string; spoken?: string };
 
 const READING_LINE = 1 / 3;
 
@@ -22,12 +25,15 @@ export function StepTracker({
   label,
   noun = "Step",
   coloured = true,
+  counted = true,
 }: {
   items: readonly TrackerItem[];
   label: string;
   // What each is called: "Step 3 of 6", "Stage 3 of 5".
   noun?: string;
   coloured?: boolean;
+  // Whether the bar on smaller screens says "Step 3 of 6": not where the items' own numbers differ.
+  counted?: boolean;
 }) {
   const [current, setCurrent] = useState(1);
   const colour = (number: number): CSSProperties =>
@@ -68,16 +74,26 @@ export function StepTracker({
             const number = index + 1;
             return (
               <li key={title} style={colour(number)} className="flex flex-1 items-center last:flex-none">
-                <Disc href={`#${items[index].id}`} label={`${noun} ${number}: ${title}`} number={number} current={current} />
+                <Disc
+                  href={`#${items[index].id}`}
+                  label={`${items[index].spoken ?? `${noun} ${number}`}: ${title}`}
+                  number={number}
+                  mark={items[index].mark}
+                  current={current}
+                />
                 {number < titles.length && <Track filled={number < current} vertical={false} />}
               </li>
             );
           })}
         </ol>
         <p aria-hidden className="truncate text-sm font-semibold" style={colour(current)}>
-          <span className="text-(--step)">
-            {noun} {current} of {titles.length}:
-          </span>{" "}
+          {counted && (
+            <>
+              <span className="text-(--step)">
+                {noun} {current} of {titles.length}:
+              </span>{" "}
+            </>
+          )}
           {titles[current - 1]}
         </p>
       </div>
@@ -95,7 +111,7 @@ export function StepTracker({
                   number === current ? "bg-(--step)/12 text-ink" : "text-ink-muted hover:bg-surface-muted hover:text-ink"
                 }`}
               >
-                <DiscMark number={number} current={current} />
+                <DiscMark number={number} mark={items[index].mark} current={current} />
                 <span className="group-hover:underline">{title}</span>
               </a>
               {number < titles.length && (
@@ -113,7 +129,7 @@ export function StepTracker({
 
 // A disc as a link, for the bar. Its name says which it is and whether it is the one being read
 // (aria-current).
-function Disc({ href, label, number, current }: { href: string; label: string; number: number; current: number }) {
+function Disc({ href, label, number, mark, current }: { href: string; label: string; number: number; mark?: string; current: number }) {
   return (
     <a
       href={href}
@@ -121,13 +137,13 @@ function Disc({ href, label, number, current }: { href: string; label: string; n
       aria-current={number === current ? "step" : undefined}
       className="grid min-h-11 min-w-11 shrink-0 place-items-center no-underline"
     >
-      <DiscMark number={number} current={current} />
+      <DiscMark number={number} mark={mark} current={current} />
     </a>
   );
 }
 
 // Filled in its colour once reached, ringed while being read, outlined before.
-function DiscMark({ number, current }: { number: number; current: number }) {
+function DiscMark({ number, mark, current }: { number: number; mark?: string; current: number }) {
   const reached = number <= current;
   return (
     <span
@@ -136,7 +152,7 @@ function DiscMark({ number, current }: { number: number; current: number }) {
         reached ? "bg-(--step) text-on-step" : "bg-surface text-(--step)"
       } ${number === current ? "scale-110 shadow-[0_0_0_4px_color-mix(in_srgb,var(--step)_25%,transparent)] adult:scale-100" : ""}`}
     >
-      {number}
+      {mark ?? number}
     </span>
   );
 }

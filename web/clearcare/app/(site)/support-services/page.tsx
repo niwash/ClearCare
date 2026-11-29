@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
+import { ReturnLink } from "@/components/guides/return-link";
 import type { ReactNode } from "react";
 import { GuidesBand } from "@/components/guides/guide-ending";
 import { ExternalIcon } from "@/components/ui/external-icon";
@@ -206,6 +208,7 @@ const CONTACTS_GUIDES = [getGuide("getting-long-term-care"), getGuide("long-term
 // heading and a line of welcome on the soft welcome band (welcome-band, globals.css).
 function ContactsHero() {
   return (
+    <>
     <section aria-labelledby="contacts-page-h" className={`${fullWidthClass} welcome-band -mt-6 md:-mt-10`}>
       <div className="page-column flex flex-col items-start gap-3 px-4 py-6 md:px-8 md:py-8">
         <Breadcrumb trail={[]} current="Support Services" />
@@ -218,6 +221,13 @@ function ContactsHero() {
         </p>
       </div>
     </section>
+
+    {/* "← Back to How to navigate ClearCare" when opened from it, just under the banner, as on the
+        guides (CCARE-325). */}
+    <Suspense fallback={null}>
+      <ReturnLink />
+    </Suspense>
+    </>
   );
 }
 
