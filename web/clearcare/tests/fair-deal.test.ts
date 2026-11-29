@@ -23,15 +23,16 @@ const near = (actual: number, expected: number) =>
 test("Mary: 80% of a single person's income, and nothing from savings under the disregard", () => {
   const { firstYears, laterYears, ownsHome } = estimateFairDeal({
     ...nothing,
-    weeklyIncome: 300,
+    // The 2026 State Pension, as the guide's examples use (CCARE-325).
+    weeklyIncome: 299.3,
     savings: 20_000,
     weeklyCareCost: 1_200,
   });
 
-  near(firstYears.income, 240);
+  near(firstYears.income, 239.44);
   near(firstYears.savings, 0);
-  near(firstYears.pays, 240);
-  near(firstYears.hsePays, 960);
+  near(firstYears.pays, 239.44);
+  near(firstYears.hsePays, 960.56);
   assert.equal(ownsHome, false);
   assert.deepEqual(laterYears, firstYears);
 });
@@ -40,12 +41,13 @@ test("Tom and Anne: 40% of a couple's income, and 3.75% of their assets above �
   const { firstYears } = estimateFairDeal({
     ...nothing,
     status: "couple",
-    weeklyIncome: 600,
+    // Two 2026 State Pensions.
+    weeklyIncome: 598.6,
     savings: 50_000,
     homeValue: 300_000,
   });
 
-  near(firstYears.income, 240);
+  near(firstYears.income, 239.44);
   // €50,000 + €300,000 − €72,000 = €278,000; 3.75% is €10,425 a year. The savings are all under the
   // disregard, so it is all from the home.
   near(firstYears.savings, 0);
