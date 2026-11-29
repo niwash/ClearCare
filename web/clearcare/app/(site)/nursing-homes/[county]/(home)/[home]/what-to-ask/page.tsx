@@ -163,7 +163,7 @@ export default async function QuestionsPage({ params }: QuestionsPageProps) {
               </li>
             ))}
           </ul>
-          <Link href={`/guides/choosing-a-nursing-home?${returnQuery(id, "what-to-ask")}`} className="mt-4 self-start text-sm font-semibold tap-target print:hidden">
+          <Link href={`/guides/long-term-care-checklist?${returnQuery(id, "what-to-ask")}`} className="mt-4 self-start text-sm font-semibold tap-target print:hidden">
             More questions in our guide <span aria-hidden>→</span>
           </Link>
         </div>

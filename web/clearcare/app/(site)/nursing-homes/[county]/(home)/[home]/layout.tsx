@@ -21,7 +21,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 // The guides that help most with a record, in the order a family needs them.
-const RECORD_GUIDES = [getGuide("reading-inspection-reports"), getGuide("choosing-a-nursing-home"), getGuide("fair-deal")];
+const RECORD_GUIDES = [getGuide("reading-inspection-reports"), getGuide("long-term-care-checklist"), getGuide("fair-deal")];
 
 export default async function CentreLayout({ children, params }: { children: ReactNode; params: HomeParams }) {
   const id = homeIdFrom((await params).home);

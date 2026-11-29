@@ -44,6 +44,8 @@ const nextConfig: NextConfig = {
       // The family guide, renamed The Process for Getting Long-Term Care (CCARE-325). Its old address
       // is in the phase 2 evaluation's materials and links people have kept.
       { source: "/guides/how-a-family-chooses", destination: "/guides/getting-long-term-care", permanent: true },
+      // The questions guide, renamed The Long-Term Care Checklist to follow that guide's steps (CCARE-325).
+      { source: "/guides/choosing-a-nursing-home", destination: "/guides/long-term-care-checklist", permanent: true },
     ];
   },
   // Only the Docker image needs it (Dockerfile); elsewhere it slows each build and npm start warns.
