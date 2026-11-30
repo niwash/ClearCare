@@ -9,9 +9,7 @@
 // the way to the saved homes (SavedToast).
 import { announce, hideSavedNote, saveHome, showSavedNote, unsaveHome, useSavedHomes } from "./compare-store";
 import type { ComparedHome } from "@/lib/compare";
-
-// The heart from the icon set (components/ui/icons.tsx), drawn outlined or filled.
-const HEART = "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z";
+import { ICON_PATHS } from "@/components/ui/icons";
 
 export function SaveButton({ home, variant }: { home: ComparedHome; variant: "banner" | "card" }) {
   const homes = useSavedHomes();
@@ -55,7 +53,7 @@ export function SaveButton({ home, variant }: { home: ComparedHome; variant: "ba
         strokeLinejoin="round"
         className={`size-5 shrink-0 ${saved ? "text-accent" : ""}`}
       >
-        <path d={HEART} />
+        <path d={ICON_PATHS.heart} />
       </svg>
       {saved ? "Saved" : banner ? "Save home" : "Save"}
       <span className="sr-only">

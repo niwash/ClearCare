@@ -12,8 +12,8 @@ import { formatWeeklyPrice } from "@/lib/centre-format";
 import { MAX_COMPARED, type ComparedHome } from "@/lib/compare";
 import { addToCompare, announce, clearSaved, fillDetails, removeFromCompare, unsaveHome, useComparedHomes, useSavedHomes } from "./compare-store";
 import { fadeOutThen } from "./fade-out";
+import { ICON_PATHS } from "@/components/ui/icons";
 
-const HEART = "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z";
 const FULL_NOTE_ID = "compare-full-note";
 
 export function SavedHomes() {
@@ -114,7 +114,7 @@ export function SavedHomes() {
                   className="grid size-11 place-items-center rounded-full text-accent hover:bg-surface-muted"
                 >
                   <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" className="size-5">
-                    <path d={HEART} />
+                    <path d={ICON_PATHS.heart} />
                   </svg>
                 </button>
               </div>

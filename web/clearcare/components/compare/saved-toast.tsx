@@ -10,8 +10,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { compareHref } from "@/lib/compare";
 import { hideSavedNote, useComparedHomes, useSavedHomes, useSavedNote } from "./compare-store";
+import { ICON_PATHS } from "@/components/ui/icons";
 
-const HEART = "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z";
 const SHOWN_FOR = 6000;
 
 export function SavedToast() {
@@ -51,10 +51,10 @@ export function SavedToast() {
       onBlur={(event) => {
         if (!box.current?.contains(event.relatedTarget as Node | null)) setHeldAt(null);
       }}
-      className="saved-toast fixed inset-x-3 bottom-24 z-40 mx-auto flex max-w-md flex-wrap items-center gap-x-3 rounded-2xl bg-ink py-2 pl-4 pr-2 text-page shadow-xl print:hidden lg:bottom-6adult:rounded-lg"
+      className="saved-toast fixed inset-x-3 bottom-24 z-40 mx-auto flex max-w-md flex-wrap sm:max-w-xl items-center gap-x-3 rounded-2xl bg-ink py-2 pl-4 pr-2 text-page shadow-xl print:hidden lg:bottom-6adult:rounded-lg"
     >
       <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" className="size-5 shrink-0 text-heart">
-        <path d={HEART} />
+        <path d={ICON_PATHS.heart} />
       </svg>
       {/* At least 10rem, so on a phone the text keeps the width and the link and ✕ go under it,
           together. */}

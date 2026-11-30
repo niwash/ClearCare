@@ -57,7 +57,7 @@ export const ICON_PATHS = {
   // A light bulb
   vision: "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z",
   // A heart, for health and care (the regulations page's themes, CCARE-261)
-  heart: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z",
+  heart: "M12 20.5C12 20.5 3 15 3 9.25A4.75 4.75 0 0 1 12 7a4.75 4.75 0 0 1 9 2.25C21 15 12 20.5 12 20.5z",
   // A shield, for safety
   shield: "M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z",
   // Two people, for staff
