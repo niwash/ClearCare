@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { FairDealCalculator } from "@/components/guides/fair-deal-calculator";
+import { ReturnLink } from "@/components/guides/return-link";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { ContactsBanner } from "@/components/layout/contacts-banner";
 import { fullWidthClass } from "@/components/ui/classes";
@@ -40,6 +41,11 @@ export default function FairDealCalculatorPage() {
           </h1>
         </div>
       </section>
+
+      {/* "← Back to …" the page it was opened from, such as a home's page (CCARE-332). */}
+      <Suspense fallback={null}>
+        <ReturnLink />
+      </Suspense>
 
       {/* A light amber box, as the notes in the guides (CCARE-233), with an exclamation mark rather
           than their "i": the figure below is easy to take for the real one. The one place the page says

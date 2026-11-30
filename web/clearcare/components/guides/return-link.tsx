@@ -5,32 +5,33 @@
 // guides", and under the breadcrumb of Search, Compare, Resources and Support Services (CCARE-325). It goes back to the same step. Or "← Back to the home: What to ask", on a guide
 // opened from a home's record (CCARE-212, lib/return-to-centre.ts), back to the tab it came from.
 // Read in the browser, so the guides stay prerendered (wrap it in <Suspense>); only those two are
-// accepted as "from", so the address can't point the link anywhere else.
-import Link from "next/link";
+// accepted as "from", so the address can't point the link anywhere else. Without either, the page it
+// was opened from (CCARE-332): "← Back to Kilminchy Lodge Nursing Home".
 import { useSearchParams } from "next/navigation";
 import { returnToCentre } from "@/lib/return-to-centre";
+import { BackLink, TrailBackLink, useTrail } from "@/components/layout/back-trail";
 
 const back = { href: "/guides/using-clearcare", label: "Back to How to navigate ClearCare" };
 
-export function ReturnLink() {
+// frameClassName: a box around the link, drawn only when there is a link, for a page that places it
+// inside a section, so the room for it isn't kept when there is none (Support Services, CCARE-332).
+export function ReturnLink({ frameClassName }: { frameClassName?: string }) {
+  const link = useReturn();
+  if (!link) return null;
+  return frameClassName ? <div className={frameClassName}>{link}</div> : link;
+}
+
+function useReturn() {
   const params = useSearchParams();
+  const trail = useTrail();
   const centre = returnToCentre(new URLSearchParams(params.toString()));
   if (centre) return <BackLink href={centre.href} label={centre.label} />;
   // A plain comparison, not a lookup in an object: "?from=constructor" would match an inherited key.
-  if (params.get("from") !== "using-clearcare") return null;
+  if (params.get("from") !== "using-clearcare") {
+    // Otherwise the page it was opened from, as a home's pages have (CCARE-332, back-trail.tsx).
+    return trail ? <TrailBackLink trail={trail} /> : null;
+  }
   const step = params.get("step");
   const href = step && /^\d{1,2}$/.test(step) ? `${back.href}#step-${step}` : back.href;
   return <BackLink href={href} label={back.label} />;
-}
-
-function BackLink({ href, label }: { href: string; label: string }) {
-
-  return (
-    <Link
-      href={href}
-      className="inline-flex min-h-11 w-fit items-center gap-2 rounded-md border border-line bg-surface px-4 font-semibold text-ink no-underline hover:border-primary hover:text-ink print:hidden"
-    >
-      <span aria-hidden>←</span> {label}
-    </Link>
-  );
 }

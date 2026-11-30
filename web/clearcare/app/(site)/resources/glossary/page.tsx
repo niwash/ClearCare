@@ -7,6 +7,8 @@ import { References } from "@/components/ui/references";
 import { GLOSSARY } from "@/lib/glossary";
 import { pageReferences, type SourceKey } from "@/lib/references";
 import { REGULATIONS_SOURCE } from "@/lib/regulations";
+import { Suspense } from "react";
+import { ReturnLink } from "@/components/guides/return-link";
 
 export const metadata: Metadata = {
   title: "Glossary · ClearCare",
@@ -29,6 +31,11 @@ export default function GlossaryPage() {
   return (
     <>
       <GlossaryHero />
+
+      {/* "← Back to …" the page it was opened from, such as a home's page (CCARE-332). */}
+      <Suspense fallback={null}>
+        <ReturnLink />
+      </Suspense>
 
       {/* HIQA's framework is linked by its address alone, so its regulation quotes stay on the server. */}
       <GlossaryList groups={GLOSSARY} hiqaSourceUrl={REGULATIONS_SOURCE.url} citations={CITATIONS} />

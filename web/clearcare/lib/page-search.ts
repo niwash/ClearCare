@@ -138,3 +138,13 @@ export function countyAloneHref(search: PageSearch) {
   const page = Number(search.query.page);
   return searchHref({ ...search, view: "list" }, Number.isInteger(page) ? page : 1);
 }
+
+// What "Back to results for …" on a home's page names the search by (CCARE-332): "Co. Laois",
+// "“aras” in Co. Mayo", "near D06 F2X3" or "near Rathmines, Dublin". "" when only filters were
+// chosen, and the button then says "Back to your search results".
+export function resultsLabel({ name, place, near, county, query }: Pick<PageSearch, "name" | "place" | "near" | "county" | "query">) {
+  const eircode = query.eircode && (query.eircode.length === 7 ? `${query.eircode.slice(0, 3)} ${query.eircode.slice(3)}` : query.eircode);
+  const where = near ? `near ${place || "your location"}` : place ? (eircode ? `near ${eircode}` : `“${place}”`) : "";
+  const parts = [name && `“${name}”`, where, county && (name || where ? `in Co. ${county}` : `Co. ${county}`)];
+  return parts.filter(Boolean).join(" ");
+}

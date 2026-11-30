@@ -13,6 +13,8 @@ import type { Judgement } from "@/lib/centres";
 import { judgementMeaning } from "@/lib/glossary";
 import { pageReferences } from "@/lib/references";
 import { REGULATION_GUIDE, REGULATION_THEMES, type RegulationTheme } from "@/lib/regulation-guide";
+import { Suspense } from "react";
+import { ReturnLink } from "@/components/guides/return-link";
 import {
   allRegulations,
   regulationAnchor,
@@ -63,6 +65,11 @@ export default function RegulationsPage() {
   return (
     <>
       <RegulationsHero />
+
+      {/* "← Back to …" the page it was opened from, such as a home's page (CCARE-332). */}
+      <Suspense fallback={null}>
+        <ReturnLink />
+      </Suspense>
 
       <WhatAreRegulations />
 

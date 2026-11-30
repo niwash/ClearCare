@@ -10,6 +10,7 @@ import { CardResult } from "@/components/search/card-result";
 import { GoogleForSearch } from "@/components/search/google-places";
 import { HomesNearMe } from "@/components/search/homes-near-me";
 import { RememberSearch } from "@/components/search/last-search";
+import { RememberResults } from "@/components/search/back-to-results";
 import { ListBesideMap, MapWhereShown, ResultOnMap } from "@/components/search/list-beside-map";
 import { ResultsMap } from "@/components/search/results-map";
 import { SearchFilters, SortSelect } from "@/components/search/search-filters";
@@ -27,7 +28,7 @@ import { getCountyFiguresCopy } from "@/lib/county-figures-api";
 import { countyFromSlug } from "@/lib/home-address";
 import { searchLandmark } from "@/lib/landmarks";
 import { hasSavedChoices, savedSearchHref, type SavedSearch } from "@/lib/preferences";
-import { countyAlone, countyAloneHref, filtersClearedHref, hasSearch, leavesHomesOut, readSearch, searchHref, type PageSearch } from "@/lib/page-search";
+import { countyAlone, countyAloneHref, filtersClearedHref, hasSearch, leavesHomesOut, readSearch, resultsLabel, searchHref, type PageSearch } from "@/lib/page-search";
 import { pointsConfigured, readPoints } from "@/lib/points-api";
 import { preferencesConfigured, readSavedSearch } from "@/lib/preferences-api";
 import { formatEircode, searchCentres, unavailableMessage, type RegisterSnapshot, type SearchResponse } from "@/lib/search";
@@ -237,6 +238,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     <GoogleForSearch apiKey={googleKey}>
       {/* Notes these filters for "Search for other homes" on Compare Homes (CCARE-214). */}
       <RememberSearch />
+      {/* Notes the search when a home in its results is opened, for that home's "Back to results"
+          (CCARE-332). */}
+      <RememberResults label={resultsLabel(search)} />
       {/* A county's page is headed by the county, in the title's words (generateMetadata). */}
       <SearchHero
         heading={isCountyAlone ? `Nursing homes${described(search)}` : "Find a nursing home"}

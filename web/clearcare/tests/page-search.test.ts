@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { countyAlone, countyAloneHref, filtersClearedHref, hasSearch, leavesHomesOut, readSearch, searchHref } from "../lib/page-search.ts";
+import { countyAlone, countyAloneHref, filtersClearedHref, hasSearch, leavesHomesOut, readSearch, resultsLabel, searchHref } from "../lib/page-search.ts";
 import { NO_FILTERS } from "../lib/search-filters.ts";
 
 const NOTHING = { name: "", place: "", near: "", county: "", selection: NO_FILTERS, sort: "name" as const };
@@ -202,5 +202,20 @@ describe("the address a search engine holds a county's page under", () => {
     assert.equal(countyAloneHref(readSearch({ county: "Cork", care: "dementia" })), null);
     assert.equal(countyAloneHref(readSearch({ name: "bush" })), null);
     assert.equal(countyAloneHref(readSearch({})), null);
+  });
+});
+
+describe("resultsLabel names the search for a home's Back to results (CCARE-332)", () => {
+  test("a county, a name in a county, a place and a point", () => {
+    assert.equal(resultsLabel(readSearch({ county: "Laois" })), "Co. Laois");
+    assert.equal(resultsLabel(readSearch({ name: "aras", county: "Mayo" })), "“aras” in Co. Mayo");
+    assert.equal(resultsLabel(readSearch({ place: "Tullamore" })), "“Tullamore”");
+    assert.equal(resultsLabel(readSearch({ place: "Rathmines, Dublin", near: "53.32,-6.26" })), "near Rathmines, Dublin");
+    assert.equal(resultsLabel(readSearch({ place: "", near: "53.32,-6.26" })), "near your location");
+  });
+
+  test("an Eircode is spaced, and filters alone name nothing", () => {
+    assert.equal(resultsLabel(readSearch({ place: "D06F2X3" })), "near D06 F2X3");
+    assert.equal(resultsLabel(readSearch({ dementia: "true" })), "");
   });
 });
