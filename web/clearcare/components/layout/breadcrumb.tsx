@@ -1,8 +1,10 @@
 // components/layout/breadcrumb.tsx
-// The trail at the top of every page but the home page: where the page sits in the site, from
-// Home down to its parent. The page itself is left out, as its heading is right below; on phones
-// only the parent shows, as "‹ Parent", so the trail never wraps, as does a trail of Home alone. Search engines get the full
-// trail, the page included, as a BreadcrumbList (lib/breadcrumb-list.ts).
+// The trail at the top of a page below the top level: where the page sits in the site, from Home
+// down to its parent. The page itself is left out, as its heading is right below; on phones only the
+// parent shows, as "‹ Parent", so the trail never wraps. A page at the top level, whose trail would
+// be Home alone, shows none (CCARE-332): the header's Home link and the logo already go home, and the
+// navigation marks the page, so "‹ Home" said nothing new. Search engines get the full trail, the
+// page included, as a BreadcrumbList (lib/breadcrumb-list.ts), on every page.
 import Link from "next/link";
 import { breadcrumbList, type Crumb } from "@/lib/breadcrumb-list";
 
@@ -12,6 +14,14 @@ export const RESOURCES_CRUMB: Crumb = { label: "Resources", href: "/resources" }
 
 export function Breadcrumb({ trail, current }: { trail: Crumb[]; current: string }) {
   const crumbs = [{ label: "Home", href: "/" }, ...trail];
+  const data = (
+    <script
+      type="application/ld+json"
+      // "<" is escaped so a label can't close the script tag.
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbList(crumbs, current)).replaceAll("<", "\\u003c") }}
+    />
+  );
+  if (trail.length === 0) return data;
 
   return (
     <>
@@ -19,8 +29,7 @@ export function Breadcrumb({ trail, current }: { trail: Crumb[]; current: string
         <ol className="flex flex-wrap gap-x-1.5">
           {crumbs.map((crumb, i) => (
             <li key={i} className={i < crumbs.length - 1 ? "max-sm:hidden" : undefined}>
-              {/* A trail of Home alone keeps its "‹" on every width, or it reads as a stray link. */}
-              <span aria-hidden className={crumbs.length > 1 ? "mr-1.5 sm:hidden" : "mr-1.5"}>
+              <span aria-hidden className="mr-1.5 sm:hidden">
                 ‹
               </span>
               {i > 0 && (
@@ -35,11 +44,7 @@ export function Breadcrumb({ trail, current }: { trail: Crumb[]; current: string
           ))}
         </ol>
       </nav>
-      <script
-        type="application/ld+json"
-        // "<" is escaped so a label can't close the script tag.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbList(crumbs, current)).replaceAll("<", "\\u003c") }}
-      />
+      {data}
     </>
   );
 }

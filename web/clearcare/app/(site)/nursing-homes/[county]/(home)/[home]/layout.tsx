@@ -3,6 +3,7 @@
 // and its subpages, and the guides and contacts at the end. The record was one long page; its long
 // sections are now pages of their own, so a family scrolls less and can link to the part they mean.
 import { SaveButton } from "@/components/compare/save-button";
+import { HomeBackLink } from "@/components/search/back-to-results";
 import { townAndCounty } from "@/lib/town";
 import { PrintHeading } from "@/components/centre/record-print";
 import { CentreTabs, type CentreTab } from "@/components/centre/centre-tabs";
@@ -43,6 +44,9 @@ export default async function CentreLayout({ children, params }: { children: Rea
 
       {/* Each section on its own band of colour, edge to edge, touching the next and the name's band. */}
       <div className="-mt-6 flex flex-col md:-mt-8">
+        {/* "← Back to results for Co. Laois", or to wherever the home was opened from (CCARE-332),
+            under the banner, at the top of the tab's band. */}
+        <HomeBackLink />
         {children}
         {/* The next and previous pages, at the foot of this one, on its band (CCARE-258). The
             Overview places its own, under What the home offers. */}

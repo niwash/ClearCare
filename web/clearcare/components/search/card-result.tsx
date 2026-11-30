@@ -33,7 +33,8 @@ export function CardResult({ centre, selection, from }: CardResultProps) {
   const hasPrice = centre.fair_deal === true;
 
   return (
-    <article className="flex flex-col gap-3.5 rounded-2xl border border-line bg-surface p-5 md:px-6 md:py-5.5 adult:rounded-lg">
+    // data-centre-id: back from the home's page, the list opens at this card (back-to-results.tsx).
+    <article data-centre-id={centre.centre_id} className="flex flex-col gap-3.5 rounded-2xl border border-line bg-surface p-5 md:px-6 md:py-5.5 adult:rounded-lg">
       {/* The heart in the top-right corner, beside the name, as property sites place it. */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">

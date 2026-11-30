@@ -175,7 +175,7 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
 const DECIDING_GUIDES = [getGuide("getting-long-term-care"), getGuide("long-term-care-checklist"), getGuide("fair-deal")];
 
 // The top of the page, flush under the header, as on the contacts and resources pages: the
-// breadcrumb, the heading and a line of welcome on the soft welcome band (welcome-band, globals.css),
+// heading and a line of welcome on the soft welcome band (welcome-band, globals.css),
 // with the download beside the heading once homes are compared. "Clear saved homes" is with the
 // saved homes (SavedHomes).
 function CompareHero({ csvHref }: { csvHref?: string }) {

@@ -156,6 +156,14 @@ export default function ContactsPage() {
           title="Fair Deal"
           icon="cost"
           tint="gold"
+          // "← Back to How to navigate ClearCare", or to the page it was opened from, at the top of the
+          // first section rather than on a strip of its own between it and the banner (CCARE-325,
+          // CCARE-332).
+          top={
+            <Suspense fallback={null}>
+              <ReturnLink frameClassName="page-column px-4 pt-6 md:px-8 md:pt-8 print:hidden" />
+            </Suspense>
+          }
         >
           <section id="offices" aria-labelledby="offices-h" className="scroll-mt-6">
             <OfficeFinder>
@@ -204,7 +212,7 @@ export default function ContactsPage() {
 // The guides that help most before a call, in the order a family needs them.
 const CONTACTS_GUIDES = [getGuide("getting-long-term-care"), getGuide("long-term-care-checklist"), getGuide("fair-deal")];
 
-// The top of the page, flush under the header as on the resources page: the breadcrumb, the
+// The top of the page, flush under the header as on the resources page: the
 // heading and a line of welcome on the soft welcome band (welcome-band, globals.css).
 function ContactsHero() {
   return (
@@ -221,12 +229,6 @@ function ContactsHero() {
         </p>
       </div>
     </section>
-
-    {/* "← Back to How to navigate ClearCare" when opened from it, just under the banner, as on the
-        guides (CCARE-325). */}
-    <Suspense fallback={null}>
-      <ReturnLink />
-    </Suspense>
     </>
   );
 }
@@ -261,16 +263,19 @@ function ContactSection({
   title,
   icon,
   tint,
+  top,
   children,
 }: {
   id: SectionId;
   title: string;
   icon: IconName;
   tint: Tint;
+  top?: ReactNode; // at the top of the band, across both columns: the way back, on the first
   children: ReactNode;
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-h`} className={`${fullWidthClass} ${SECTION_BANDS[id]} scroll-mt-6 adult:border-line adult:not-first:border-t`}>
+      {top}
       <div className="page-column grid gap-6 px-4 py-8 md:px-8 md:py-12 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12">
         <div className="flex items-center gap-4 lg:sticky lg:top-[calc(var(--header-offset)+1.5rem)] lg:self-start">
           {/* On white, so it stands out from its band, which is near its own colour. */}
