@@ -114,6 +114,10 @@ paths:
                     contract_price: 1908.00
                     latest_inspection:
                       date: "2026-01-15"
+                      judgements:
+                        compliant: 9
+                        substantially_compliant: 3
+                        not_compliant: 1
                     distance_m: null
                 page: 1
                 page_size: 20
@@ -1554,7 +1558,7 @@ components:
                 none has been loaded.
               oneOf:
                 - type: object
-                  required: [date]
+                  required: [date, judgements]
                   properties:
                     date:
                       type: [string, "null"]
@@ -1562,6 +1566,34 @@ components:
                       description: >
                         The inspection date; null when the report does not
                         give one.
+                    judgements:
+                      description: >
+                        How many regulations the report judged Compliant,
+                        Substantially compliant and Not compliant, each
+                        regulation once, for the search card's bar
+                        (CCARE-329). The judgement text is matched with case
+                        and runs of spaces ignored; any other, such as Not
+                        assessed, is not counted. null when the report judged
+                        none of the three. The report comes from the
+                        regulation inspections, which have no thematic
+                        ones, so today none is null.
+                        Counts from one inspection, which checks only some
+                        regulations, so they are not a score to set beside
+                        another centre's.
+                      oneOf:
+                        - type: object
+                          required: [compliant, substantially_compliant, not_compliant]
+                          properties:
+                            compliant:
+                              type: integer
+                              minimum: 0
+                            substantially_compliant:
+                              type: integer
+                              minimum: 0
+                            not_compliant:
+                              type: integer
+                              minimum: 0
+                        - type: "null"
                 - type: "null"
             distance_m:
               type: [integer, "null"]

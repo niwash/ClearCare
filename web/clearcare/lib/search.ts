@@ -28,10 +28,20 @@ export interface CentreSummary {
   // "Fair Deal" without it.
   contract_price?: number | null;
   // The newest loaded report, or null when it has none; date is null when the report gives none.
-  latest_inspection: { date: string | null } | null;
+  // judgements: how many regulations it judged each way, for the search card's bar (CCARE-329);
+  // null when it judged none, which no report the API reads does today, and left out by an API
+  // older than CCARE-329. The card shows the date alone without it.
+  latest_inspection: { date: string | null; judgements?: InspectionJudgements | null } | null;
   // How far it is from near, in whole metres in a straight line (CCARE-226); null without near, or
   // when ClearCare has no location for it.
   distance_m: number | null;
+}
+
+// How many regulations an inspection judged each way.
+export interface InspectionJudgements {
+  compliant: number;
+  substantially_compliant: number;
+  not_compliant: number;
 }
 
 // What a home's latest read report mentions (MentionedAmenities in api/openapi.yaml), item names only:

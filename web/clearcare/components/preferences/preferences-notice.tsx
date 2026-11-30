@@ -6,7 +6,7 @@
 // answer, given where the visitor is now looking. Desktop keeps reading it in the button, so this
 // is hidden from md up.
 //
-// Like the shortlist's toast (components/compare/shortlist-toast.tsx): a few seconds at the bottom
+// Like the shortlist's toast had (until CCARE-329): a few seconds at the bottom
 // of the screen, above the floating menu button, with the status region always there so a screen
 // reader reads it when it appears.
 import { useEffect, useState } from "react";

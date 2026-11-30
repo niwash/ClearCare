@@ -1,28 +1,58 @@
 // lib/compare.ts
-// Compare Homes (CCARE-127): the homes a user has saved to compare, at most five, kept in the
-// browser's localStorage (components/compare/compare-store.ts) and lined up side by side on
-// /compare. Only type imports, so the tests can load this file as it is.
+// Saved homes and Compare Homes (CCARE-127, CCARE-329). A user saves as many homes as they like
+// (the heart, "Save home"), and picks up to five of them to line up side by side on /compare. Both
+// lists are kept in the browser's localStorage (components/compare/compare-store.ts). Only type
+// imports, so the tests can load this file as it is.
 import type { CentreReports, ISODate, Judgement, Regulation } from "./centres";
 
 export const MAX_COMPARED = 5;
+// The homes in the comparison table: the shortlist's key, as before CCARE-329, so a shortlist saved
+// then opens as the same table.
 export const COMPARE_STORAGE_KEY = "compare-homes";
-// The note in Your shortlist that says the list is full. The search results' buttons point to it,
-// so it's said once rather than on every card. Here, not in the "use client" shortlist file: a
-// server component would get a client reference from there, not the string.
-export const SHORTLIST_FULL_ID = "shortlist-full";
+// Every saved home. Until it is first written, the homes in the table are the saved ones, so the
+// homes on an old shortlist stay saved (savedFromStorage).
+export const SAVED_STORAGE_KEY = "saved-homes";
+// A limit on what is read back, only so a damaged or huge entry can't slow the page; far more than
+// a family would save.
+export const MAX_SAVED = 200;
 
 // The name is saved with the ID so the buttons and the navigation can show the list without
-// asking the API.
+// asking the API. A home saved with the heart also keeps a few details for its line in the saved
+// homes, so a family can remember it at a glance (CCARE-329): where it is, its weekly Fair Deal
+// price and how many residents it holds (each null when it has none). For homes saved before then,
+// Compare Homes looks them up (app/(site)/compare/homes).
 export interface ComparedHome {
   id: string;
   name: string;
+  place?: string;
+  price?: number | null;
+  residents?: number | null;
 }
+
+// A positive number, or null for "none"; anything else is dropped.
+const amount = (value: unknown): value is number | null =>
+  value === null || (typeof value === "number" && Number.isFinite(value) && value > 0);
 
 const CENTRE_ID = /^\d+$/;
 
 // Whatever is stored, as a list that is safe to use: well-formed entries only, no repeats, at most
-// three. Anything unreadable counts as an empty list.
+// five. Anything unreadable counts as an empty list.
 export function parseCompared(raw: string | null): ComparedHome[] {
+  return parseHomes(raw, MAX_COMPARED);
+}
+
+// The saved homes, read the same way, with no limit a family would reach.
+export function parseSaved(raw: string | null): ComparedHome[] {
+  return parseHomes(raw, MAX_SAVED);
+}
+
+// The saved list from storage: the saved homes once written, and before that the homes in the
+// table, which were the shortlist (CCARE-329).
+export function savedFromStorage(savedRaw: string | null, comparedRaw: string | null): ComparedHome[] {
+  return savedRaw === null ? parseCompared(comparedRaw) : parseSaved(savedRaw);
+}
+
+function parseHomes(raw: string | null, limit: number): ComparedHome[] {
   if (!raw) return [];
   let value: unknown;
   try {
@@ -34,24 +64,46 @@ export function parseCompared(raw: string | null): ComparedHome[] {
 
   const homes: ComparedHome[] = [];
   for (const entry of value) {
-    if (homes.length === MAX_COMPARED) break;
-    const { id, name } = (entry ?? {}) as Partial<ComparedHome>;
+    if (homes.length === limit) break;
+    const { id, name, place, price, residents } = (entry ?? {}) as Partial<ComparedHome>;
     if (typeof id !== "string" || !CENTRE_ID.test(id) || typeof name !== "string") continue;
     if (homes.some((home) => home.id === id)) continue;
-    homes.push({ id, name });
+    // The details only where they are well formed; a home is kept without them otherwise.
+    homes.push({
+      id,
+      name,
+      ...(typeof place === "string" && place && { place }),
+      ...(amount(price) && { price }),
+      ...(amount(residents) && { residents }),
+    });
   }
   return homes;
 }
 
-// Added at the end, so the columns keep the order the homes were saved in. A full list, or a home
-// already in it, is returned unchanged.
+// Added at the end, so the columns keep the order the homes were picked in. A full table, or a
+// home already in it, is returned unchanged.
 export function addHome(homes: ComparedHome[], home: ComparedHome): ComparedHome[] {
   if (homes.length >= MAX_COMPARED || homes.some((saved) => saved.id === home.id)) return homes;
   return [...homes, home];
 }
 
+// Saved homes have no limit a family would reach; the newest goes first, so it's at the top of the
+// list on Compare Homes. A home already saved is returned unchanged.
+export function saveHomeTo(homes: ComparedHome[], home: ComparedHome): ComparedHome[] {
+  if (homes.some((saved) => saved.id === home.id)) return homes;
+  return [home, ...homes].slice(0, MAX_SAVED);
+}
+
 export function removeHome(homes: ComparedHome[], id: string): ComparedHome[] {
   return homes.filter((home) => home.id !== id);
+}
+
+// A home put back where it was (Undo in the saved homes' panel, CCARE-329), at most limit long; as it
+// was if it is already there.
+export function insertHomeAt(homes: ComparedHome[], home: ComparedHome, index: number, limit: number): ComparedHome[] {
+  if (homes.some((entry) => entry.id === home.id) || homes.length >= limit) return homes;
+  const at = Math.max(0, Math.min(index, homes.length));
+  return [...homes.slice(0, at), home, ...homes.slice(at)];
 }
 
 // "/compare?homes=101,34": the page reads the IDs from the address, so the server can fetch them.

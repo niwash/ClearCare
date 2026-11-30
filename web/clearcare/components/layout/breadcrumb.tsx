@@ -7,7 +7,7 @@ import Link from "next/link";
 import { breadcrumbList, type Crumb } from "@/lib/breadcrumb-list";
 
 // Labels for the pages in the site header, written the same as there so a crumb reads like the menu.
-export const SEARCH_CRUMB: Crumb = { label: "Search for Homes", href: "/search" };
+export const SEARCH_CRUMB: Crumb = { label: "Search Homes", href: "/search" };
 export const RESOURCES_CRUMB: Crumb = { label: "Resources", href: "/resources" };
 
 export function Breadcrumb({ trail, current }: { trail: Crumb[]; current: string }) {

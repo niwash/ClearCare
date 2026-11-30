@@ -213,7 +213,11 @@ class CentreSearchTest {
   // has not (2), Áras one that has been read (3), St Joseph's in Cork one that
   // has been read and gives no inspection date (4), and Stella Maris one that
   // has not been read (5). St Joseph's in Dublin has no report. The extractions
-  // leave out the evidence, which the search does not read.
+  // leave out the evidence, which the search does not read. The regulations
+  // each report judged (CCARE-329): Elm Hall's newer report judged four, in
+  // HIQA's words with stray case and spacing, and one Not assessed; its older
+  // report's must not be counted. Áras's judged only Not assessed, so it judged
+  // none; Stella Maris's lists no regulations.
   private static final String REPORTS =
       """
       INSERT INTO clearcare.source_file (source, url, sha256, fetched_at)
@@ -258,6 +262,16 @@ class CentreSearchTest {
                 "activities": [],
                 "facilities": [{"item": "Courtyard"}]}',
            '9.pdf', 'https://www.hiqa.ie/test/9.pdf', 'amenities-v2', 'test', now());
+
+      INSERT INTO clearcare.inspection_regulation (report_id, regulation, title, judgment)
+      VALUES
+          (1, 'Regulation 5', 'Individual assessment and care plan', 'Not compliant'),
+          (2, 'Regulation 5', 'Individual assessment and care plan', 'Compliant'),
+          (2, 'Regulation 9', 'Residents'' rights', 'Compliant'),
+          (2, 'Regulation 23', 'Governance and management', ' Substantially  compliant'),
+          (2, 'Regulation 27', 'Infection control', 'NOT COMPLIANT'),
+          (2, 'Regulation 28', 'Fire precautions', 'Not assessed'),
+          (3, 'Regulation 4', 'Written policies and procedures', 'Not assessed');
       """;
 
   // In the middle of Dublin.
@@ -348,7 +362,10 @@ class CentreSearchTest {
                     },
                     "fair_deal": true,
                     "contract_price": 1908.00,
-                    "latest_inspection": {"date": "2026-05-13"},
+                    "latest_inspection": {
+                      "date": "2026-05-13",
+                      "judgements": {"compliant": 2, "substantially_compliant": 1, "not_compliant": 1}
+                    },
                     "distance_m": null
                   }],
                   "page": 1,
@@ -381,12 +398,18 @@ class CentreSearchTest {
             {"amenities": {"report_id": 4, "inspection_date": null},
              "fair_deal": true, "contract_price": 1850.00, "latest_inspection": {"date": null}}
             """),
-        // Stella Maris has a report that has not been read.
+        // Stella Maris has a report that has not been read, and lists no regulations.
         arguments(
             "county=Galway",
             """
             {"amenities": null, "fair_deal": false, "contract_price": null,
-             "latest_inspection": {"date": "2026-03-01"}}
+             "latest_inspection": {"date": "2026-03-01", "judgements": null}}
+            """),
+        // Áras's report judged only Not assessed, so no regulation was judged.
+        arguments(
+            "name=aras",
+            """
+            {"latest_inspection": {"date": "2026-01-15", "judgements": null}}
             """),
         // St Joseph's in Dublin has no report.
         arguments(

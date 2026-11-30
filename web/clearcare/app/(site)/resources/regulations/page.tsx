@@ -380,7 +380,7 @@ function NextSteps() {
         <p className="text-ink-muted">See how each home did on these regulations at its inspections.</p>
       </div>
       <Link href="/search" className={`${actionLinkClass} shrink-0`}>
-        Search for homes <span aria-hidden>→</span>
+        Search homes <span aria-hidden>→</span>
       </Link>
     </section>
   );

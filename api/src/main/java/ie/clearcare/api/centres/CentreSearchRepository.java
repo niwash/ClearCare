@@ -8,6 +8,7 @@ import java.sql.Types;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -206,6 +207,26 @@ class CentreSearchRepository {
       """
           .formatted(MATCHING);
 
+  // How many regulations each of the page's latest reports judged each way (CCARE-329), each
+  // regulation once, with the judgement matched as the site matches it (lib/findings.ts): case and
+  // runs of spaces aside. Asked only for the page's reports, at most a page's worth, rather than in
+  // MATCHING for every centre. A report that judged no regulation has no row.
+  private static final String JUDGEMENTS =
+      """
+      SELECT report_id,
+          count(DISTINCT regulation) FILTER (WHERE judged = 'compliant') AS compliant,
+          count(DISTINCT regulation) FILTER (WHERE judged = 'substantially compliant')
+              AS substantially_compliant,
+          count(DISTINCT regulation) FILTER (WHERE judged = 'not compliant') AS not_compliant
+      FROM (
+          SELECT report_id, regulation,
+              lower(regexp_replace(btrim(judgment), '\\s+', ' ', 'g')) AS judged
+          FROM clearcare.report_regulation
+          WHERE report_id = ANY(CAST(:report_ids AS bigint[]))
+      ) AS judged_regulation
+      GROUP BY report_id
+      """;
+
   private static final String CENTRE =
       """
       SELECT centre_id, centre_name, address, county, eircode, maximum_occupancy, hiqa_url,
@@ -261,6 +282,13 @@ class CentreSearchRepository {
 
   private record FacetCount(String facet, String item, long centres) {}
 
+  // A row of the page: the centre, and the id of its newest report, whose judgements are counted
+  // after the page is read.
+  private record PageRow(CentreSummary centre, Long latestReportId) {}
+
+  private record ReportJudgements(
+      long reportId, long compliant, long substantiallyCompliant, long notCompliant) {}
+
   private final JdbcClient jdbc;
   private final AmenityItemNames itemNames;
 
@@ -290,10 +318,11 @@ class CentreSearchRepository {
           default -> PAGE_BY_NAME;
         };
     List<CentreSummary> centres =
-        jdbc.sql(page)
-            .paramSource(sqlParameters)
-            .query(CentreSearchRepository::centreSummary)
-            .list();
+        withJudgements(
+            jdbc.sql(page)
+                .paramSource(sqlParameters)
+                .query(CentreSearchRepository::pageRow)
+                .list());
     return Optional.of(
         new CentreSearchResult(
             centres,
@@ -369,6 +398,51 @@ class CentreSearchRepository {
             registered.chiefInspectorNote()));
   }
 
+  // Each centre with its newest report's judgements, read in one query for the whole page.
+  private List<CentreSummary> withJudgements(List<PageRow> rows) {
+    Long[] reportIds =
+        rows.stream().map(PageRow::latestReportId).filter(id -> id != null).toArray(Long[]::new);
+    Map<Long, LatestInspection.Judgements> judgements = new HashMap<>();
+    if (reportIds.length > 0) {
+      for (ReportJudgements counts :
+          jdbc.sql(JUDGEMENTS)
+              .param("report_ids", reportIds)
+              .query(ReportJudgements.class)
+              .list()) {
+        // A report whose judgements are all something else, such as "Not assessed", judged none.
+        if (counts.compliant() + counts.substantiallyCompliant() + counts.notCompliant() > 0) {
+          judgements.put(
+              counts.reportId(),
+              new LatestInspection.Judgements(
+                  counts.compliant(), counts.substantiallyCompliant(), counts.notCompliant()));
+        }
+      }
+    }
+    return rows.stream()
+        .map(
+            row -> {
+              CentreSummary centre = row.centre();
+              if (centre.latestInspection() == null) {
+                return centre;
+              }
+              return new CentreSummary(
+                  centre.centreId(),
+                  centre.centreName(),
+                  centre.address(),
+                  centre.county(),
+                  centre.eircode(),
+                  centre.maximumOccupancy(),
+                  centre.hiqaUrl(),
+                  centre.amenities(),
+                  centre.fairDeal(),
+                  centre.contractPrice(),
+                  new LatestInspection(
+                      centre.latestInspection().date(), judgements.get(row.latestReportId())),
+                  centre.distanceM());
+            })
+        .toList();
+  }
+
   private Optional<RegisterSnapshot> publishedSnapshot() {
     return jdbc.sql(REGISTER_SNAPSHOT).query(CentreSearchRepository::registerSnapshot).optional();
   }
@@ -422,7 +496,12 @@ class CentreSearchRepository {
         .addValue("offset", (long) (parameters.page() - 1) * parameters.pageSize());
   }
 
-  private static CentreSummary centreSummary(ResultSet row, int rowNumber) throws SQLException {
+  private static PageRow pageRow(ResultSet row, int rowNumber) throws SQLException {
+    return new PageRow(centreSummary(row), row.getObject("latest_report_id", Long.class));
+  }
+
+  // The judgements are added once the page is read (withJudgements).
+  private static CentreSummary centreSummary(ResultSet row) throws SQLException {
     return new CentreSummary(
         row.getString("centre_id"),
         row.getString("centre_name"),
@@ -456,7 +535,7 @@ class CentreSearchRepository {
     if (row.getObject("latest_report_id") == null) {
       return null;
     }
-    return new LatestInspection(row.getObject("latest_inspection_date", LocalDate.class));
+    return new LatestInspection(row.getObject("latest_inspection_date", LocalDate.class), null);
   }
 
   // A text[] column. ARRAY(subquery) gives an empty array, not null, when there are no items.

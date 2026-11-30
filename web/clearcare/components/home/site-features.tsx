@@ -83,7 +83,7 @@ const STEPS: Step[] = [
   },
   {
     title: "Compare homes side by side",
-    text: "Shortlist homes, then see their cost, what they offer and their inspections in one table.",
+    text: "Save homes with the heart, then see their cost, what they offer and their inspections in one table.",
     href: "/compare",
     action: "Compare homes",
     picture: <ComparePicture />,

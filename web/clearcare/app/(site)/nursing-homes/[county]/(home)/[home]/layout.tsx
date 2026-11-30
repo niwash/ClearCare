@@ -2,6 +2,8 @@
 // What every page of a home's record shares (CCARE-212): the home's name, the tabs for the overview
 // and its subpages, and the guides and contacts at the end. The record was one long page; its long
 // sections are now pages of their own, so a family scrolls less and can link to the part they mean.
+import { SaveButton } from "@/components/compare/save-button";
+import { townAndCounty } from "@/lib/town";
 import { PrintHeading } from "@/components/centre/record-print";
 import { CentreTabs, type CentreTab } from "@/components/centre/centre-tabs";
 import { TabPager } from "@/components/centre/tab-pager";
@@ -90,9 +92,23 @@ function CentreHero({ centre, tabs }: { centre: CentreDetail; tabs: CentreTab[] 
             ]}
             current={centre.centre_name}
           />
-          <h1 id="centre-h" className="font-heading text-[2rem] leading-tight font-semibold tracking-tight text-ink md:text-[2.5rem]">
-            {centre.centre_name}
-          </h1>
+          {/* The heart beside the name (CCARE-329), on every tab, so a family can save the home
+              wherever they are on its page without scrolling. Under the name where it doesn't fit. */}
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <h1 id="centre-h" className="font-heading text-[2rem] leading-tight font-semibold tracking-tight text-ink md:text-[2.5rem]">
+              {centre.centre_name}
+            </h1>
+            <SaveButton
+              home={{
+                id: centre.centre_id,
+                name: centre.centre_name,
+                place: townAndCounty(centre),
+                price: typeof centre.contract_price === "number" ? centre.contract_price : null,
+                residents: centre.maximum_occupancy,
+              }}
+              variant="banner"
+            />
+          </div>
         </div>
         <CentreTabs tabs={tabs} />
       </div>

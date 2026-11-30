@@ -36,6 +36,10 @@ test("under 1 km reads as less than 1 km", () => {
 
 test("a home with no distance says nothing", () => {
   assert.equal(distanceText(null), null);
+  // From a town's landmark, it names it (CCARE-329).
+  assert.equal(distanceText(400, "Kilkenny Castle"), "Less than 1 km from Kilkenny Castle");
+  assert.equal(distanceText(6300, "Kilkenny Castle"), "About 6 km from Kilkenny Castle");
+  assert.equal(distanceText(6300, null), "About 6 km away (straight line)");
   // An API from before CCARE-226 leaves the field out.
   assert.equal(distanceText(undefined), null);
 });

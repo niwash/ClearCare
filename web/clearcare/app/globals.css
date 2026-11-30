@@ -77,6 +77,9 @@
      it can carry text. */
   --accent: light-dark(#9c4326, #f2a585);
   --on-accent: light-dark(#ffffff, #11171e);
+  /* The saved-homes heart (CCARE-329): the accent, except on the dark blue of the header's band and
+     the saved note, where the accent's rust is dull; there it is a light peach. */
+  --heart: var(--accent);
   /* A warm band for the sections that offer help, such as "Need to talk to someone?". Muted text
      keeps 5.4:1 on it, and links 5.7:1. */
   --warm: light-dark(#ecd6ca, #2c2324);
@@ -208,6 +211,7 @@
    without styles of their own. White text is 7:1 or more on every --brand here (WCAG 1.4.6). */
 .brand-band {
   --brand: light-dark(#2b4d6b, #1c3550);
+  --heart: #f2a585;
   --surface: var(--brand);
   --surface-muted: rgb(255 255 255 / 0.08);
   --ink: #ffffff;
@@ -298,51 +302,6 @@ th.grid-marked .grid-title {
 
   td.grid-marked > * {
     scale: 1;
-  }
-}
-
-/* The shortlist's panel (ShortlistPanel, shortlist-drawer.tsx, CCARE-258): it slides in from the
-   right edge and out again, and the page behind it darkens and clears, rather than both appearing at
-   once. The dialog is kept in the top layer and shown until the slide out ends (overlay and display,
-   allow-discrete); where a browser can't, it simply closes at once. Still with reduced motion
-   (WCAG 2.3.3) and in the adult-centred design. */
-.shortlist-panel[open]::backdrop {
-  background-color: color-mix(in srgb, var(--ink) 40%, transparent);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :root:not([data-design="adult-centred"]) .shortlist-panel {
-    translate: 100% 0;
-    transition:
-      translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
-      overlay 0.3s allow-discrete,
-      display 0.3s allow-discrete;
-  }
-
-  :root:not([data-design="adult-centred"]) .shortlist-panel[open] {
-    translate: 0 0;
-  }
-
-  :root:not([data-design="adult-centred"]) .shortlist-panel::backdrop {
-    background-color: transparent;
-    transition:
-      background-color 0.3s ease-out,
-      overlay 0.3s allow-discrete,
-      display 0.3s allow-discrete;
-  }
-
-  :root:not([data-design="adult-centred"]) .shortlist-panel[open]::backdrop {
-    background-color: color-mix(in srgb, var(--ink) 40%, transparent);
-  }
-
-  @starting-style {
-    :root:not([data-design="adult-centred"]) .shortlist-panel[open] {
-      translate: 100% 0;
-    }
-
-    :root:not([data-design="adult-centred"]) .shortlist-panel[open]::backdrop {
-      background-color: transparent;
-    }
   }
 }
 
@@ -486,6 +445,100 @@ th.grid-marked .grid-title {
   }
 }
 
+/* Compare Homes (CCARE-329): ticking a saved home redraws the table on the server, which takes a
+   moment. Meanwhile the place its column will take says which is coming (AddingColumn); then the home
+   fades in, its column only, as the cells of the homes already there are kept. Not on the page's first drawing (data-compare-ready is set after it),
+   or every column would. A home that leaves fades out first. Still with reduced motion and in the
+   adult-centred design: the table simply updates. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-design="adult-centred"])[data-compare-ready] .compare-col {
+    animation: compare-col-in 0.35s ease-out;
+  }
+
+  /* A home leaving the table: its column fades out before the page redraws without it
+     (fade-out.ts). */
+  :root:not([data-design="adult-centred"]) .compare-col.compare-leaving {
+    animation: compare-col-out 0.2s ease-in forwards;
+  }
+}
+
+/* Hidden once it has faded, before the page redraws without it (fade-out.ts). */
+.compare-gone {
+  display: none !important;
+}
+
+/* Fades only, with no slide, so nothing seems to jump (CCARE-329). */
+@keyframes compare-col-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes compare-col-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The saved homes' panel (SavedPanel, saved-panel.tsx, CCARE-329, as the shortlist's was in
+   CCARE-258): it slides in from the right edge and out again, and the page behind it darkens and
+   clears, rather than both appearing at once. The dialog is kept in the top layer and shown until
+   the slide out ends (overlay and display, allow-discrete); where a browser can't, it simply closes
+   at once. Still with reduced motion (WCAG 2.3.3) and in the adult-centred design. */
+.saved-panel[open]::backdrop {
+  background-color: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-design="adult-centred"]) .saved-panel {
+    translate: 100% 0;
+    transition:
+      translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+      overlay 0.3s allow-discrete,
+      display 0.3s allow-discrete;
+  }
+
+  :root:not([data-design="adult-centred"]) .saved-panel[open] {
+    translate: 0 0;
+  }
+
+  :root:not([data-design="adult-centred"]) .saved-panel::backdrop {
+    background-color: transparent;
+    transition:
+      background-color 0.3s ease-out,
+      overlay 0.3s allow-discrete,
+      display 0.3s allow-discrete;
+  }
+
+  :root:not([data-design="adult-centred"]) .saved-panel[open]::backdrop {
+    background-color: color-mix(in srgb, var(--ink) 40%, transparent);
+  }
+
+  @starting-style {
+    :root:not([data-design="adult-centred"]) .saved-panel[open] {
+      translate: 100% 0;
+    }
+
+    :root:not([data-design="adult-centred"]) .saved-panel[open]::backdrop {
+      background-color: transparent;
+    }
+  }
+}
+
+/* The note that a home is saved (saved-toast.tsx) fades in, as the columns do, with no motion when
+   reduced motion is asked for or in the adult-centred design (CCARE-329). */
+/* The note is dark in light mode and light in dark mode (bg-ink), so its heart is the other way
+   round from the accent: peach on the dark, rust on the light. */
+.saved-toast {
+  --heart: light-dark(#f2a585, #9c4326);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-design="adult-centred"]) .saved-toast {
+    animation: compare-col-in 0.25s ease-out;
+  }
+}
+
 /* One jump: up quickly, then down to land, with no second bounce. */
 @keyframes bulb-jump {
   0%,
@@ -563,6 +616,7 @@ th.grid-marked .grid-title {
   --color-on-step: var(--on-step);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
+  --color-heart: var(--heart);
   --color-warm: var(--warm);
   --color-support: var(--support);
   --color-invite: var(--invite);
