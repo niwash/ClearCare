@@ -1,13 +1,59 @@
 "use client";
 
-// Keeps /compare's address in step with the saved list (CCARE-127), so the server draws the homes
-// the user has saved: when the list changes, such as a home removed here or in another tab, the
-// address follows. Opened from a shared address with nothing saved, the page keeps that address's
-// homes instead, and saves them, including any it couldn't load just now.
+// Keeps /compare's address in step with the homes ticked to compare (CCARE-127, CCARE-329), so the
+// server draws the table with them: when they change, such as a home ticked in the saved homes or
+// removed in another tab, the address follows. Opened from a shared address with nothing ticked, the
+// page keeps that address's homes instead, and saves them, including any it couldn't load just now.
+//
+// The redraw takes a moment, so it runs as a transition. While a home is being added, the place its
+// column will take shows that it is coming (AddingColumn; a badge on the strip on smaller screens,
+// AddingBadge), never above the table, so nothing jumps; screen readers hear it here. data-compare-ready,
+// set after the first drawing, lets a home that joins fade in (globals.css).
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useTransition } from "react";
 import { compareHref, type ComparedHome } from "@/lib/compare";
-import { replaceCompared, useComparedHomes } from "./compare-store";
+import { replaceCompared, setAddingHome, useComparedHomes } from "./compare-store";
+
+// Next.js can still scroll the page up after router.replace(..., { scroll: false }) (Next 16.3):
+// when the server's answer doesn't match the route the router expected, it retries the redraw, and
+// the retry scrolls as a new page would (server-patch-reducer.js); twice in a row, it reloads the
+// page instead. It happens now and then, so ticking a home sometimes sent the page to the top. So
+// while a redraw is on its way, a jump up the person didn't make is put back, and for a reload the
+// place is kept in session storage. Anything the person does to scroll ends the hold.
+const HELD_KEY = "compare-scroll";
+let releaseHeld: (() => void) | null = null;
+
+function holdScroll(href: string) {
+  releaseHeld?.();
+  const y = window.scrollY;
+  try {
+    sessionStorage.setItem(HELD_KEY, JSON.stringify({ href, y, at: Date.now() }));
+  } catch {
+    // Without it, only the reload case is left out.
+  }
+  const onScroll = () => {
+    if (window.scrollY < y - 100) window.scrollTo({ top: y, behavior: "instant" });
+  };
+  const userEvents = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+  const release = () => {
+    removeEventListener("scroll", onScroll);
+    userEvents.forEach((type) => removeEventListener(type, release, true));
+    clearTimeout(cap);
+    try {
+      sessionStorage.removeItem(HELD_KEY);
+    } catch {}
+    if (releaseHeld === release) releaseHeld = null;
+  };
+  addEventListener("scroll", onScroll, { passive: true });
+  userEvents.forEach((type) => addEventListener(type, release, { capture: true, passive: true }));
+  // Never for long, whatever happens to the redraw.
+  const cap = setTimeout(release, 15000);
+  releaseHeld = release;
+}
+
+function releaseScroll() {
+  releaseHeld?.();
+}
 
 export function CompareSync({
   shownIds,
@@ -21,6 +67,10 @@ export function CompareSync({
 }) {
   const homes = useComparedHomes();
   const router = useRouter();
+  // Two transitions: only an addition marks the table as updating. A home taken out is already
+  // hidden by then (fade-out.ts), so its redraw happens unseen.
+  const [pending, startTransition] = useTransition();
+  const [quietPending, startQuietTransition] = useTransition();
   // Only on the first look at the saved list, or removing the last home would bring them all back.
   const checked = useRef(false);
 
@@ -39,8 +89,61 @@ export function CompareSync({
       return;
     }
     const ids = homes.map((home) => home.id);
-    if (ids.join(",") !== shownIds.join(",")) router.replace(compareHref(ids), { scroll: false });
+    if (ids.join(",") !== shownIds.join(",")) {
+      const onlyRemoved = ids.every((id) => shownIds.includes(id));
+      // The newest home not yet in the table, named on the panel while it comes.
+      if (!onlyRemoved) setAddingHome(homes.findLast((home) => !shownIds.includes(home.id))?.name ?? "");
+      holdScroll(compareHref(ids));
+      (onlyRemoved ? startQuietTransition : startTransition)(() => router.replace(compareHref(ids), { scroll: false }));
+    }
   }, [homes, shownIds, shownHomes, loadedNames, router]);
 
-  return null;
+  // The hold on the scroll ends a moment after the redraw is in, when Next's retry would have run.
+  useEffect(() => {
+    if (pending || quietPending) return;
+    const timer = setTimeout(releaseScroll, 800);
+    return () => clearTimeout(timer);
+  }, [pending, quietPending]);
+
+  // After a reload in place of the redraw (see holdScroll), back to where the person was.
+  useEffect(() => {
+    try {
+      const held = JSON.parse(sessionStorage.getItem(HELD_KEY) ?? "null") as { href: string; y: number; at: number } | null;
+      sessionStorage.removeItem(HELD_KEY);
+      if (held && held.href === location.pathname + location.search && Date.now() - held.at < 15000) {
+        window.scrollTo({ top: held.y, behavior: "instant" });
+      }
+    } catch {
+      // No session storage: the page opens at the top, as any page does.
+    }
+  }, []);
+
+  // After the first drawing, so the columns already there don't fade in with the page.
+  useEffect(() => {
+    const root = document.documentElement;
+    const frame = requestAnimationFrame(() => (root.dataset.compareReady = ""));
+    return () => {
+      cancelAnimationFrame(frame);
+      delete root.dataset.compareReady;
+    };
+  }, []);
+
+  // Once the table has the home, the panel goes back to offering more.
+  useEffect(() => {
+    if (!pending) setAddingHome("");
+  }, [pending]);
+  useEffect(
+    () => () => {
+      setAddingHome("");
+      releaseScroll();
+    },
+    [],
+  );
+
+  return (
+    // For screen readers only: on screen the new column's place shows it (adding-overlay.tsx).
+    <p role="status" className="sr-only">
+      {pending ? "Adding a home to the comparison…" : ""}
+    </p>
+  );
 }

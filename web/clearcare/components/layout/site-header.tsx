@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { AccountControls, AlertsButton } from "@/components/auth/account-controls";
 import { CompareStatus } from "@/components/compare/compare-status";
+import { SavedToast } from "@/components/compare/saved-toast";
 import { SavedLink } from "@/components/compare/saved-link";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { NavItem, type NavEntry } from "@/components/layout/nav-item";
@@ -63,6 +64,8 @@ export function SiteHeader() {
       {/* Says when a home is saved, unsaved, or put in or out of the comparison, on every page
           (CCARE-127, CCARE-329). */}
       <CompareStatus />
+      {/* And shows a note when a home is saved with the heart. */}
+      <SavedToast />
       {/* brand-band (globals.css) recolours everything inside it for the brand background. */}
       <div className="brand-band brand-band-deep">
         <div className="page-column flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 md:gap-x-8 md:px-8 md:py-5 lg:py-6">

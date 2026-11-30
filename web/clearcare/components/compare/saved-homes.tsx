@@ -7,9 +7,11 @@
 // shows until the saved list is known, after hydration, and nothing at all with none saved: the page
 // then shows the steps to start (NoneCompared).
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { MAX_COMPARED } from "@/lib/compare";
-import { addToCompare, announce, clearSaved, removeFromCompare, unsaveHome, useComparedHomes, useSavedHomes } from "./compare-store";
+import { useEffect, useRef, type ReactNode } from "react";
+import { formatWeeklyPrice } from "@/lib/centre-format";
+import { MAX_COMPARED, type ComparedHome } from "@/lib/compare";
+import { addToCompare, announce, clearSaved, fillDetails, removeFromCompare, unsaveHome, useComparedHomes, useSavedHomes } from "./compare-store";
+import { fadeOutThen } from "./fade-out";
 
 const HEART = "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z";
 const FULL_NOTE_ID = "compare-full-note";
@@ -17,6 +19,7 @@ const FULL_NOTE_ID = "compare-full-note";
 export function SavedHomes() {
   const saved = useSavedHomes();
   const compared = useComparedHomes();
+  useMissingDetails(saved);
   if (!saved || !compared || saved.length === 0) return null;
 
   const picked = new Set(compared.map((home) => home.id));
@@ -32,10 +35,7 @@ export function SavedHomes() {
             <span className="font-sans text-base font-normal text-ink-muted">· {saved.length}</span>
           </h2>
           <p className="text-ink-muted">
-            Tick up to {MAX_COMPARED} to see them side by side below.{" "}
-            <span className="font-semibold text-ink tabular-nums">
-              {compared.length} of {MAX_COMPARED} ticked.
-            </span>
+            Tick up to {MAX_COMPARED} to see them side by side below.
           </p>
           {full && (
             <p id={FULL_NOTE_ID} className="text-sm text-ink-muted">
@@ -48,7 +48,7 @@ export function SavedHomes() {
           onClick={() => {
             clearSaved();
             announce("Your saved homes are cleared.");
-            document.getElementById("compare-h")?.focus();
+            document.getElementById("compare-h")?.focus({ preventScroll: true });
           }}
           className="min-h-11 rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink hover:border-primary adult:rounded-md"
         >
@@ -79,15 +79,19 @@ export function SavedHomes() {
                       addToCompare(home);
                       announce(`${home.name} added to the comparison. ${compared.length + 1} of ${MAX_COMPARED} homes compared.`);
                     } else {
-                      removeFromCompare(home.id);
+                      // Its column fades out of the table first (fadeOutThen).
+                      fadeOutThen(home.id, () => removeFromCompare(home.id));
                       announce(`${home.name} taken out of the comparison. ${compared.length - 1} of ${MAX_COMPARED} homes compared.`);
                     }
                   }}
                   className="size-5 shrink-0 accent-primary"
                 />
-                <span className={`min-w-0 font-semibold leading-snug ${blocked ? "text-ink-muted" : "text-ink"}`}>
-                  <span className="sr-only">Compare </span>
-                  {home.name}
+                <span className="flex min-w-0 flex-col">
+                  <span className={`font-semibold leading-snug ${blocked ? "text-ink-muted" : "text-ink"}`}>
+                    <span className="sr-only">Compare </span>
+                    {home.name}
+                  </span>
+                  <HomeDetails home={home} />
                 </span>
               </label>
               <div className="flex shrink-0 items-center gap-0.5 pr-1">
@@ -99,9 +103,11 @@ export function SavedHomes() {
                 <button
                   type="button"
                   onClick={() => {
-                    unsaveHome(home.id);
+                    // Out of the table too, so its column fades out first if it's there.
+                    fadeOutThen(home.id, () => unsaveHome(home.id));
                     announce(`${home.name} removed from your saved homes.`);
-                    document.getElementById("saved-h")?.focus();
+                    // preventScroll: focus moves for keyboard users, but the page stays put.
+                    document.getElementById("saved-h")?.focus({ preventScroll: true });
                   }}
                   aria-label={`Remove ${home.name} from your saved homes`}
                   title="Remove from your saved homes"
@@ -117,6 +123,45 @@ export function SavedHomes() {
         })}
       </ul>
     </section>
+  );
+}
+
+// Homes saved before the heart kept their details are looked up once, and the details stored with
+// them, so their line shows too.
+function useMissingDetails(saved: ComparedHome[] | null) {
+  const asked = useRef(new Set<string>());
+  useEffect(() => {
+    const missing = (saved ?? []).filter((home) => home.place === undefined && !asked.current.has(home.id));
+    if (missing.length === 0) return;
+    missing.forEach((home) => asked.current.add(home.id));
+    fetch(`/compare/homes?ids=${missing.map((home) => home.id).join(",")}`)
+      .then((response) => (response.ok ? response.json() : []))
+      .then((details: ComparedHome[]) => details.length > 0 && fillDetails(details))
+      .catch(() => {
+        // Left without the line; it is asked for again on the next visit.
+      });
+  }, [saved]);
+}
+
+// One short line to jog the memory (CCARE-329): where the home is, its weekly Fair Deal price and
+// how many residents it holds, each kept whole. Nothing until the details are known.
+function HomeDetails({ home }: { home: ComparedHome }) {
+  const parts = [
+    home.place,
+    typeof home.price === "number" ? `${formatWeeklyPrice(home.price)} a week` : undefined,
+    typeof home.residents === "number" ? `${home.residents} residents` : undefined,
+  ].filter(Boolean);
+  if (parts.length === 0) return null;
+  return (
+    <span className="text-sm leading-snug text-ink-muted">
+      {parts.map((part, index) => (
+        <span key={index}>
+          {/* A no-break space before the dot, so a line ends with it rather than starting with it. */}
+          {index > 0 && " · "}
+          <span className="whitespace-nowrap">{part}</span>
+        </span>
+      ))}
+    </span>
   );
 }
 

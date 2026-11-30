@@ -52,7 +52,16 @@ export function CardResult({ centre, selection, from }: CardResultProps) {
           </p>
           {distance && <p className="mt-1 text-sm font-semibold text-ink">{distance}</p>}
         </div>
-        <SaveButton home={{ id: centre.centre_id, name: centre.centre_name }} variant="card" />
+        <SaveButton
+          home={{
+            id: centre.centre_id,
+            name: centre.centre_name,
+            place: townAndCounty(centre),
+            price: typeof centre.contract_price === "number" ? centre.contract_price : null,
+            residents: centre.maximum_occupancy,
+          }}
+          variant="card"
+        />
       </div>
 
       {ticks.length > 0 && (

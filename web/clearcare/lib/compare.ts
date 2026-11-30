@@ -17,11 +17,21 @@ export const SAVED_STORAGE_KEY = "saved-homes";
 const MAX_SAVED = 200;
 
 // The name is saved with the ID so the buttons and the navigation can show the list without
-// asking the API.
+// asking the API. A home saved with the heart also keeps a few details for its line in the saved
+// homes, so a family can remember it at a glance (CCARE-329): where it is, its weekly Fair Deal
+// price and how many residents it holds (each null when it has none). For homes saved before then,
+// Compare Homes looks them up (app/(site)/compare/homes).
 export interface ComparedHome {
   id: string;
   name: string;
+  place?: string;
+  price?: number | null;
+  residents?: number | null;
 }
+
+// A positive number, or null for "none"; anything else is dropped.
+const amount = (value: unknown): value is number | null =>
+  value === null || (typeof value === "number" && Number.isFinite(value) && value > 0);
 
 const CENTRE_ID = /^\d+$/;
 
@@ -55,10 +65,17 @@ function parseHomes(raw: string | null, limit: number): ComparedHome[] {
   const homes: ComparedHome[] = [];
   for (const entry of value) {
     if (homes.length === limit) break;
-    const { id, name } = (entry ?? {}) as Partial<ComparedHome>;
+    const { id, name, place, price, residents } = (entry ?? {}) as Partial<ComparedHome>;
     if (typeof id !== "string" || !CENTRE_ID.test(id) || typeof name !== "string") continue;
     if (homes.some((home) => home.id === id)) continue;
-    homes.push({ id, name });
+    // The details only where they are well formed; a home is kept without them otherwise.
+    homes.push({
+      id,
+      name,
+      ...(typeof place === "string" && place && { place }),
+      ...(amount(price) && { price }),
+      ...(amount(residents) && { residents }),
+    });
   }
   return homes;
 }

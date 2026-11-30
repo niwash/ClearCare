@@ -77,6 +77,9 @@
      it can carry text. */
   --accent: light-dark(#9c4326, #f2a585);
   --on-accent: light-dark(#ffffff, #11171e);
+  /* The saved-homes heart (CCARE-329): the accent, except on the dark blue of the header's band and
+     the saved note, where the accent's rust is dull; there it is a light peach. */
+  --heart: var(--accent);
   /* A warm band for the sections that offer help, such as "Need to talk to someone?". Muted text
      keeps 5.4:1 on it, and links 5.7:1. */
   --warm: light-dark(#ecd6ca, #2c2324);
@@ -208,6 +211,7 @@
    without styles of their own. White text is 7:1 or more on every --brand here (WCAG 1.4.6). */
 .brand-band {
   --brand: light-dark(#2b4d6b, #1c3550);
+  --heart: #f2a585;
   --surface: var(--brand);
   --surface-muted: rgb(255 255 255 / 0.08);
   --ink: #ffffff;
@@ -441,6 +445,55 @@ th.grid-marked .grid-title {
   }
 }
 
+/* Compare Homes (CCARE-329): ticking a saved home redraws the table on the server, which takes a
+   moment. Meanwhile the place its column will take says which is coming (AddingColumn); then the home
+   fades in, its column only, as the cells of the homes already there are kept. Not on the page's first drawing (data-compare-ready is set after it),
+   or every column would. A home that leaves fades out first. Still with reduced motion and in the
+   adult-centred design: the table simply updates. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-design="adult-centred"])[data-compare-ready] .compare-col {
+    animation: compare-col-in 0.35s ease-out;
+  }
+
+  /* A home leaving the table: its column fades out before the page redraws without it
+     (fade-out.ts). */
+  :root:not([data-design="adult-centred"]) .compare-col.compare-leaving {
+    animation: compare-col-out 0.2s ease-in forwards;
+  }
+}
+
+/* Hidden once it has faded, before the page redraws without it (fade-out.ts). */
+.compare-gone {
+  display: none !important;
+}
+
+/* Fades only, with no slide, so nothing seems to jump (CCARE-329). */
+@keyframes compare-col-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes compare-col-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The note that a home is saved (saved-toast.tsx) fades in, as the columns do, with no motion when
+   reduced motion is asked for or in the adult-centred design (CCARE-329). */
+/* The note is dark in light mode and light in dark mode (bg-ink), so its heart is the other way
+   round from the accent: peach on the dark, rust on the light. */
+.saved-toast {
+  --heart: light-dark(#f2a585, #9c4326);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-design="adult-centred"]) .saved-toast {
+    animation: compare-col-in 0.25s ease-out;
+  }
+}
+
 /* One jump: up quickly, then down to land, with no second bounce. */
 @keyframes bulb-jump {
   0%,
@@ -518,6 +571,7 @@ th.grid-marked .grid-title {
   --color-on-step: var(--on-step);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
+  --color-heart: var(--heart);
   --color-warm: var(--warm);
   --color-support: var(--support);
   --color-invite: var(--invite);

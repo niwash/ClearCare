@@ -29,7 +29,7 @@ export function SavedLink({ variant = "header" }: { variant?: "page" | "header" 
           : "min-h-11 rounded-full border-2 border-primary bg-surface px-4 text-ink hover:bg-surface-muted hover:text-ink adult:rounded-md"
       }`}
     >
-      <svg aria-hidden viewBox="0 0 24 24" fill={count > 0 ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2} strokeLinejoin="round" className="size-[18px] text-accent">
+      <svg aria-hidden viewBox="0 0 24 24" fill={count > 0 ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2} strokeLinejoin="round" className="size-[18px] text-heart">
         <path d={HEART} />
       </svg>
       <span>Saved</span>

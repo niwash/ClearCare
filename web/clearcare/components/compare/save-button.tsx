@@ -5,8 +5,9 @@
 // home's name at the top of every tab of its page: "♡ Save home", then "♥ Saved". "card", in the
 // top-right corner of a search result: "♡ Save", then "♥ Saved". The word stays beside the heart, as
 // a heart alone is easy to miss or misread. Pressed again, it unsaves; screen readers hear that as
-// part of the button's name, and CompareStatus says what happened.
-import { announce, saveHome, unsaveHome, useSavedHomes } from "./compare-store";
+// part of the button's name, and CompareStatus says what happened. Saving also pops up a note with
+// the way to the saved homes (SavedToast).
+import { announce, hideSavedNote, saveHome, showSavedNote, unsaveHome, useSavedHomes } from "./compare-store";
 import type { ComparedHome } from "@/lib/compare";
 
 // The heart from the icon set (components/ui/icons.tsx), drawn outlined or filled.
@@ -20,9 +21,11 @@ export function SaveButton({ home, variant }: { home: ComparedHome; variant: "ba
     if (homes === null) return;
     if (saved) {
       unsaveHome(home.id);
+      hideSavedNote();
       announce(`${home.name} removed from your saved homes.`);
     } else {
       saveHome(home);
+      showSavedNote(home.name);
       announce(`${home.name} saved. ${homes.length + 1} saved ${homes.length + 1 === 1 ? "home" : "homes"}.`);
     }
   }

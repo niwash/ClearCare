@@ -3,6 +3,7 @@
 // and its subpages, and the guides and contacts at the end. The record was one long page; its long
 // sections are now pages of their own, so a family scrolls less and can link to the part they mean.
 import { SaveButton } from "@/components/compare/save-button";
+import { townAndCounty } from "@/lib/town";
 import { PrintHeading } from "@/components/centre/record-print";
 import { CentreTabs, type CentreTab } from "@/components/centre/centre-tabs";
 import { TabPager } from "@/components/centre/tab-pager";
@@ -97,7 +98,16 @@ function CentreHero({ centre, tabs }: { centre: CentreDetail; tabs: CentreTab[] 
             <h1 id="centre-h" className="font-heading text-[2rem] leading-tight font-semibold tracking-tight text-ink md:text-[2.5rem]">
               {centre.centre_name}
             </h1>
-            <SaveButton home={{ id: centre.centre_id, name: centre.centre_name }} variant="banner" />
+            <SaveButton
+              home={{
+                id: centre.centre_id,
+                name: centre.centre_name,
+                place: townAndCounty(centre),
+                price: typeof centre.contract_price === "number" ? centre.contract_price : null,
+                residents: centre.maximum_occupancy,
+              }}
+              variant="banner"
+            />
           </div>
         </div>
         <CentreTabs tabs={tabs} />

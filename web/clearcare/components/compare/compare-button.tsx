@@ -5,6 +5,7 @@
 // the table; the heart there unsaves it. CompareStatus tells screen readers what happened.
 import { MAX_COMPARED, type ComparedHome } from "@/lib/compare";
 import { announce, removeFromCompare, useComparedHomes } from "./compare-store";
+import { fadeOutThen } from "./fade-out";
 
 export function RemoveFromCompareButton({
   home,
@@ -27,10 +28,12 @@ export function RemoveFromCompareButton({
     // Only ever removes: the column stays until the server has drawn the page without it, and a
     // second click must not add the home back.
     if (inTable) {
-      removeFromCompare(home.id);
+      // Its column fades out first (fadeOutThen); focus moves on at once, as the button is going.
+      fadeOutThen(home.id, () => removeFromCompare(home.id));
       announce(`${home.name} taken out of the comparison. ${homes.length - 1} of ${MAX_COMPARED} homes compared. It is still saved.`);
     }
-    if (focusAfter) document.getElementById(focusAfter)?.focus();
+    // preventScroll: focus moves for keyboard users, but the page stays where it was (CCARE-329).
+    if (focusAfter) document.getElementById(focusAfter)?.focus({ preventScroll: true });
   }
 
   return (

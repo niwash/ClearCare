@@ -120,11 +120,72 @@ export function replaceCompared(homes: ComparedHome[]) {
   changed();
 }
 
+// Details looked up for homes saved without them (SavedHomes), merged into both lists by ID.
+export function fillDetails(details: ComparedHome[]) {
+  const byId = new Map(details.map((home) => [home.id, home]));
+  const fill = (home: ComparedHome) => {
+    const found = byId.get(home.id);
+    return found ? { ...home, place: found.place, price: found.price, residents: found.residents } : home;
+  };
+  write(SAVED_STORAGE_KEY, savedSnapshot().map(fill));
+  write(COMPARE_STORAGE_KEY, comparedSnapshot().map(fill));
+  changed();
+}
+
 // Every saved home off, and so the table empties too.
 export function clearSaved() {
   write(SAVED_STORAGE_KEY, []);
   write(COMPARE_STORAGE_KEY, []);
   changed();
+}
+
+// The home on its way into the comparison table, by name, while the page redraws with it
+// (CompareSync sets it; adding-overlay.tsx shows it), or "" when none is.
+const addingListeners = new Set<() => void>();
+let addingHome = "";
+
+export function setAddingHome(name: string) {
+  if (name === addingHome) return;
+  addingHome = name;
+  addingListeners.forEach((listener) => listener());
+}
+
+function subscribeToAdding(listener: () => void) {
+  addingListeners.add(listener);
+  return () => {
+    addingListeners.delete(listener);
+  };
+}
+
+export function useAddingHome() {
+  return useSyncExternalStore(subscribeToAdding, () => addingHome, () => "");
+}
+
+// The home just saved with a heart, for the note that pops up to say so (SavedToast), with when, so
+// saving the same home twice in a row shows it again.
+type JustSaved = { name: string; at: number };
+const savedNoteListeners = new Set<() => void>();
+let justSaved: JustSaved | null = null;
+
+export function showSavedNote(name: string) {
+  justSaved = { name, at: Date.now() };
+  savedNoteListeners.forEach((listener) => listener());
+}
+
+export function hideSavedNote() {
+  justSaved = null;
+  savedNoteListeners.forEach((listener) => listener());
+}
+
+function subscribeToSavedNote(listener: () => void) {
+  savedNoteListeners.add(listener);
+  return () => {
+    savedNoteListeners.delete(listener);
+  };
+}
+
+export function useSavedNote() {
+  return useSyncExternalStore(subscribeToSavedNote, () => justSaved, () => null);
 }
 
 // What the last change to the lists was, for the one status message on the page (CompareStatus).

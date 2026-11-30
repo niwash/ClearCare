@@ -11,6 +11,7 @@ import { Suspense } from "react";
 // together (CCARE-179): the steps to start when nothing is saved, a soft icon by each group, and
 // the guides and contacts that help with the rest of the choice at the end, as on a centre page.
 import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { JUDGEMENT_LABELS, JudgementIcon } from "@/components/centre/judgement-icon";
@@ -18,6 +19,7 @@ import { CollapsibleGroup } from "@/components/compare/collapsible-group";
 import { RemoveFromCompareButton } from "@/components/compare/compare-button";
 import { CompareSync } from "@/components/compare/compare-sync";
 import { NoneCompared, SavedHomes } from "@/components/compare/saved-homes";
+import { AddingBadge, AddingColumn, PanelBesideTable } from "@/components/compare/adding-overlay";
 import { StickyHomeNames } from "@/components/compare/sticky-home-names";
 import { AmenityIcon } from "@/components/centre/amenity-icon";
 import { GuidesBand } from "@/components/guides/guide-ending";
@@ -97,11 +99,32 @@ function columnName(column: Column) {
   return column.status === "found" ? column.centre.centre_name : `Centre ID ${column.id}`;
 }
 
-async function loadColumn(id: string): Promise<Column> {
+async function fetchColumn(id: string): Promise<Column> {
   const lookup = await getCentre(id);
   if (lookup.status !== "found") return { id, status: lookup.status };
   const [reports, amenities] = await Promise.all([getCentreReports(id), getCentreAmenities(id)]);
   return { id, status: "found", centre: lookup.centre, reports, amenities };
+}
+
+// Each home's column is kept for two minutes (CCARE-329): ticking a home redraws the whole table,
+// and asking the API again for every home in it each time made each change slow. A home the API
+// couldn't give just now isn't kept, so it is asked for again next time.
+const cachedColumn = unstable_cache(
+  async (id: string) => {
+    const column = await fetchColumn(id);
+    if (column.status === "unavailable") throw new Error(`Centre ${id} is unavailable`);
+    return column;
+  },
+  ["compare-column"],
+  { revalidate: 120 },
+);
+
+async function loadColumn(id: string): Promise<Column> {
+  try {
+    return await cachedColumn(id);
+  } catch {
+    return { id, status: "unavailable" };
+  }
 }
 
 export default async function ComparePage({ searchParams }: ComparePageProps) {
@@ -121,9 +144,9 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
     <>
       {/* The download needs a home that loaded; a link to only unavailable ones would be empty. */}
       <CompareHero csvHref={shownHomes.length > 0 && Object.keys(loadedNames).length > 0 ? compareCsvHref(ids) : undefined} />
-      <CompareSync shownIds={ids} shownHomes={shownHomes} loadedNames={loadedNames} />
       {/* The saved homes, to tick the ones to compare, above the table they fill (CCARE-329). */}
       <SavedHomes />
+      <CompareSync shownIds={ids} shownHomes={shownHomes} loadedNames={loadedNames} />
       {columns.length === 0 ? (
         <NoneCompared>
           <NothingSaved />
@@ -262,6 +285,8 @@ function Comparison({ columns, showAllRegulations }: { columns: Column[]; showAl
   const room = MAX_COMPARED - columns.length;
 
   return (
+    // A home's column (compare-col) fades in when it joins, and out when it leaves (globals.css,
+    // CCARE-329).
     <section aria-labelledby="grid-h" className="flex flex-col gap-4">
       <h2 id="grid-h" className="sr-only">
         Your homes side by side
@@ -287,10 +312,12 @@ function Comparison({ columns, showAllRegulations }: { columns: Column[]; showAl
         >
           <ComparisonTable columns={columns} groups={groups} />
         </div>
+        {/* While a home is being added, the place its column will take (CCARE-329). */}
+        {room > 0 && <AddingColumn />}
         {room > 0 && (
-          <div className="hidden min-w-56 flex-1 lg:flex">
+          <PanelBesideTable last={room === 1}>
             <AddMore room={room} side />
-          </div>
+          </PanelBesideTable>
         )}
       </div>
       <div className="flex flex-col gap-4 md:hidden">
@@ -655,7 +682,7 @@ function ComparisonTable({ columns, groups }: { columns: Column[]; groups: Group
         <colgroup>
           <col className={labelColClass} />
           {columns.map((column) => (
-            <col key={column.id} />
+            <col key={column.id} data-home={column.id} />
           ))}
         </colgroup>
         {/* The site's brand colour, as in the header and footer, with light text on it. */}
@@ -663,7 +690,7 @@ function ComparisonTable({ columns, groups }: { columns: Column[]; groups: Group
           <tr>
             <td className={`${labelCellClass} py-2.5 text-sm font-normal`}>{corner}</td>
             {columns.map((column) => (
-              <th key={column.id} scope="col" className={`${homeCellClass} h-px py-2.5 text-left font-normal`}>
+              <th key={column.id} data-home={column.id} scope="col" className={`${homeCellClass} compare-col h-px py-2.5 text-left font-normal`}>
                 <HomeHeading column={column} />
               </th>
             ))}
@@ -698,7 +725,7 @@ function ComparisonTable({ columns, groups }: { columns: Column[]; groups: Group
                   </td>
                 ) : (
                   row.cells?.map((cell, i) => (
-                    <td key={columns[i].id} className={`${homeCellClass} ${row.numeric ? "tabular-nums" : ""}`}>
+                    <td key={columns[i].id} data-home={columns[i].id} className={`${homeCellClass} compare-col ${row.numeric ? "tabular-nums" : ""}`}>
                       <FoldCell>{cell}</FoldCell>
                     </td>
                   ))
@@ -713,7 +740,7 @@ function ComparisonTable({ columns, groups }: { columns: Column[]; groups: Group
               Next step
             </th>
             {columns.map((column) => (
-              <td key={column.id} className={`${homeCellClass} py-2.5`}>
+              <td key={column.id} data-home={column.id} className={`${homeCellClass} compare-col py-2.5`}>
                 {column.status === "found" && <NextStep centre={column.centre} />}
               </td>
             ))}
@@ -791,8 +818,9 @@ function AddMore({ room, side = false }: { room: number; side?: boolean }) {
   return (
     // A dashed outline marks the free place on the list, in the soft blue; the adult-centred design
     // keeps its 3:1 field colour and plain fill.
+    // relative: as a strip, a home being added shows in its corner (AddingBadge).
     <div
-      className={`flex w-full flex-col gap-3 rounded-2xl border-2 border-dashed border-primary/40 bg-tint-blue adult:rounded-lg adult:border-field adult:bg-surface-muted ${
+      className={`relative flex w-full flex-col gap-3 rounded-2xl border-2 border-dashed border-primary/40 bg-tint-blue adult:rounded-lg adult:border-field adult:bg-surface-muted ${
         side ? "items-center p-4 pt-8 text-center" : "px-4 py-3"
       }`}
     >
@@ -815,6 +843,7 @@ function AddMore({ room, side = false }: { room: number; side?: boolean }) {
           Search for other homes
         </LastSearchLink>
       </div>
+      {!side && <AddingBadge />}
     </div>
   );
 }
@@ -828,7 +857,7 @@ function PhoneHomes({ columns }: { columns: Column[] }) {
       </h3>
       <ol className="flex flex-col gap-2">
         {columns.map((column) => (
-          <li key={column.id} className="rounded-2xl border border-line bg-surface px-4 py-3 shadow-sm adult:rounded-lg adult:shadow-none">
+          <li key={column.id} data-home={column.id} className="compare-col rounded-2xl border border-line bg-surface px-4 py-3 shadow-sm adult:rounded-lg adult:shadow-none">
             <HomeHeading column={column} inline />
           </li>
         ))}
@@ -864,7 +893,7 @@ function PhoneComparison({ columns, groups }: { columns: Column[]; groups: Group
                 ) : (
                   <dl>
                     {row.cells?.map((cell, i) => (
-                      <div key={columns[i].id} className="flex flex-col border-t border-line px-4 py-2.5">
+                      <div key={columns[i].id} data-home={columns[i].id} className="compare-col flex flex-col border-t border-line px-4 py-2.5">
                         <dt className="text-sm text-ink-muted">{names[i]}</dt>
                         <dd>{cell}</dd>
                       </div>

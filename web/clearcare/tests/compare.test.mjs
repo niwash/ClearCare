@@ -54,6 +54,13 @@ test("saves any number of homes, newest first, each once", () => {
   assert.equal(parseSaved(JSON.stringify(saved)).length, 7);
 });
 
+test("keeps a saved home's details only where they are well formed", () => {
+  const good = { id: "1", name: "Home 1", place: "Blackrock, Co. Dublin", price: 1412, residents: 62 };
+  const none = { id: "2", name: "Home 2", price: null, residents: null };
+  const bad = { id: "3", name: "Home 3", place: 5, price: -1, residents: "many" };
+  assert.deepEqual(parseSaved(JSON.stringify([good, none, bad])), [good, none, home("3")]);
+});
+
 test("keeps an old shortlist's homes saved until the saved list is first written", () => {
   const shortlist = JSON.stringify([home("1"), home("2")]);
   assert.deepEqual(savedFromStorage(null, shortlist), [home("1"), home("2")]);
