@@ -295,7 +295,8 @@ export function SearchFilters({
           {/* Beside the box where there is room for a box wide enough to type in: on phones, where
               only Search is with it, and from xl up. Between the two, the controls are a row under it. */}
           <div className="flex items-start gap-x-3 gap-y-2 md:flex-col md:items-stretch xl:flex-row xl:items-start">
-            <div className="min-w-0 flex-1 md:max-w-2xl md:flex-none xl:max-w-none xl:flex-1">
+            {/* A little short of the row, so the box is no longer than a search needs (CCARE-329). */}
+            <div className="min-w-0 flex-1 md:max-w-xl md:flex-none xl:max-w-xl xl:flex-1">
               <SearchBox
                 id={`${id}-box`}
                 draft={draft}
@@ -349,11 +350,15 @@ export function SearchFilters({
                 <button type="submit" className={`${primaryButtonClass} h-13! px-6 text-base`}>
                   Search
                 </button>
-                {canClear && (
-                  <button type="button" onClick={clear} className="hidden min-h-11 px-2 text-sm text-primary underline md:block">
-                    Clear all
-                  </button>
-                )}
+                {/* Its place is kept when there is nothing to clear, so it appearing doesn't narrow
+                    the box (CCARE-329). Invisible is out of sight, out of the tab order and silent. */}
+                <button
+                  type="button"
+                  onClick={clear}
+                  className={`hidden min-h-11 px-2 text-sm text-primary underline md:block ${canClear ? "" : "invisible"}`}
+                >
+                  Clear all
+                </button>
               </div>
               {/* With the Search button: the choices are made here, so this is where they are kept
                   (ADR-0025). It applies them once saved, so the results on screen are the ones the
@@ -639,7 +644,9 @@ function CountySelect({
   pill?: boolean; // in the bar, where it sits among the panels' buttons and looks like them
 }) {
   return (
-    <SelectFrame className={`${className} ${pill && county ? "text-on-tint-blue" : ""}`}>
+    // In the bar, one width whatever the county, so choosing one doesn't move the box beside it, and
+    // plain whatever is chosen: the name in it shows the choice (CCARE-329).
+    <SelectFrame className={`${className} ${pill ? "w-48" : ""}`}>
       <select
         id={id}
         name="county"
@@ -647,7 +654,7 @@ function CountySelect({
         onChange={(event) => onChange(event.target.value === ANY_COUNTY ? "" : event.target.value)}
         className={`${textInputClass} ${selectClass} ${
           pill
-            ? `rounded-full! pl-4 font-semibold hover:border-primary adult:rounded-md! ${county ? "border-primary bg-tint-blue text-on-tint-blue" : ""}`
+            ? "rounded-full! pl-4 font-semibold hover:border-primary adult:rounded-md!"
             : ""
         }`}
       >
@@ -664,7 +671,9 @@ function CountySelect({
 
 // A select with the site's own arrow. The browser's sits against the right edge whatever the
 // padding, so it is taken away and a chevron is drawn where the buttons beside it have theirs.
-const selectClass = "w-full appearance-none pr-9";
+// The options in the page's own colours and weight: Edge and Chrome on Windows draw the open list
+// in the box's, so with a county chosen (blue on light blue, semibold) they blended together.
+const selectClass = "w-full appearance-none pr-9 [&_option]:bg-surface [&_option]:font-normal [&_option]:text-ink";
 
 function SelectFrame({ className = "", children }: { className?: string; children: ReactNode }) {
   return (
