@@ -55,7 +55,7 @@ export default function SurveyPage() {
 }
 
 // The top of the page, flush under the header, on the soft band every page opens with: the
-// breadcrumb, the heading and what to expect.
+// heading and what to expect.
 function SurveyHero() {
   return (
     <section aria-labelledby="survey-page-h" className={`${fullWidthClass} welcome-band -mt-6 md:-mt-10`}>

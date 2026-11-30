@@ -2,7 +2,8 @@
 
 // "← Back to How to navigate ClearCare": shown on a page opened from one of that guide's cards, which
 // sends ?from=using-clearcare&step=N (CCARE-164): under a guide's banner and before its "Other
-// guides", and under the breadcrumb of Search, Compare, Resources and Support Services (CCARE-325). It goes back to the same step. Or "← Back to the home: What to ask", on a guide
+// guides", and under the banner of Search, Compare and Resources, and at the top of Support Services'
+// first section (CCARE-325, CCARE-332). It goes back to the same step. Or "← Back to the home: What to ask", on a guide
 // opened from a home's record (CCARE-212, lib/return-to-centre.ts), back to the tab it came from.
 // Read in the browser, so the guides stay prerendered (wrap it in <Suspense>); only those two are
 // accepted as "from", so the address can't point the link anywhere else. Without either, the page it

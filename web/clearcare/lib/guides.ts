@@ -13,7 +13,8 @@ export type Guide = {
   // written out in full for Tailwind. Unset keeps the default, about a third of the way down.
   photoFocus?: string;
   // Set when the site header's menu links to the guide, making it one of the site's main pages:
-  // its breadcrumb goes straight to Home, though the resources page still lists it.
+  // it has no breadcrumb, as the other main pages have none (CCARE-332), though the resources page
+  // still lists it.
   inMenu?: true;
   // The day the guide's facts were last checked against its sources and agreed with them
   // ("2026-11-25"), shown at its foot (components/ui/last-checked.tsx, CCARE-310). The day of a
