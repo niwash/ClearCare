@@ -116,8 +116,9 @@ const TOUR_STEPS: TourStep[] = [
     title: "Compare homes",
     body: (
       <>
-        Choose <strong>Add to shortlist</strong> on a home&apos;s page or in the search results to save up to{" "}
-        {MAX_COMPARED}. <strong>Compare Homes</strong> shows them side by side: the cost, the home and what HIQA found.
+        Choose <strong>Save home</strong>, with the heart, on a home&apos;s page or in the search results. Save as
+        many as you like, then tick up to {MAX_COMPARED} on <strong>Compare Homes</strong> to see them side by side:
+        the cost, the home and what HIQA found.
       </>
     ),
     // The link's address carries the saved homes (/compare?homes=…), so match its start.
@@ -127,8 +128,8 @@ const TOUR_STEPS: TourStep[] = [
         selector: MENU,
         body: (
           <>
-            <strong>Compare Homes</strong>, in this menu, shows the homes on your shortlist side by side. Choose{" "}
-            <strong>Add to shortlist</strong> on a home to save it, up to {MAX_COMPARED}.
+            <strong>Compare Homes</strong>, in this menu, has your saved homes. Choose <strong>Save home</strong> on a
+            home to save it, then tick up to {MAX_COMPARED} to see them side by side.
           </>
         ),
       },

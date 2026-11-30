@@ -1,62 +1,58 @@
 // components/search/card-result.tsx
-// One search result (CCARE-189): the home's name, where it is, its size and its weekly Fair Deal
-// price (CCARE-277), how far it is from the place searched from (CCARE-228), a button to shortlist
-// it, a tick for each chosen filter it meets, and the date of its latest inspection. The
-// filter ticks, Fair Deal and the inspection come from an API with the filters (lib/search.ts);
-// before that, the card has the name, place and size.
-import { CompareButton } from "@/components/compare/compare-button";
-import { formatDate, formatWeeklyPrice } from "@/lib/centres";
+// One search result (CCARE-189), laid out as in CCARE-329's sketch: the home's name, where it is and
+// its size, how far it is from the place or landmark searched from (CCARE-228), and the heart to save
+// it in the top-right corner. Under a line, two columns: its weekly Fair Deal price (CCARE-277) and
+// its latest inspection, with a bar and the number of regulations it found each way once the API
+// gives them (InspectionJudgements, lib/search.ts). A tick for each chosen filter it meets sits
+// between. The filter ticks, Fair Deal and the inspection come from an API with the filters
+// (lib/search.ts); before that, the card has the name, place and size.
+import { JudgementIcon } from "@/components/centre/judgement-icon";
+import { SaveButton } from "@/components/compare/save-button";
+import { formatDate, formatWeeklyPrice, type Judgement } from "@/lib/centres";
 import { distanceText } from "@/lib/near";
-import type { CentreSummary } from "@/lib/search";
+import type { CentreSummary, InspectionJudgements } from "@/lib/search";
 import { matchedLabels, type FilterSelection } from "@/lib/search-filters";
 import { townAndCounty } from "@/lib/town";
 import Link from "next/link";
-import { Fragment } from "react";
 import { homePath } from "@/lib/home-address";
 
 interface CardResultProps {
   centre: CentreSummary;
   selection: FilterSelection;
+  // The landmark a town's search measures from, so the distance names it (CCARE-329).
+  from?: string;
 }
 
-export function CardResult({ centre, selection }: CardResultProps) {
+export function CardResult({ centre, selection, from }: CardResultProps) {
   const href = homePath(centre);
-  const facts = [
-    townAndCounty(centre),
-    // The most residents HIQA allows, not free beds; the register calls them residents.
-    centre.maximum_occupancy !== null && `${centre.maximum_occupancy} residents`,
-    // "Fair Deal €1,405 a week": the price the HSE agreed with the home, so a family can compare
-    // costs without opening each page. From an API without the price, "Fair Deal" alone.
-    centre.fair_deal &&
-      (typeof centre.contract_price === "number" ? `Fair Deal ${formatWeeklyPrice(centre.contract_price)} a week` : "Fair Deal"),
-  ].filter(Boolean);
-  const distance = distanceText(centre.distance_m);
+  const distance = distanceText(centre.distance_m, from);
   const ticks = matchedLabels(selection, centre.amenities);
   const inspection = centre.latest_inspection;
+  // The price's column only for a home in the scheme, and the inspection's for one with a report.
+  const price = centre.fair_deal ? centre.contract_price : undefined;
+  const hasPrice = centre.fair_deal === true;
 
   return (
     <article className="flex flex-col gap-3.5 rounded-2xl border border-line bg-surface p-5 md:px-6 md:py-5.5 adult:rounded-lg">
-      {/* The shortlist button beside the name, or under it where the card is narrow. */}
-      <div className="flex flex-col items-start gap-3 sm:flex-row">
+      {/* The heart in the top-right corner, beside the name, as property sites place it. */}
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <h3 className="font-heading text-xl font-semibold md:text-[1.3125rem]">
-            <Link href={href} className="text-ink no-underline hover:underline tap-target-top">
+            <Link href={href} className="tap-target-top">
               {centre.centre_name}
             </Link>
           </h3>
-          {/* Each fact kept whole on its line (CCARE-287), so a line breaks between them, at a dot,
-              and never inside one: "Fair Deal" ended a line with "€1,220 a week" starting the next. */}
-          <p className="mt-1 text-sm text-ink-muted">
-            {facts.map((fact, index) => (
-              <Fragment key={index}>
-                {index > 0 && " · "}
-                <span className="whitespace-nowrap">{fact}</span>
-              </Fragment>
-            ))}
+          {/* Where it is, then its size on a line of its own (CCARE-329). The most residents HIQA
+              allows, not free beds; the register calls them residents. */}
+          <p className="mt-1 text-ink-muted">
+            {townAndCounty(centre)}
+            {centre.maximum_occupancy !== null && (
+              <span className="block">{centre.maximum_occupancy} residents</span>
+            )}
           </p>
           {distance && <p className="mt-1 text-sm font-semibold text-ink">{distance}</p>}
         </div>
-        <CompareButton home={{ id: centre.centre_id, name: centre.centre_name }} variant="result" className="" />
+        <SaveButton home={{ id: centre.centre_id, name: centre.centre_name }} variant="card" />
       </div>
 
       {ticks.length > 0 && (
@@ -85,20 +81,71 @@ export function CardResult({ centre, selection }: CardResultProps) {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-line-soft pt-3.5 text-sm text-ink-muted">
-        {/* The date only, with no compliance count: inspections judge different sets of regulations,
-            so a count would read as a score that can't be compared between homes, and ClearCare
-            doesn't rank homes. */}
-        {inspection && (
-          <span>
-            Latest HIQA inspection:{" "}
-            <strong className="text-ink">{inspection.date ? formatDate(inspection.date) : "date not given"}</strong>
-          </span>
-        )}
-        <Link href={`${href}/inspections`} className="font-semibold md:ml-auto">
-          View inspections →
-        </Link>
-      </div>
+      {(hasPrice || inspection) && (
+        <div className="flex flex-wrap gap-x-10 gap-y-4 border-t border-line-soft pt-3.5">
+          {hasPrice && (
+            <div className="flex flex-col gap-1">
+              <span className="text-sm text-ink-muted">Fair Deal price</span>
+              {typeof price === "number" ? (
+                <span>
+                  <strong className="text-2xl font-bold text-ink">{formatWeeklyPrice(price)}</strong> a week
+                </span>
+              ) : price === null ? (
+                // Not "Not available" alone, which a participant read as the home being free (P2_9).
+                <span>
+                  <strong className="text-ink">No price listed</strong>
+                  <span className="block text-sm text-ink-muted">Ask the home</span>
+                </span>
+              ) : (
+                // From an API without the price: only that it is in the scheme.
+                <strong className="text-ink">In the scheme</strong>
+              )}
+            </div>
+          )}
+          {inspection && (
+            <div className="flex min-w-0 max-w-sm flex-1 basis-48 flex-col gap-1">
+              <span className="text-sm text-ink-muted">Latest inspection</span>
+              <Link href={`${href}/inspections`} className="w-fit font-semibold">
+                {inspection.date ? formatDate(inspection.date) : "Date not given"}
+                <span className="sr-only">: see this home&apos;s inspections</span>
+              </Link>
+              {inspection.judgements && <JudgementBar judgements={inspection.judgements} />}
+            </div>
+          )}
+        </div>
+      )}
     </article>
+  );
+}
+
+// The regulations the inspection judged, worst first: a bar split by how many it found each way,
+// then the counts, each with the mark the home's inspection history uses for it. Only what that one
+// inspection judged: inspections check different sets of regulations, so the counts say what was
+// found, not a score to set beside another home's.
+const SEGMENTS: { key: keyof InspectionJudgements; judgement: Judgement; label: string; bar: string }[] = [
+  { key: "not_compliant", judgement: "not-compliant", label: "not compliant", bar: "bg-not-compliant" },
+  { key: "substantially_compliant", judgement: "substantially-compliant", label: "substantially compliant", bar: "bg-substantially" },
+  { key: "compliant", judgement: "compliant", label: "compliant", bar: "bg-ink-faint" },
+];
+
+function JudgementBar({ judgements }: { judgements: InspectionJudgements }) {
+  const total = SEGMENTS.reduce((sum, { key }) => sum + judgements[key], 0);
+  if (total === 0) return null;
+  return (
+    <div className="mt-1 flex flex-col gap-2">
+      <div aria-hidden className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full">
+        {SEGMENTS.filter(({ key }) => judgements[key] > 0).map(({ key, bar }) => (
+          <span key={key} className={bar} style={{ width: `${(judgements[key] / total) * 100}%` }} />
+        ))}
+      </div>
+      <ul className="flex flex-col gap-1 text-sm tabular-nums">
+        {SEGMENTS.map(({ key, judgement, label }) => (
+          <li key={key} className="flex items-center gap-2">
+            <JudgementIcon judgement={judgement} size={14} />
+            {judgements[key]} {label}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

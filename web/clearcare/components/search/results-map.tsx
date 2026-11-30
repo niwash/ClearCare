@@ -305,13 +305,13 @@ function Marks({
           <AdvancedMarker position={{ lat: chosen.latitude, lng: chosen.longitude }} anchorLeft="-50%" anchorTop={`calc(-100% - ${CARD_LIFT}px)`} zIndex={3}>
             {/* Google lets clicks through a mark that is not a button; the card takes its own. */}
             <div className="pointer-events-auto w-72 cursor-auto">
-              <HomeCard key={chosen.centre_id} ref={setCard} point={chosen} onClose={onClose} pointed />
+              <HomeCard key={chosen.centre_id} ref={setCard} point={chosen} onClose={onClose} from={landmark?.landmark} pointed />
             </div>
           </AdvancedMarker>
         ) : (
           // Above Google's logo and its line of terms, which must stay in view.
           <div className="absolute inset-x-2 bottom-8 z-10">
-            <HomeCard key={chosen.centre_id} ref={setCard} point={chosen} onClose={onClose} />
+            <HomeCard key={chosen.centre_id} ref={setCard} point={chosen} onClose={onClose} from={landmark?.landmark} />
           </div>
         ))}
 

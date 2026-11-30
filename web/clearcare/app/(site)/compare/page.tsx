@@ -1,22 +1,23 @@
 import { Suspense } from "react";
 // app/(site)/compare/page.tsx
-// Compare Homes (CCARE-127): up to five saved homes side by side, laid out as in the comparison
+// Compare Homes (CCARE-127): the homes saved with the heart (CCARE-329), and up to five of them,
+// ticked in that list, side by side, laid out as in the comparison
 // grid wireframe: rows grouped into Cost, The home, What the home offers (amenities v2, CCARE-163),
 // Inspections and Results by regulation, then a next step for each home. Each group folds away
 // (CCARE-189). A grid from md up; on phones, one card per row. With room for more homes, a strip
 // above the grid says how to add them. The homes are saved in this browser (components/compare);
 // their IDs come in the address, ?homes=101,34, so the page is drawn on the server like a centre
 // page, and CompareSync keeps the address in step with the saved list. Framed for a family deciding
-// together (CCARE-179): the steps to a shortlist when it's empty, a soft icon by each group, and
+// together (CCARE-179): the steps to start when nothing is saved, a soft icon by each group, and
 // the guides and contacts that help with the rest of the choice at the end, as on a centre page.
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { JUDGEMENT_LABELS, JudgementIcon } from "@/components/centre/judgement-icon";
-import { ClearCompareButton } from "@/components/compare/clear-compare-button";
 import { CollapsibleGroup } from "@/components/compare/collapsible-group";
-import { CompareButton } from "@/components/compare/compare-button";
+import { RemoveFromCompareButton } from "@/components/compare/compare-button";
 import { CompareSync } from "@/components/compare/compare-sync";
+import { NoneCompared, SavedHomes } from "@/components/compare/saved-homes";
 import { StickyHomeNames } from "@/components/compare/sticky-home-names";
 import { AmenityIcon } from "@/components/centre/amenity-icon";
 import { GuidesBand } from "@/components/guides/guide-ending";
@@ -121,8 +122,12 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
       {/* The download needs a home that loaded; a link to only unavailable ones would be empty. */}
       <CompareHero csvHref={shownHomes.length > 0 && Object.keys(loadedNames).length > 0 ? compareCsvHref(ids) : undefined} />
       <CompareSync shownIds={ids} shownHomes={shownHomes} loadedNames={loadedNames} />
+      {/* The saved homes, to tick the ones to compare, above the table they fill (CCARE-329). */}
+      <SavedHomes />
       {columns.length === 0 ? (
-        <NothingSaved />
+        <NoneCompared>
+          <NothingSaved />
+        </NoneCompared>
       ) : columns.every((column) => column.status === "unavailable") ? (
         <Alert title="These homes aren't available right now">{unavailableMessage(0)}</Alert>
       ) : (
@@ -148,14 +153,15 @@ const DECIDING_GUIDES = [getGuide("getting-long-term-care"), getGuide("long-term
 
 // The top of the page, flush under the header, as on the contacts and resources pages: the
 // breadcrumb, the heading and a line of welcome on the soft welcome band (welcome-band, globals.css),
-// with "Clear the list" beside the line once homes are saved.
+// with the download beside the heading once homes are compared. "Clear saved homes" is with the
+// saved homes (SavedHomes).
 function CompareHero({ csvHref }: { csvHref?: string }) {
   return (
     <>
     <section aria-labelledby="compare-h" className={`${fullWidthClass} welcome-band -mt-6 md:-mt-10`}>
       <div className="page-column flex flex-col items-start gap-3 px-4 py-6 md:px-8 md:py-8">
         <Breadcrumb trail={[]} current="Compare Homes" />
-        {/* tabIndex -1: focus comes here when a Remove button, or Clear the list, goes. */}
+        {/* tabIndex -1: focus comes here when a Remove button, or Clear saved homes, goes. */}
         {/* The heading on the left and its buttons on the right, on one line where they fit, rather
             than the buttons under the heading (CCARE-258). */}
         <div className="flex w-full flex-wrap items-end justify-between gap-x-6 gap-y-3">
@@ -172,7 +178,6 @@ function CompareHero({ csvHref }: { csvHref?: string }) {
                 Download as CSV
               </a>
             )}
-            <ClearCompareButton focusAfter="compare-h" className={heroButtonClass} />
           </div>
         </div>
       </div>
@@ -195,10 +200,10 @@ const heroButtonClass =
 const STEPS: { title: string; text: ReactNode; icon: string; tint: Tint }[] = [
   { title: "Find a home", text: "Search by name, address or town, county or Eircode.", icon: ICON_PATHS.search, tint: "blue" },
   {
-    title: "Add it to your shortlist",
+    title: "Save it",
     text: (
       <>
-        Choose &ldquo;Add to shortlist&rdquo; on its page or in the search results. You can save up to {MAX_COMPARED}.
+        Choose &ldquo;Save home&rdquo;, with the heart, on its page or in the search results. Save as many as you like.
       </>
     ),
     icon: ICON_PATHS.home,
@@ -206,7 +211,7 @@ const STEPS: { title: string; text: ReactNode; icon: string; tint: Tint }[] = [
   },
   {
     title: "See them side by side",
-    text: "Cost, the home and what HIQA found, in one place to talk through together.",
+    text: `Tick up to ${MAX_COMPARED} of your saved homes here: the cost, the home and what HIQA found, in one place to talk through together.`,
     icon: ICON_PATHS.results,
     tint: "gold",
   },
@@ -754,10 +759,9 @@ function HomeHeading({ column, inline = false }: { column: Column; inline?: bool
           </>
         )}
       </div>
-      <CompareButton
+      <RemoveFromCompareButton
         home={{ id: column.id, name }}
-        variant="remove"
-        focusAfter="compare-h"
+        focusAfter="saved-h"
         className="min-h-9 px-2.5 text-sm adult:mt-1 adult:min-h-11"
       />
     </div>
@@ -796,10 +800,11 @@ function AddMore({ room, side = false }: { room: number; side?: boolean }) {
         <IconCircle path={ICON_PATHS.home} tint="band" size={side ? "large" : "small"} />
         <div>
           <h3 className="font-heading text-base font-semibold">
-            Add {room === 1 ? "1 more home" : `up to ${room} more homes`}
+            Compare {room === 1 ? "1 more home" : `up to ${room} more homes`}
           </h3>
           <p className="text-sm text-ink-muted">
-            Find a home in Search, then choose <strong className="text-ink">Add to shortlist</strong> on its card or page.
+            Tick another of your <a href="#saved-h">saved homes</a>, or find more in Search and choose{" "}
+            <strong className="text-ink">Save</strong>.
           </p>
         </div>
       </div>

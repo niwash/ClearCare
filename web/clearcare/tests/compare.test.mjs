@@ -12,9 +12,12 @@ import {
   notCompliantAtLatest,
   parseCompared,
   parseHomesParam,
+  parseSaved,
   regulationRows,
   removeHome,
   repeatedNotCompliant,
+  savedFromStorage,
+  saveHomeTo,
 } from "../lib/compare.ts";
 import { toCsv } from "../lib/csv.ts";
 
@@ -41,6 +44,21 @@ test("adds a home once and removes it", () => {
   const once = addHome([home("1")], home("1"));
   assert.equal(once.length, 1);
   assert.deepEqual(removeHome([home("1"), home("2")], "1"), [home("2")]);
+});
+
+test("saves any number of homes, newest first, each once", () => {
+  let saved = [];
+  for (const id of ["1", "2", "3", "4", "5", "6", "7"]) saved = saveHomeTo(saved, home(id));
+  assert.deepEqual(saved.map((h) => h.id), ["7", "6", "5", "4", "3", "2", "1"]);
+  assert.equal(saveHomeTo(saved, home("3")), saved);
+  assert.equal(parseSaved(JSON.stringify(saved)).length, 7);
+});
+
+test("keeps an old shortlist's homes saved until the saved list is first written", () => {
+  const shortlist = JSON.stringify([home("1"), home("2")]);
+  assert.deepEqual(savedFromStorage(null, shortlist), [home("1"), home("2")]);
+  assert.deepEqual(savedFromStorage("[]", shortlist), []);
+  assert.deepEqual(savedFromStorage(JSON.stringify([home("9")]), shortlist), [home("9")]);
 });
 
 test("puts the IDs in the address and reads them back", () => {

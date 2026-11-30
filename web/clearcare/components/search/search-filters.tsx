@@ -314,7 +314,9 @@ export function SearchFilters({
             <div className="relative z-20 xl:flex-none">
               <div className="flex flex-wrap items-center gap-2">
                 <div className="hidden items-center gap-2 md:flex">
-                  <label htmlFor={`${id}-county`} className="text-sm font-semibold">
+                  {/* For screen readers only (CCARE-329): the pill itself reads "Any county" or the
+                      county's name, so the word beside it said the same thing twice. */}
+                  <label htmlFor={`${id}-county`} className="sr-only">
                     County
                   </label>
                   <CountySelect id={`${id}-county`} county={draft.county} onChange={(county) => setDraft({ ...draft, county })} pill />

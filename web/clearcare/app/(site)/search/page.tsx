@@ -5,8 +5,7 @@ import { AlertStrip } from "@/components/alerts/alert-strip";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { ReturnLink } from "@/components/guides/return-link";
 import { ContactsBanner } from "@/components/layout/contacts-banner";
-import { ShortlistDrawer } from "@/components/compare/shortlist-drawer";
-import { ShortlistToast } from "@/components/compare/shortlist-toast";
+import { SavedLink } from "@/components/compare/saved-link";
 import { CardResult } from "@/components/search/card-result";
 import { GoogleForSearch } from "@/components/search/google-places";
 import { HomesNearMe } from "@/components/search/homes-near-me";
@@ -274,16 +273,16 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                 covered "Map" in the switch when the page first loaded (#182). The button is 3.5rem
                 wide and 1rem from the edge; less the page's 1rem gutter on phones, 4rem leaves the
                 switch 0.5rem clear of it (more on tablets, where the gutter is wider). With the
-                shortlist's shorter label on phones, both still fit on one row from 360px, so the
+                saved homes' short label, both still fit on one row from 360px, so the
                 switch stays in view. */}
             <div className="flex flex-wrap items-center justify-between gap-3 pr-16 lg:pr-0 adult:pr-0">
-              {/* "← Back to How to navigate ClearCare" when opened from it, before the shortlist, rather
+              {/* "← Back to How to navigate ClearCare" when opened from it, before the saved homes, rather
                   than between the banner and the search box (CCARE-325). */}
               <div className="flex flex-wrap items-center gap-3">
                 <Suspense fallback={null}>
                   <ReturnLink />
                 </Suspense>
-                <ShortlistDrawer />
+                <SavedLink variant="page" />
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 {/* Not beside the map: both are in view there, whatever view the address has. */}
@@ -376,8 +375,6 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           )}
         </ListBesideMap>
       </section>
-
-      <ShortlistToast />
 
       {/* The negative bottom margin cancels the page's padding, so it meets the footer. */}
       <ContactsBanner className="-mb-6 md:-mb-10" />
@@ -569,7 +566,7 @@ function ResultsList({ search, data }: { search: PageSearch; data: SearchRespons
         <div className="flex flex-col gap-4">
           {centres.map((centre) => (
             <ResultOnMap key={centre.centre_id} centreId={centre.centre_id}>
-              <CardResult centre={centre} selection={search.selection} />
+              <CardResult centre={centre} selection={search.selection} from={searchLandmark(search)?.landmark} />
             </ResultOnMap>
           ))}
         </div>

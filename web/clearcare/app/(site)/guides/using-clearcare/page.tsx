@@ -86,8 +86,9 @@ const FEATURES: Feature[] = [
     icon: "chart",
     detail: (
       <>
-        Choose <strong>Add to shortlist</strong> on a home&apos;s page or in the search results to save up to{" "}
-        {MAX_COMPARED}. <strong>Compare Homes</strong> shows them side by side: the cost, the home and what HIQA found.
+        Choose <strong>Save home</strong>, with the heart, on a home&apos;s page or in the search results. Save as
+        many as you like, then tick up to {MAX_COMPARED} on <strong>Compare Homes</strong> to see them side by side:
+        the cost, the home and what HIQA found.
       </>
     ),
     link: { href: "/compare", label: "Open Compare Homes" },

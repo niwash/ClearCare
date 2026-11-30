@@ -161,7 +161,7 @@ export function AlertsButton() {
       href="/alerts"
       className="flex h-11 shrink-0 items-center whitespace-nowrap rounded-md border border-line px-3 text-sm font-semibold text-ink-muted no-underline hover:text-ink hover:no-underline"
     >
-      {/* Shorter on phones, as the shortlist's label is, so both fit beside the display buttons. */}
+      {/* Shorter on phones, so it fits beside the Saved link and the display buttons. */}
       <span className="sm:hidden">Alerts</span>
       <span className="max-sm:hidden">Your alerts</span>
     </Link>

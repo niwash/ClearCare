@@ -11,7 +11,6 @@ import { CentreAmenitiesSection } from "@/components/centre/centre-amenities";
 import { CentrePhoto } from "@/components/centre/centre-photo";
 import { ExtraConditions } from "@/components/centre/extra-conditions";
 import { RecentChanges } from "@/components/centre/recent-changes";
-import { CompareButton } from "@/components/compare/compare-button";
 import { sectionHeadingClass } from "@/components/centre/section-icon";
 import { actionLinkClass } from "@/components/ui/classes";
 import { JUDGEMENT_LABELS, JudgementIcon } from "@/components/centre/judgement-icon";
@@ -151,27 +150,18 @@ export default async function CentrePage({ params }: CentrePageProps) {
   );
 }
 
-// Add to shortlist, the column's main action (CCARE-318): taller, with larger words.
-const mainActionClass = "flex min-h-12 w-full items-center justify-center gap-2 rounded-md px-4 py-2 text-base font-semibold";
-
-// Outlined, under Add to shortlist, so the filled one stands out.
+// Outlined, as the column's quieter actions.
 const outlineButtonClass =
   "flex min-h-11 items-center justify-center gap-2 rounded-md border border-line bg-surface px-4 py-2 text-center text-sm font-semibold text-ink no-underline hover:border-primary hover:text-ink";
 
-// Add to shortlist, the download, then the alerts offer. HIQA's page moved to a link in the small
-// print by the centre ID (CCARE-318): four buttons one under the other left none of them standing
-// out, and the shortlist is what a family comes back to.
+// The download, then the alerts offer. HIQA's page moved to a link in the small print by the centre
+// ID (CCARE-318). Saving the home is beside its name at the top of every tab (SaveButton, CCARE-329),
+// where Add to shortlist was the first action here.
 function CentreActions({ centre, reports, alerts }: { centre: CentreDetail; reports: CentreReports | null; alerts: ReactNode }) {
   return (
     <div className="flex flex-col gap-2.5">
       {/* TODO: An "Ask about this home" button, linking to the assistant once that page exists.
           Taken out until then (CCARE-164). */}
-      {/* Once the list is full, the button says so under itself: the shortlist is in a panel that
-          may be closed. */}
-      <CompareButton
-        home={{ id: centre.centre_id, name: centre.centre_name }}
-        className={mainActionClass}
-      />
       {reports && (
         <a href={`${homePath(centre)}/record.csv`} download className={outlineButtonClass}>
           <Icon name="download" className="size-4 shrink-0" />
@@ -181,8 +171,6 @@ function CentreActions({ centre, reports, alerts }: { centre: CentreDetail; repo
         </a>
       )}
       {alerts && <div className="mt-1">{alerts}</div>}
-      {/* No shortlist button of its own under the alerts (CCARE-318): Add to shortlist shows the
-          count, and the header's Shortlist button opens the list. */}
     </div>
   );
 }

@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { AccountControls, AlertsButton } from "@/components/auth/account-controls";
 import { CompareStatus } from "@/components/compare/compare-status";
-import { ShortlistButton, ShortlistPanel } from "@/components/compare/shortlist-drawer";
+import { SavedLink } from "@/components/compare/saved-link";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { NavItem, type NavEntry } from "@/components/layout/nav-item";
 import { StickyNav } from "@/components/layout/sticky-nav";
@@ -60,7 +60,8 @@ export function SiteHeader() {
   return (
     <>
     <header className="border-b border-line bg-surface print:hidden lg:border-b-0 adult:border-b-0">
-      {/* Says when a home is added to or removed from the shortlist, on every page (CCARE-127). */}
+      {/* Says when a home is saved, unsaved, or put in or out of the comparison, on every page
+          (CCARE-127, CCARE-329). */}
       <CompareStatus />
       {/* brand-band (globals.css) recolours everything inside it for the brand background. */}
       <div className="brand-band brand-band-deep">
@@ -85,9 +86,9 @@ export function SiteHeader() {
               <Icon name="cost" className="size-[18px]" />
               Fair Deal calculator
             </Link>
-            {/* The shortlist from any page (CCARE-258), before the display buttons: it opens the one
-                panel, ShortlistPanel below. */}
-            <ShortlistButton variant="header" />
+            {/* The saved homes from any page (CCARE-329), before the display buttons: a link to
+                Compare Homes, which holds them. It was the Shortlist button and its panel (CCARE-258). */}
+            <SavedLink />
             {/* Your alerts beside it, in the same outlined shape without the count (CCARE-271). */}
             <AlertsButton />
             {/* Easier to read and Dark mode under one Display options button, which the welcome tour's step
@@ -99,10 +100,6 @@ export function SiteHeader() {
           </div>
         </div>
       </div>
-
-      {/* The shortlist's panel, once on every page, opened by every shortlist button (CCARE-258).
-          Outside the brand band, like the menu below, so it keeps the page's colours. */}
-      <ShortlistPanel />
 
       {/* Outside the brand band so it keeps the page's colours. It is fixed to the corner, so
           where it sits in the header doesn't matter. */}
