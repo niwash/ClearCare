@@ -4,6 +4,9 @@
 // server draws the table with them: when they change, such as a home ticked in the saved homes or
 // removed in another tab, the address follows. Opened from a shared address with nothing ticked, the
 // page keeps that address's homes instead, and saves them, including any it couldn't load just now.
+// Only ?homes= changes: the rest of the address stays, such as ?from=using-clearcare&step=N for
+// "Back to How to navigate ClearCare" (ReturnLink, CCARE-325), which a page opened from the guide
+// would otherwise lose.
 //
 // The redraw takes a moment, so it runs as a transition. While a home is being added, the place its
 // column will take shows that it is coming (AddingColumn; a badge on the strip on smaller screens,
@@ -93,8 +96,9 @@ export function CompareSync({
       const onlyRemoved = ids.every((id) => shownIds.includes(id));
       // The newest home not yet in the table, named on the panel while it comes.
       if (!onlyRemoved) setAddingHome(homes.findLast((home) => !shownIds.includes(home.id))?.name ?? "");
-      holdScroll(compareHref(ids));
-      (onlyRemoved ? startQuietTransition : startTransition)(() => router.replace(compareHref(ids), { scroll: false }));
+      const href = keepingTheRest(compareHref(ids));
+      holdScroll(href);
+      (onlyRemoved ? startQuietTransition : startTransition)(() => router.replace(href, { scroll: false }));
     }
   }, [homes, shownIds, shownHomes, loadedNames, router]);
 
@@ -146,4 +150,13 @@ export function CompareSync({
       {pending ? "Adding a home to the comparison…" : ""}
     </p>
   );
+}
+
+// The new /compare address, with the current address's other query parameters added back.
+function keepingTheRest(href: string) {
+  const next = new URL(href, window.location.origin);
+  new URLSearchParams(window.location.search).forEach((value, key) => {
+    if (key !== "homes") next.searchParams.set(key, value);
+  });
+  return `${next.pathname}${next.search}`;
 }
