@@ -237,6 +237,16 @@ export const REFERENCES = {
     detail: "Web page. Dublin: Citizens Information Board.",
     url: "https://www.citizensinformation.ie/en/health/health-system/entitlement-to-public-health-services/",
   }),
+  // Read from a copy of the page pasted on 30 Nov 2026, as its site refuses automated reads (CCARE-325).
+  ciFairDeal: ref({
+    id: "ref-ci-fair-deal",
+    short: "Citizens Information",
+    author: "Citizens Information",
+    year: "n.d.",
+    title: "Fair Deal scheme",
+    detail: "Web page. Dublin: Citizens Information Board.",
+    url: "https://www.citizensinformation.ie/en/health/health-services/health-services-for-older-people/fair-deal-scheme/",
+  }),
   dssBecomingRepresentative: ref({
     id: "ref-dss-becoming-representative",
     short: "Decision Support Service",
