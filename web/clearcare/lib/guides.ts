@@ -24,17 +24,17 @@ export type Guide = {
 // In the order a family needs them: the overview, what to ask, the reports, then paying.
 export const GUIDES = [
   {
-    slug: "how-a-family-chooses",
-    title: "How a Family Chooses a Nursing Home",
-    summary: "From the first conversation to moving in, and what to do if the answer is no.",
+    slug: "getting-long-term-care",
+    title: "The Process for Getting Long-Term Care",
+    summary: "From the first conversation to moving into a nursing home.",
     photo: "/home/family.jpg",
     // The two of them are on the right, faces in the upper half.
     photoFocus: "object-[75%_30%]",
   },
   {
-    slug: "choosing-a-nursing-home",
-    title: "Choosing a Nursing Home: Questions to Ask",
-    summary: "Questions to ask before and during your search.",
+    slug: "long-term-care-checklist",
+    title: "The Long-Term Care Checklist",
+    summary: "Questions to tick off at each step, from the first talk to moving in.",
     lastChecked: "2026-11-25",
     photo: "/home/phone.jpg",
     // The woman is low on the right: keep her face, hand and notes.
@@ -42,9 +42,9 @@ export const GUIDES = [
   },
   {
     slug: "reading-inspection-reports",
-    title: "Making Sense of a HIQA Inspection Report",
-    summary: "How to use what HIQA found to compare homes and ask informed questions.",
-    lastChecked: "2026-11-25",
+    title: "Understanding Inspection Reports",
+    summary: "How to read a HIQA inspection report, and how ClearCare shows what it found.",
+    lastChecked: "2026-11-29",
     photo: "/home/report.jpg",
     // Keep her glasses and the documents she is holding.
     photoFocus: "object-[50%_45%]",

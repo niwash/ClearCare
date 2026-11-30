@@ -44,7 +44,7 @@ export type GlossaryGroup = {
   terms: GlossaryTerm[];
 };
 
-const READING_REPORTS: GlossaryLink = { href: "/guides/reading-inspection-reports", label: "Making Sense of a HIQA Inspection Report" };
+const READING_REPORTS: GlossaryLink = { href: "/guides/reading-inspection-reports", label: "Understanding Inspection Reports" };
 const fairDeal = (section: string): GlossaryLink => ({ href: `/guides/fair-deal#${section}`, label: "Fair Deal Explained" });
 
 export const GLOSSARY: GlossaryGroup[] = [
@@ -410,7 +410,7 @@ export const GLOSSARY: GlossaryGroup[] = [
         term: "Nursing home loan",
         aka: ["Ancillary State Support"],
         meaning:
-          "An optional part of Fair Deal. The HSE pays the share of your contribution that comes from your home or other property, and it is repaid later, usually from your estate. If the property is sold or transferred while you are in care, it must be repaid within 6 months. You can also repay it at any time.",
+          "An optional part of Fair Deal. The State pays the share of your contribution that comes from your home or other property while you're in care, and it is repaid later to the Revenue Commissioners, usually from your estate. If the property is sold or transferred while you are in care, it must be repaid within 6 months. You can also repay it at any time.",
         more: fairDeal("nursing-home-loan"),
       },
       {

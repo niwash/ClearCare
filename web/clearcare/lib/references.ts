@@ -31,7 +31,8 @@ export type Source = {
 
 // A source as one page lists it: its in-text citation, and the year as the list shows it, lettered
 // where the page cites two by the same author in the same year ("HSE, n.d.a", "HSE, n.d.b").
-export type Reference = Source & { cite: string; shownYear: string };
+// number: its place in the page's list, from 1, which its in-text citation shows (CCARE-325).
+export type Reference = Source & { cite: string; shownYear: string; number: number };
 
 const ref = (source: Source) => source;
 
@@ -66,6 +67,7 @@ export function pageReferences<K extends keyof typeof REFERENCES>(keys: readonly
       ...source,
       shownYear,
       cite: source.cite ?? `${source.short ?? source.author}, ${shownYear}`,
+      number: list.length + 1,
     };
     resolved[key] = reference;
     list.push(reference);
@@ -234,6 +236,16 @@ export const REFERENCES = {
     title: "Entitlement to public health services",
     detail: "Web page. Dublin: Citizens Information Board.",
     url: "https://www.citizensinformation.ie/en/health/health-system/entitlement-to-public-health-services/",
+  }),
+  // Read from a copy of the page pasted on 30 Nov 2026, as its site refuses automated reads (CCARE-325).
+  ciFairDeal: ref({
+    id: "ref-ci-fair-deal",
+    short: "Citizens Information",
+    author: "Citizens Information",
+    year: "n.d.",
+    title: "Fair Deal scheme",
+    detail: "Web page. Dublin: Citizens Information Board.",
+    url: "https://www.citizensinformation.ie/en/health/health-services/health-services-for-older-people/fair-deal-scheme/",
   }),
   dssBecomingRepresentative: ref({
     id: "ref-dss-becoming-representative",

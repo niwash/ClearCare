@@ -31,9 +31,9 @@ const FEATURES: Feature[] = [
   {
     title: "How choosing a home works",
     text: "From the first conversation to moving in.",
-    href: "/guides/how-a-family-chooses",
+    href: "/guides/getting-long-term-care",
     action: "See the steps",
-    guide: getGuide("how-a-family-chooses"),
+    guide: getGuide("getting-long-term-care"),
     photo: "/home/family.jpg",
   },
   {
@@ -45,11 +45,11 @@ const FEATURES: Feature[] = [
     photo: "/home/fair-deal.jpg",
   },
   {
-    title: "What to ask when you visit",
-    text: "Questions to ask a home before you decide.",
-    href: "/guides/choosing-a-nursing-home",
-    action: "See the questions",
-    guide: getGuide("choosing-a-nursing-home"),
+    title: "A checklist for each step",
+    text: "Questions to tick off at each step, from the first talk to moving in.",
+    href: "/guides/long-term-care-checklist",
+    action: "See the checklist",
+    guide: getGuide("long-term-care-checklist"),
     photo: "/home/phone.jpg",
     // The woman taking notes is on the right and low down; this keeps her hand and the paper in view
     // and leaves the computer on the left, with its logo, mostly under the text panel.

@@ -30,6 +30,8 @@ export const ICON_PATHS = {
   cost: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 8.8a4 4 0 1 0 0 6.4M7.5 11h5M7.5 13.5h5",
   // A page with lines
   report: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",
+  // A page with a pen over its corner, for a form to fill in or a contract to sign (CCARE-325)
+  form: "M11 21H6V3h8l4 4v3M14 3v4h4M9 11h6M9 15h3M18.5 13 21 15.5 15 21.5h-2.5V19zM17 14.5l2.5 2.5",
   // A list of ticks
   results: "M10 6h10M10 12h10M10 18h10M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2",
   // A calendar

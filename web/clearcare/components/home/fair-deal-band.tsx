@@ -2,8 +2,8 @@
 // Paying for nursing home care, in a band of its own the full width of the window (CCARE-278): in
 // user testing (P2_3) the participant didn't notice Fair Deal when they started to search, though it
 // was the second slide of the carousel and one card among the features. Straight after the search,
-// above the features, so a family meets the cost as soon as they start. In the words of the choosing guide
-// (guides/choosing-a-nursing-home), so the site says what Fair Deal is one way.
+// above the features, so a family meets the cost as soon as they start. In the words of the checklist guide
+// (guides/long-term-care-checklist), so the site says what Fair Deal is one way.
 //
 // The words on the left and the buttons on the right from desktop width, as in the band at the foot
 // of the page; stacked on smaller screens. The warm gold of the site's notes about money and care.

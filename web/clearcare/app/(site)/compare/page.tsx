@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 // app/(site)/compare/page.tsx
 // Compare Homes (CCARE-127): up to five saved homes side by side, laid out as in the comparison
 // grid wireframe: rows grouped into Cost, The home, What the home offers (amenities v2, CCARE-163),
@@ -22,6 +23,7 @@ import { GuidesBand } from "@/components/guides/guide-ending";
 import { LastSearchLink } from "@/components/search/last-search";
 import { Alert } from "@/components/layout/alert";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
+import { ReturnLink } from "@/components/guides/return-link";
 import { ContactsBanner } from "@/components/layout/contacts-banner";
 import { ShowHide } from "@/components/ui/chevron";
 import { actionLinkClass, fullWidthClass } from "@/components/ui/classes";
@@ -142,13 +144,14 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
 }
 
 // The guides a family needs most while weighing up homes, in the order they need them.
-const DECIDING_GUIDES = [getGuide("how-a-family-chooses"), getGuide("choosing-a-nursing-home"), getGuide("fair-deal")];
+const DECIDING_GUIDES = [getGuide("getting-long-term-care"), getGuide("long-term-care-checklist"), getGuide("fair-deal")];
 
 // The top of the page, flush under the header, as on the contacts and resources pages: the
 // breadcrumb, the heading and a line of welcome on the soft welcome band (welcome-band, globals.css),
 // with "Clear the list" beside the line once homes are saved.
 function CompareHero({ csvHref }: { csvHref?: string }) {
   return (
+    <>
     <section aria-labelledby="compare-h" className={`${fullWidthClass} welcome-band -mt-6 md:-mt-10`}>
       <div className="page-column flex flex-col items-start gap-3 px-4 py-6 md:px-8 md:py-8">
         <Breadcrumb trail={[]} current="Compare Homes" />
@@ -174,6 +177,13 @@ function CompareHero({ csvHref }: { csvHref?: string }) {
         </div>
       </div>
     </section>
+
+    {/* "← Back to How to navigate ClearCare" when opened from it, just under the banner, as on the
+        guides (CCARE-325). */}
+    <Suspense fallback={null}>
+      <ReturnLink />
+    </Suspense>
+    </>
   );
 }
 

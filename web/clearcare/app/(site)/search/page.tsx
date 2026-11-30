@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 // app/search/page.tsx
 import { Alert } from "@/components/layout/alert";
 import { AlertStrip } from "@/components/alerts/alert-strip";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
+import { ReturnLink } from "@/components/guides/return-link";
 import { ContactsBanner } from "@/components/layout/contacts-banner";
 import { ShortlistDrawer } from "@/components/compare/shortlist-drawer";
 import { ShortlistToast } from "@/components/compare/shortlist-toast";
@@ -275,7 +277,14 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                 shortlist's shorter label on phones, both still fit on one row from 360px, so the
                 switch stays in view. */}
             <div className="flex flex-wrap items-center justify-between gap-3 pr-16 lg:pr-0 adult:pr-0">
-              <ShortlistDrawer />
+              {/* "← Back to How to navigate ClearCare" when opened from it, before the shortlist, rather
+                  than between the banner and the search box (CCARE-325). */}
+              <div className="flex flex-wrap items-center gap-3">
+                <Suspense fallback={null}>
+                  <ReturnLink />
+                </Suspense>
+                <ShortlistDrawer />
+              </div>
               <div className="flex flex-wrap items-center gap-3">
                 {/* Not beside the map: both are in view there, whatever view the address has. */}
                 {mapOffered && (
@@ -416,8 +425,8 @@ function SearchPrompt({ empty, filters }: { empty: boolean; filters: boolean }) 
         </h2>
         <p className="text-ink-muted">
           Not sure where to start?{" "}
-          <Link href="/guides/how-a-family-chooses" className="text-ink tap-target">
-            Read how a family chooses a nursing home →
+          <Link href="/guides/getting-long-term-care" className="text-ink tap-target">
+            Read the process for getting long-term care →
           </Link>
         </p>
       </div>
@@ -463,8 +472,8 @@ function WaysToStart({ search, total, points, empty }: { search: PageSearch; tot
         </ul>
       </nav>
 
-      <Link href="/guides/how-a-family-chooses" className="self-start tap-target">
-        Read how a family chooses a nursing home →
+      <Link href="/guides/getting-long-term-care" className="self-start tap-target">
+        Read the process for getting long-term care →
       </Link>
     </section>
   );

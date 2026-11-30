@@ -57,6 +57,20 @@
   --on-tint-sage: light-dark(#4f6e4b, #a9c4a3);
   --tint-rose: light-dark(#f4e2df, #352424);
   --on-tint-rose: light-dark(#8a4a45, #e2aaa4);
+  /* The six steps of The Process for Getting Long-Term Care (CCARE-325): each step's box in the
+     diagram and its heading below share a colour, so the eye can match them. Kept in the
+     adult-centred design too, as the colour is what ties the two together. Each is 7:1 or more on
+     every surface of both designs, light and dark (WCAG 1.4.6), so it can carry text, and
+     --on-step is 7:1 or more on each. Each colour suits its step: blue for talking it over, teal
+     for applying (with its health assessment), gold for the money, purple for choosing a home,
+     red for the contract to read with care, green for moving in. */
+  --step-1: light-dark(#1f4f7a, #9cc6ec);
+  --step-2: light-dark(#08564f, #7fd3c8);
+  --step-3: light-dark(#6e4300, #f0c56e);
+  --step-4: light-dark(#5a3a8e, #c9b3f0);
+  --step-5: light-dark(#8f2243, #f4a9bd);
+  --step-6: light-dark(#275a21, #a9da9b);
+  --on-step: light-dark(#ffffff, #11171e);
   /* A warm accent for the small touches that say a person is behind the site: eyebrows over
      headings, the mark under a heading, a highlighted step (CCARE-179). 4.6:1 or more on every
      light background and tint here, the warm band included, and 8:1 or more on the dark ones, so
@@ -459,6 +473,19 @@ th.grid-marked .grid-title {
   }
 }
 
+/* A step of The Process for Getting Long-Term Care, jumped to from the diagram or the tracker
+   (CCARE-325): its outline shows for a moment, then fades, so a step left in the address (#step-6)
+   isn't still outlined later. Only its colour changes, so it stays with reduced motion. */
+@keyframes step-flash {
+  0%,
+  40% {
+    outline-color: var(--step);
+  }
+  100% {
+    outline-color: transparent;
+  }
+}
+
 /* One jump: up quickly, then down to land, with no second bounce. */
 @keyframes bulb-jump {
   0%,
@@ -533,6 +560,7 @@ th.grid-marked .grid-title {
   --color-on-tint-sage: var(--on-tint-sage);
   --color-tint-rose: var(--tint-rose);
   --color-on-tint-rose: var(--on-tint-rose);
+  --color-on-step: var(--on-step);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-warm: var(--warm);
@@ -568,8 +596,13 @@ th.grid-marked .grid-title {
   }
 
   /* No paragraph ends on a word alone, such as "guides." under the resources page's intro, and
-     headings break into lines of even length (CCARE-179). Browsers without it wrap as before. */
-  p {
+     headings break into lines of even length (CCARE-179). List items, descriptions, captions and
+     quotes too (CCARE-325), as they wrap as paragraphs do. Browsers without it wrap as before. */
+  p,
+  li,
+  dd,
+  figcaption,
+  blockquote {
     text-wrap: pretty;
   }
 
@@ -820,6 +853,11 @@ gmp-advanced-marker:focus-visible,
 
   .fixed {
     display: none !important;
+  }
+
+  /* A page's banner prints without its wash of colour (CCARE-325). */
+  .welcome-band {
+    background: none !important;
   }
 
   /* Every closed section prints open: a home's stories (How the home responded), a finding's full

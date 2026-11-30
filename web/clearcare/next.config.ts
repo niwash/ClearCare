@@ -27,8 +27,9 @@ const nextConfig: NextConfig = {
       // the address can be used again later, such as for an account page.
       { source: "/home", destination: "/", permanent: false },
       // The family guide's old address (CCARE-164); old links and bookmarks still reach it. Not
-      // permanent, like the others, so browsers don't hold on to it.
-      { source: "/guides/user-journey", destination: "/guides/how-a-family-chooses", permanent: false },
+      // permanent, like the others, so browsers don't hold on to it. Straight to its newest address,
+      // not through the one below.
+      { source: "/guides/user-journey", destination: "/guides/getting-long-term-care", permanent: false },
       // The log-in page is gone: the controls post straight to Cognito now, so old bookmarks of
       // /login land on the start page instead of a 404. Not permanent, so the address is free later.
       { source: "/login", destination: "/", permanent: false },
@@ -40,6 +41,11 @@ const nextConfig: NextConfig = {
       { source: "/national", destination: "/national-figures", permanent: true },
       { source: "/national/:path*", destination: "/national-figures/:path*", permanent: true },
       { source: "/contacts", destination: "/support-services", permanent: true },
+      // The family guide, renamed The Process for Getting Long-Term Care (CCARE-325). Its old address
+      // is in the phase 2 evaluation's materials and links people have kept.
+      { source: "/guides/how-a-family-chooses", destination: "/guides/getting-long-term-care", permanent: true },
+      // The questions guide, renamed The Long-Term Care Checklist to follow that guide's steps (CCARE-325).
+      { source: "/guides/choosing-a-nursing-home", destination: "/guides/long-term-care-checklist", permanent: true },
     ];
   },
   // Only the Docker image needs it (Dockerfile); elsewhere it slows each build and npm start warns.

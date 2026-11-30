@@ -255,8 +255,10 @@ function RegulationCard({ regulation, accent }: { regulation: RegulationListing;
       className="flex scroll-mt-6 flex-col gap-4 rounded-2xl bg-surface p-6 shadow-sm adult:rounded-lg adult:border adult:border-line adult:shadow-none"
     >
       <div className="flex items-center gap-3">
+        {/* A row, not a grid, so "#" and the number sit side by side: as grid items each took its own row
+            (CCARE-325). Wide enough for two digits; it widens into a pill only if the text needs more. */}
         <span
-          className={`grid size-10 shrink-0 place-items-center rounded-full font-semibold tabular-nums ${accent.badge}`}
+          className={`inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-full px-1 font-semibold tabular-nums ${accent.badge}`}
         >
           <span className="sr-only">Regulation </span>
           <span aria-hidden="true">#</span>
@@ -273,7 +275,8 @@ function RegulationCard({ regulation, accent }: { regulation: RegulationListing;
             <>
               {" "}
               <span className="text-base text-ink-muted">
-                (as amended by <Cite reference={REFS[guide.amendedBy]} />)
+                (as amended by {REFS[guide.amendedBy].cite}
+                <Cite reference={REFS[guide.amendedBy]} />)
               </span>
             </>
           )}
@@ -310,7 +313,7 @@ function RegulationCard({ regulation, accent }: { regulation: RegulationListing;
         <div className="flex flex-col gap-1.5">
           <p className="text-lg leading-relaxed">{regulation.summary}</p>
           <p className="text-sm text-ink-muted">
-            Our summary of the regulation (<Cite reference={REFS.careRegulations} />). It isn&apos;t
+            Our summary of the regulation<Cite reference={REFS.careRegulations} />. It isn&apos;t
             inspected, so HIQA doesn&apos;t describe it.
           </p>
         </div>
@@ -346,14 +349,19 @@ function Attribution({ quote }: { quote: RegulationQuote }) {
   if (quote.kind === "standard") {
     return (
       <>
-        National Standard {quote.standard} (<Cite reference={REFS.hiqaStandards} />), which HIQA assesses
-        this regulation against (<Cite reference={REFS.hiqaFramework} />)
+        {/* Both citations at the end: straight after the standard's number, "1.1" and a raised 3 would
+            read as "1.13". */}
+        National Standard {quote.standard}, which HIQA assesses this regulation against
+        <Cite reference={REFS.hiqaStandards} />
+        <sup>,</sup>
+        <Cite reference={REFS.hiqaFramework} />
       </>
     );
   }
   return (
     <>
-      A question HIQA&apos;s inspectors ask about this regulation (<Cite reference={REFS.hiqaFramework} />)
+      A question HIQA&apos;s inspectors ask about this regulation
+      <Cite reference={REFS.hiqaFramework} />
     </>
   );
 }

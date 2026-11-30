@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { actionLinkClass, smallLinkButtonClass } from "@/components/ui/classes";
+import { actionLinkClass } from "@/components/ui/classes";
 import { GuideEnding } from "@/components/guides/guide-ending";
 import { guideMetadata } from "@/components/guides/guide-header";
 import { GuideHero } from "@/components/guides/guide-hero";
@@ -10,7 +10,7 @@ import { getGuide } from "@/lib/guides";
 import { OrganisationIcon, type OrganisationKind } from "@/components/ui/organisation-icon";
 import { Icon } from "@/components/ui/icons";
 import { ShowHide } from "@/components/ui/chevron";
-import { References } from "@/components/ui/references";
+import { Cite, References } from "@/components/ui/references";
 import { pageReferences } from "@/lib/references";
 
 const guide = getGuide("fair-deal");
@@ -30,18 +30,23 @@ export const metadata = guideMetadata(guide);
 // - The State Pension (Contributory) is 299.30 a week through 2026 and 309.30 from January 2027
 //   (Budget 2027, on gov.ie). The first example gives both years. The worked examples keep the
 //   2026 rate: move them to the 2027 one, and drop the 2026 figure, in January 2027.
+//
+// The nursing home loan, checked again on 30 Nov 2026 (CCARE-325), against the HSE's loan, financial
+// assessment and 3-year cap pages and the form (pp. 26-29): the deadlines, the CPI, interest, deferral
+// and the cap are as written. Neither says who the contribution is paid to without the loan: that
+// comes from Citizens Information's Fair Deal page (private homes are paid directly; public and
+// voluntary homes through the HSE). No daily interest rate is given, as Revenue's published figure
+// dates from 2023.
 
-const HSE_FORM =
-  "https://www2.hse.ie/documents/5252/The_Nursing_Homes_Support_Scheme_Application_form_and_support_information.pdf";
-const CAG_REPORT =
-  "https://www.audit.gov.ie/media/u4kaxxwq/special-report-110-the-nursing-homes-support-scheme-fair-deal-_.pdf";
-const HSE_FINANCIAL = "https://www2.hse.ie/services/schemes-allowances/fair-deal-scheme/financial-assessment/";
-const HSE_APPROVED_HOMES = "https://www2.hse.ie/services/schemes-allowances/fair-deal-scheme/finding-the-right-nursing-home/";
+// Shown at the foot of the guide, so readers can see how current it is: the rules change, as the loan's
+// did on 5 September 2026. Update it whenever the guide is checked or changed.
+const LAST_UPDATED = { iso: "2026-11-30", label: "30 November 2026" };
+
 const HSE_OFFICES = "https://www2.hse.ie/services/schemes-allowances/fair-deal-scheme/contact/";
 
-// Every source the guide cites in place, listed once in its References (CCARE-299). The citations
-// in the text stay links straight to the page or the passage they rest on; the list gives each in
-// full. The organisations under "Who to contact" are where to get help, not sources, so they are
+// Every source the guide cites, listed once in its numbered References (CCARE-299). In the text each
+// citation is the source's number, raised, with the page where it rests on one, as in the other guides
+// (CCARE-325); the list gives each in full. The organisations under "Who to contact" are where to get help, not sources, so they are
 // left out.
 const REFS = pageReferences([
   "hseNhss",
@@ -57,6 +62,7 @@ const REFS = pageReferences([
   "budget2027",
   "nhiChargesGuide",
   "ciPublicHealthServices",
+  "ciFairDeal",
   "dssBecomingRepresentative",
 ]);
 
@@ -152,12 +158,6 @@ const CONTACTS: { who: string; kind: OrganisationKind; what: string; link?: { hr
     phone: "0818 222 024",
   },
   {
-    who: "Age Action Ireland",
-    kind: "charity",
-    what: "Information and support for older people",
-    link: { href: "https://www.ageaction.ie", label: "ageaction.ie" },
-  },
-  {
     who: "A solicitor",
     kind: "legal",
     what: "Advice on the nursing home loan, Power of Attorney, and estate planning",
@@ -170,16 +170,21 @@ export default function FairDealGuide() {
     <>
       <GuideHero guide={guide} />
 
-      {/* The whole scheme in a sentence, before the detail. */}
-      <p className="max-w-4xl rounded-lg border border-line border-l-4 border-l-primary bg-surface px-5 py-4 md:text-lg">
-        <strong>Fair Deal</strong> is the Irish government&apos;s scheme to help pay for long-term nursing home care.{" "}
-        <strong>You pay what you can afford. The State (HSE) pays the rest.</strong>
-      </p>
+      {/* The whole scheme in a sentence, before the detail, in the light amber note with an "i" that
+          the other guides use (CCARE-325). No wider than a comfortable line, so the eye doesn't travel
+          the page's whole width to read it; as wide as its words where they are fewer. */}
+      <div className="flex w-fit max-w-3xl items-start gap-3 rounded-lg border border-on-tint-gold/30 bg-tint-gold p-4 text-ink md:text-lg">
+        <Icon name="info" className="mt-1 size-5 shrink-0 text-on-tint-gold" />
+        <span>
+          <strong>Fair Deal</strong> is the Irish government&apos;s scheme to help pay for long-term nursing home care.{" "}
+          <strong>You pay what you can afford. The State (HSE) pays the rest.</strong>
+        </span>
+      </div>
 
       {/* The calculator in view as the guide opens, not only inside How Much Will You Pay? (CCARE-237). */}
       <section
         aria-labelledby="calculator-card-h"
-        className="flex max-w-4xl flex-col items-start gap-4 rounded-lg border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between md:p-6"
+        className="flex flex-col items-start gap-4 rounded-lg border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between md:p-6"
       >
         <div className="flex items-start gap-4">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-tint-blue text-on-tint-blue">
@@ -202,20 +207,10 @@ export default function FairDealGuide() {
       {/* The eight sections as an accordion, closed to begin with and one open at a time: their
           headers are the contents, so the whole guide fits on a screen and each part is one tap
           away (CCARE-146). */}
-      {/* On the widest screens the things to remember are beside the sections, in the room a narrower
-          column left empty (CCARE-233), and stay in view as they are opened where the window is tall
-          enough to show the whole list (70rem covers its height in Easier to read, about 1,040px): a
-          list pinned to the top would otherwise hide its last items. The sections' tables and cards
-          need most of the width, so below xl the list follows them, as before. */}
-      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_19rem]">
-      <div className="flex max-w-4xl flex-col gap-3">
+      <div className="flex flex-col gap-3">
         <SectionAccordion />
 
         <GuideSection id="what-is-fair-deal">
-          <p>
-            Fair Deal is the Irish government&apos;s scheme to help pay for long-term nursing home care. Its official name
-            is the Nursing Homes Support Scheme (NHSS), and it has been running since 2009.
-          </p>
           <p>
             <strong>You pay what you can reasonably afford, and the State (HSE) pays the rest.</strong> Your contribution
             is worked out by looking at your income and your savings or property. If the nursing home costs more than your
@@ -225,13 +220,8 @@ export default function FairDealGuide() {
             <Figure value="23,500" label="people supported by Fair Deal (November 2024)" />
             <p>
               Fair Deal supports about 23,500 people, according to the Minister of State at the Department of Health in
-              November 2024 (
-              <Source href="https://www.oireachtas.ie/en/debates/question/2024-11-05/1069/">
-                Dáil Éireann, written answer, 5 November 2024
-              </Source>
-              ). It works for care in any nursing home approved for Fair Deal: public, voluntary (charitable), or a
-              private home on the HSE&apos;s approved list (
-              <Source href={HSE_APPROVED_HOMES}>HSE, Finding the right nursing home</Source>).
+              November 2024<Cite reference={REFS.dailWrittenAnswer2024} />. It works for care in any nursing home approved for Fair Deal: public, voluntary (charitable), or a
+              private home on the HSE&apos;s approved list<Cite reference={REFS.hseFindingAHome} />.
             </p>
           </div>
         </GuideSection>
@@ -239,22 +229,17 @@ export default function FairDealGuide() {
         <GuideSection id="who-can-apply">
           <p>
             Anyone who lives in Ireland and needs long-term nursing home care can apply. There is no minimum age, though
-            the scheme is most commonly used by older adults.
+            the scheme is most commonly used by older adults. You must meet two conditions:
           </p>
-          <p>You must meet two conditions:</p>
           <ol className="grid gap-3 md:grid-cols-2">
-            <NumberedCard number={1}>
+            <ListCard>
               <strong>You must ordinarily live in Ireland.</strong> This means you have been living in Ireland for at least
-              one year, or you intend to live here for at least one year (
-              <Source href="https://www.citizensinformation.ie/en/health/health-system/entitlement-to-public-health-services/">
-                Citizens Information
-              </Source>
-              ).
-            </NumberedCard>
-            <NumberedCard number={2}>
+              one year, or you intend to live here for at least one year<Cite reference={REFS.ciPublicHealthServices} />.
+            </ListCard>
+            <ListCard>
               <strong>You must genuinely need full-time nursing home care.</strong> This is checked through a care needs
               assessment (explained in the application steps below).
-            </NumberedCard>
+            </ListCard>
           </ol>
           <p>
             There is no income or savings threshold that stops you from applying. Whether you are well-off or have very
@@ -265,10 +250,8 @@ export default function FairDealGuide() {
         <GuideSection id="what-does-fair-deal-cover">
           <div className="grid gap-4 md:grid-cols-2">
             <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5">
-              <h3 className="flex items-center gap-2 font-semibold md:text-lg">
-                <Mark kind="yes" /> Covered
-              </h3>
-              <p>Fair Deal covers the main costs of being in a nursing home approved for Fair Deal:</p>
+              <h3 className="font-semibold md:text-lg">Covered</h3>
+              <p>Main costs such as:</p>
               <ul className="flex flex-col gap-2">
                 {COVERED.map((item) => (
                   <li key={item} className="flex items-start gap-2">
@@ -279,18 +262,12 @@ export default function FairDealGuide() {
               </ul>
             </div>
             <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5">
-              <h3 className="flex items-center gap-2 font-semibold md:text-lg">
-                <Mark kind="no" /> What Fair Deal does NOT cover
-              </h3>
-              <p>
-                Fair Deal does <strong>not</strong> pay for extras beyond standard care. You (or your family) will need to
-                pay separately for things like:
-              </p>
+              <h3 className="font-semibold md:text-lg">Not Covered</h3>
+              <p>Extras beyond standard care such as:</p>
               <ul className="flex flex-col gap-2">
                 <NotCovered>Hairdressing</NotCovered>
                 <NotCovered>
-                  Therapies such as physiotherapy or occupational therapy (
-                  <Source href={CAG_REPORT}>Comptroller and Auditor General, Special Report 110</Source>)
+                  Therapies such as physiotherapy or occupational therapy<Cite reference={REFS.cagSpecialReport110} />
                 </NotCovered>
                 <NotCovered>Social activities or outings charged by the home</NotCovered>
                 <NotCovered>Personal items such as clothing, toiletries, or newspapers</NotCovered>
@@ -300,19 +277,14 @@ export default function FairDealGuide() {
           </div>
           <p>
             Always ask the nursing home to give you a written list of what extra charges may apply. These will be set out
-            in your contract with them (
-            <Source href="https://nhi.ie/wp-content/uploads/2022/03/Guide-to-Nursing-Home-Charges-for-Fair-Deal-NHSS-Residents-21.11.19.pdf">
-              NHI, Guide to Nursing Home Charges for Fair Deal/NHSS Residents
-            </Source>
-            ).
+            in your contract with them<Cite reference={REFS.nhiChargesGuide} />.
           </p>
         </GuideSection>
 
         <GuideSection id="how-much-will-you-pay">
           <p>
             The HSE works out how much you pay through a <strong>financial assessment</strong> of your{" "}
-            <strong>assessable income</strong> (
-            <Source href={`${HSE_FORM}#page=24`}>HSE, NHSS Application Form and Support Information, p.24</Source>) and
+            <strong>assessable income</strong><Cite reference={REFS.hseApplicationForm} at="p. 24" /> and
             what you own.
           </p>
 
@@ -333,126 +305,125 @@ export default function FairDealGuide() {
                 </tr>
                 <tr>
                   <td className="px-4 py-3 align-top">Couple (combined income)</td>
-                  <td className="px-4 py-3 align-top">
-                    <strong>40% of the couple&apos;s combined weekly income</strong>, which is 80% of the half that is
-                    counted as yours
-                  </td>
+                  {/* The same weight as the single rate above it: semibold, not <strong>'s heavier bold. */}
+                  <td className="px-4 py-3 align-top font-semibold">40% of the couple&apos;s combined weekly income</td>
                 </tr>
                 <tr>
                   <td className="px-4 py-3 align-top">
                     Rental income from your family home (if rented while you are in care)
                   </td>
                   <td className="px-4 py-3 align-top">
-                    You can apply to have it made exempt entirely (
-                    <Source href={`${HSE_FINANCIAL}#:~:text=you%20can%20apply%20to%20have%20all%20your%20rental%20income%20made%20exempt`}>
-                      HSE, Financial assessment
-                    </Source>
-                    ). If you don&apos;t, it is counted with your other income: 80% for a single person, 40% for a couple.
+                    {/* Semibold, as the rates above it. */}
+                    <span className="font-semibold">You can apply to have it made exempt entirely</span>
+                    <Cite reference={REFS.hseFinancialAssessment} />. If you don&apos;t, it is counted with your other income: 80% for a single person, 40% for a couple.
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p className="text-ink-muted italic">
-            For example: if you receive the State Pension (Contributory) of €299.30 per week in 2026 (
-            <Source href="https://www.gov.ie/en/department-of-social-protection/publications/budget-2026/">Budget 2026</Source>
-            ), 80% of that is about €239. That amount goes toward your nursing home cost. From January 2027 the
-            pension is €309.30 per week (
-            <Source href="https://www.gov.ie/en/department-of-social-protection/publications/budget-2027/">Budget 2027</Source>
-            ), and 80% of that is about €247. The worked examples below use the 2026 rate.
+          <p className="text-ink-muted">
+            For example: if you receive the State Pension (Contributory) of €299.30 per week in 2026
+            <Cite reference={REFS.budget2026} />, about €239 of it goes toward your nursing home cost (
+            <Calc>80% of €299.30</Calc>). From January 2027 the pension is €309.30 per week
+            <Cite reference={REFS.budget2027} />, so that becomes about €247 (<Calc>80% of €309.30</Calc>). The worked
+            examples below use the 2026 rate.
           </p>
 
-          <h3 className="font-heading text-lg font-semibold md:text-xl">Your savings and assets</h3>
-          <p>
-            There is a <strong>disregard</strong>, a buffer amount that is not counted. Currently, the first €36,000 of
-            assets for a single person (€72,000 for a couple) is not assessed at all.
-          </p>
-          <p>
-            On top of that, 7.5% of the value of what you own above the disregard is counted each year (3.75% if you are
-            part of a couple).
-          </p>
-          <p>
-            Assets include cash savings, investments, and non-cash assets such as property, land, and business interests,
-            whether held in Ireland or abroad (
-            <Source href={`${HSE_FORM}#page=21`}>HSE, NHSS Application Form and Support Information, p.21</Source>). You
-            also need to declare any gifts made in the last 5 years (p.7, p.8, p.22) and any outstanding loans or
-            borrowings (p.7, p.8) on the same form.
+          {/* What counts, what doesn't, and how much of the rest goes toward the contribution, a point each
+              (CCARE-325), then an example in the same form as the pension one above. */}
+          <h3 className="font-heading text-lg font-semibold md:text-xl">Your savings, assets and the disregard</h3>
+          <p>The HSE also looks at what you own, but not all of it counts:</p>
+          <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-primary">
+            <li>
+              <strong>What counts as an asset:</strong> cash savings, investments, and things such as property, land and
+              business interests, whether in Ireland or abroad
+              <Cite reference={REFS.hseApplicationForm} at="p. 21" />.
+            </li>
+            <li>
+              <strong>The disregard:</strong> the first €36,000 of what you own (€72,000 for a couple) is not counted at
+              all.
+            </li>
+            <li>
+              <strong>What is counted:</strong> 7.5% of the value of what you own above the disregard goes toward your
+              contribution each year (3.75% if you are part of a couple).
+            </li>
+            <li>
+              <strong>What else to declare:</strong> any gifts you made in the last 5 years
+              <Cite reference={REFS.hseApplicationForm} at="pp. 7, 8, 22" /> and any loans or borrowings you still owe
+              <Cite reference={REFS.hseApplicationForm} at="pp. 7–8" />, on the same form.
+            </li>
+          </ul>
+          <p className="text-ink-muted">
+            For example: a single person with €100,000 in savings has €64,000 above the disregard.{" "}
+            <Calc>7.5% of €64,000</Calc> is €4,800 a year, or about €92 a week, on top of what they pay from their
+            income.
           </p>
 
-          <Callout title="Your contribution is the same at every nursing home">
+          <Callout title="Your contribution is the same at every nursing home" note>
             Once the HSE calculates your weekly contribution,{" "}
             <strong>
               that amount stays the same at any nursing home approved for Fair Deal (public, voluntary, or a private home
               on the HSE&apos;s approved list).
             </strong>{" "}
-            The HSE pays the difference between your contribution and what the nursing home charges (
-            <Source href={HSE_APPROVED_HOMES}>HSE, Finding the right nursing home</Source>).
+            The HSE pays the difference between your contribution and what the nursing home charges<Cite reference={REFS.hseFindingAHome} />.
           </Callout>
-
-          {/* The calculator applies the same rates as the worked examples below (CCARE-237). */}
-          <div className="flex flex-col items-start gap-3 rounded-lg bg-band p-5 sm:flex-row sm:items-center sm:justify-between">
-            <p>
-              <strong>Want a rough figure for your own situation?</strong> Our calculator applies these rates to the
-              figures you enter.
-            </p>
-            <Link href="/guides/fair-deal/calculator" className={`${smallLinkButtonClass} shrink-0`}>
-              Open the Fair Deal Calculator <span aria-hidden>→</span>
-            </Link>
-          </div>
 
           <div className="flex flex-col gap-3">
             <h3 className="font-heading text-lg font-semibold md:text-xl">Worked examples</h3>
             <Example number={1} title="Single person" description="Mary: a State Pension, some savings and no home of her own">
               <p>
-                Mary is a widow. Her State Pension is ~€300 per week and she has €20,000 in savings (below the €36,000
+                Mary is a widow. Her State Pension is €299.30 per week and she has €20,000 in savings (below the €36,000
                 disregard). Mary does not own a home. She lives in rented accommodation, so no property is included in her
                 assessment.
               </p>
-              <ul className="flex list-disc flex-col gap-1 pl-5">
+              <ul className="flex list-disc flex-col gap-1 pl-5 tabular-nums">
                 <li>
-                  Income contribution: 80% x €300 = <strong>€240 per week</strong>
+                  Income contribution: <Calc>80% of €299.30</Calc> is €239.44, about <strong>€239 per week</strong>
                 </li>
                 <li>Asset contribution: €0 (savings are below the disregard)</li>
               </ul>
               <Total>
-                <strong>Mary pays €240 per week.</strong> If her nursing home costs €1,200 per week, the HSE pays the
-                remaining €960.
+                <strong>Mary pays about €239 per week.</strong> If her nursing home costs €1,200 per week, the HSE pays
+                the remaining €961 or so.
               </Total>
             </Example>
 
             <Example number={2} title="Couple" description="Tom and Anne: two pensions, savings and a home Anne still lives in">
               <p>
-                Tom and Anne are married and have a combined weekly income of ~€600 (two State Pensions). Tom moves into a
+                Tom and Anne are married and have a combined weekly income of €598.60 (two State Pensions of €299.30). Tom moves into a
                 nursing home. They have €50,000 in savings between them (below the €72,000 couple disregard), and they
                 jointly own their family home, worth €300,000. Anne continues to live there.
               </p>
-              <ul className="flex list-disc flex-col gap-1 pl-5">
+              <ul className="flex list-disc flex-col gap-1 pl-5 tabular-nums">
                 <li>
-                  Income contribution: 40% x €600 = <strong>€240 per week</strong>
+                  Income contribution: <Calc>40% of €598.60</Calc> is €239.44, about <strong>€239 per week</strong>
                 </li>
                 <li>
-                  Asset contribution: the €72,000 couple disregard is taken off their combined savings and home together
-                  (savings first, then the home): €50,000 + €300,000 − €72,000 = €278,000. At 3.75% a year, that&apos;s
-                  €10,425 per year, about €200 per week, for up to 3 years (
-                  <Source href={HSE_FINANCIAL}>HSE, Financial assessment</Source>
-                  ). The rate is 3.75% because they are a couple, not because Anne still lives there. This amount can be
-                  deferred using the nursing home loan (see below) while Anne continues to live in the home, so Tom and
-                  Anne don&apos;t have to pay it week to week.
+                  Asset contribution<Cite reference={REFS.hseFinancialAssessment} />:
+                  <Steps>
+                    <li>Savings and home together: €350,000</li>
+                    <li>Above the €72,000 couple disregard: €278,000</li>
+                    <li>3.75% of that each year: €10,425, about €200 per week, for up to 3 years</li>
+                  </Steps>
                 </li>
               </ul>
+              <p>
+                The disregard comes off their savings first, then the home. The rate is 3.75% because they are a couple,
+                not because Anne still lives there. This amount can be deferred using the nursing home loan (see below)
+                while Anne continues to live in the home, so Tom and Anne don&apos;t have to pay it week to week.
+              </p>
               <Total>
                 <strong>
-                  Tom&apos;s weekly contribution is €240, plus the €200 asset-related amount which can be deferred via the
-                  nursing home loan.
+                  Tom&apos;s weekly contribution is about €239, plus the €200 asset-related amount which can be deferred via
+                  the nursing home loan.
                 </strong>{" "}
                 The HSE pays the rest of the nursing home cost above that.
               </Total>
               <p className="text-sm text-ink-muted">
                 Note: 40% (not 80%) is used for the couple&apos;s combined income because the HSE assesses each
-                person&apos;s share of the combined income at the single rate of 80%, which works out to 40% of the total
-                (<Source href={`${HSE_FORM}#page=25`}>HSE, NHSS Application Form and Support Information, p.25</Source>).
+                person&apos;s share of the combined income at the single rate of 80%, which works out to 40% of the total<Cite reference={REFS.hseApplicationForm} at="p. 25" />.
                 This also applies to couples who have been living together as partners for at least 3 years, not just
-                married couples (same application form, p.25).
+                married couples<Cite reference={REFS.hseApplicationForm} at="p. 25" />.
               </p>
             </Example>
 
@@ -464,215 +435,291 @@ export default function FairDealGuide() {
               </p>
               <p>
                 Because Brigid is renting out her family home while in care, she can apply to have that rental income
-                made exempt from the financial assessment entirely (
-                <Source href={`${HSE_FINANCIAL}#rental-income-for-your-home`}>HSE, Financial assessment</Source>). If
+                made exempt from the financial assessment entirely<Cite reference={REFS.hseFinancialAssessment} />. If
                 she doesn&apos;t apply for the exemption, the rental income is instead treated as general income:
               </p>
-              <ul className="flex list-disc flex-col gap-1 pl-5">
-                <li>Pension contribution: 80% x €299 = €239 per week</li>
+              <ul className="flex list-disc flex-col gap-1 pl-5 tabular-nums">
                 <li>
-                  Rental income contribution (if not exempted): 80% x €185 = €148 per week, because Brigid is a single
-                  person (a couple&apos;s income, including rental income, is assessed at 40% instead)
+                  Pension contribution: <Calc>80% of €299.30</Calc> is €239.44, about €239 per week
                 </li>
                 <li>
-                  Home contribution: 7.5% x (€300,000 − €36,000 disregard) = €19,800 per year, about €381 per week, for up
-                  to three years under the 3-year cap (explained below). This amount can be deferred using the nursing
-                  home loan.
+                  Rental income contribution (if not exempted): <Calc>80% of €185</Calc> is €148 per week, because Brigid is
+                  a single person (a couple&apos;s income, including rental income, is assessed at 40% instead)
+                </li>
+                <li>
+                  Home contribution, for up to three years under the 3-year cap (explained below):
+                  <Steps>
+                    <li>Her home&apos;s value above the €36,000 disregard: €264,000</li>
+                    <li>7.5% of that each year: €19,800, about €381 per week</li>
+                  </Steps>
                 </li>
               </ul>
               <Total>
                 <strong>
-                  Brigid&apos;s total weekly contribution, if she doesn&apos;t apply for the rental exemption: €239 pension
-                  + €148 rent + €381 home-related = €768, of which the €381 can be deferred via the nursing home loan.
+                  Without the rental exemption, Brigid pays about €768 per week: €239 from her pension, €148 from the
+                  rent and €381 from her home.
                 </strong>{" "}
-                If she applies for the rental exemption, that drops to €239 pension + €381 home-related, with the €381
-                still deferrable.
+                With the exemption, the rent isn&apos;t counted, so she pays about €620 per week. Either way, the €381
+                from her home can be deferred using the nursing home loan.
               </Total>
             </Example>
           </div>
         </GuideSection>
 
         <GuideSection id="three-year-cap">
+          {/* In points, each fact once, then the example on its own (CCARE-325). */}
           <p>
             Many families worry that going into a nursing home means losing the family home. The 3-year cap is the rule
             that limits this.
           </p>
-
           <h3 className="font-heading text-lg font-semibold md:text-xl">How it works</h3>
-          <p>
-            If you own your home, its value is included in the financial assessment after the disregard is applied. The
-            HSE counts <strong>7.5% of your home&apos;s value per year</strong> (above the €36,000 single-person
-            disregard) as part of your contribution. For a home worth €300,000, if the home is your only asset, that&apos;s
-            7.5% of €264,000 (€300,000 minus the €36,000 disregard) = €19,800 per year, or about €381 per week. The
-            disregard comes off your total assets, cash savings first, so if you also have savings, less of the disregard
-            is left to come off the home. If you are part of a couple, the rate is 3.75%: for the same home with no other
-            assets, that works out to about €164 per week.
-          </p>
-          <p>
-            However, <strong>after three years, the family home is no longer counted at all</strong>, even if you remain
-            in the nursing home for many more years. This three-year limit is called the <strong>3-year cap</strong>.
-          </p>
+          <p>If you own your home, it counts as one of your assets, but only for your first three years in care:</p>
+          <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-primary">
+            <li>
+              <strong>Each year:</strong> 7.5% of your home&apos;s value above the disregard goes toward your contribution
+              (3.75% if you are part of a couple). The disregard comes off your savings first, so if you also have
+              savings, less of it is left to come off the home.
+            </li>
+            <li>
+              <strong>After three years:</strong> the home is no longer counted at all, however long you stay in the
+              nursing home. This is the <strong>3-year cap</strong>.
+            </li>
+            <li>
+              <strong>At most:</strong> 22.5% of the home&apos;s value for a single person (<Calc>7.5% a year</Calc> for 3 years),
+              or 11.25% for a couple (<Calc>3.75% a year</Calc> for 3 years)<Cite reference={REFS.hseFinancialAssessment} />.
+            </li>
+          </ul>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Figure value="22.5%" label="most of the home's value counted for a single person (3 x 7.5%)" />
-            <Figure value="11.25%" label="most of the home's value counted for a couple (3 x 3.75%)" />
+            <Figure value="22.5%" label="most of the home's value counted for a single person: 7.5% a year for 3 years" />
+            <Figure value="11.25%" label="most of the home's value counted for a couple: 3.75% a year for 3 years" />
           </div>
-          <p>
-            So the maximum contribution based on the family home&apos;s value is 3 x 7.5% ={" "}
-            <strong>22.5% of its value for a single person, or 3 x 3.75% = 11.25% for a couple</strong> (
-            <Source href={`${HSE_FINANCIAL}#:~:text=11.25%25`}>HSE, Financial assessment</Source>).
-          </p>
+          <div className="text-ink-muted">
+            <p>For example, a home worth €300,000 that is your only asset:</p>
+            <Steps>
+              <li>Its value above the €36,000 disregard: €264,000</li>
+              <li>7.5% of that each year: €19,800, or about €381 a week, for three years</li>
+              <li>For a couple with the same home and nothing else: about €164 a week</li>
+            </Steps>
+          </div>
 
           <h3 className="font-heading text-lg font-semibold md:text-xl">What about the family farm or business?</h3>
+          <p>Since 2021, the 3-year cap can also apply to a family farm or business, if:</p>
+          <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-primary">
+            <li>
+              a family successor, aged 18 or over, commits to running it (not necessarily owning it) for at least six
+              years<Cite reference={REFS.hseApplicationForm} at="p. 32" />
+            </li>
+            <li>it was actively running for at least 3 of the last 5 years before you went into care</li>
+            <li>the successor is appointed once you are already in care</li>
+          </ul>
           <p>
-            Since 2021, the 3-year cap can also apply to a family farm or business, provided certain conditions are met. A
-            family successor, who must be 18 or over, commits to running (not necessarily owning) the farm or business for
-            at least six years (
-            <Source href={`${HSE_FORM}#page=32`}>HSE, NHSS Application Form and Support Information, p.32</Source>). The
-            farm or business must also have been actively running for at least 3 of the last 5 years before you went into
-            care, and the successor can only be appointed once you are already in care. The HSE places a charge on the
-            property. Note that selling a farm or business is treated differently from selling a home. A solicitor or the
-            HSE can advise you on the specific conditions.
+            The HSE places a charge on the property. Selling a farm or business is treated differently from selling a
+            home, so a solicitor or the HSE can advise you on your own case.
           </p>
 
           <h3 className="font-heading text-lg font-semibold md:text-xl">If you sell your home while in care</h3>
-          <p>
-            The 3-year cap follows the money. If you sell your home while in a nursing home, the sale proceeds also
-            qualify for the cap, but the three years still run from when you went into care, not from the date of the sale
-            (<Source href="https://www2.hse.ie/services/schemes-allowances/fair-deal-scheme/3-year-cap/">HSE, 3-year cap</Source>
-            ). Whether or not you have the nursing home loan, you must tell your local Nursing Homes Support Office
-            within 10 working days of selling your home or any other asset (
-            <Source href={`${HSE_FINANCIAL}#:~:text=within%2010%20working%20days`}>HSE, Financial assessment</Source>
-            ). If you have the loan, it then has to be repaid (see the next section).
-          </p>
+          <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-primary">
+            <li>
+              <strong>The cap still applies:</strong> the money from the sale is covered by it too, but the three years
+              still count from when you went into care, not from the date of the sale
+              <Cite reference={REFS.hseThreeYearCap} />.
+            </li>
+            <li>
+              <strong>Tell the HSE within 10 working days:</strong> let your local Nursing Homes Support Office know when
+              you sell your home or any other asset, whether or not you have the nursing home loan
+              <Cite reference={REFS.hseFinancialAssessment} />.
+            </li>
+            <li>
+              <strong>If you have the nursing home loan,</strong> it then has to be repaid (see the next section).
+            </li>
+          </ul>
         </GuideSection>
 
         <GuideSection id="nursing-home-loan">
+          {/* In points, each fact once (CCARE-325). Checked against the HSE's loan page and the form on 30 Nov
+              2026: where the money goes is set out first, as P2_10 asked whether it goes to the HSE or the
+              nursing home (Evaluation/User/Phase_2/participant_10.md). */}
           <p>
             Some people cannot cover their full contribution from income alone, particularly if most of what they own is
             their home. In that case, Fair Deal has an optional <strong>nursing home loan</strong>, officially called
-            Ancillary State Support.
+            Ancillary State Support<Cite reference={REFS.hseApplicationForm} at="p. 26" />.
           </p>
 
-          <h3 className="font-heading text-lg font-semibold md:text-xl">What it is</h3>
+          <h3 className="font-heading text-lg font-semibold md:text-xl">Two ways to pay the part based on your home</h3>
           <p>
-            Instead of paying the part of your contribution that relates to your home every week, the HSE covers it for
-            you. That amount builds up as a loan,{" "}
-            <strong>tied to your home or other property within the State</strong> (
-            <Source href={`${HSE_FORM}#page=26`}>HSE, NHSS Application Form and Support Information, p.26</Source>). You
-            do not have to repay it while you are in the nursing home. If you sell or transfer the property while in care,
-            the loan becomes due straight away. You must tell your local Nursing Homes Support Office within 10 working
-            days and repay the loan to Revenue within 6 months of the sale or transfer, or interest will be charged (
-            <Source href={`${HSE_FORM}#page=27`}>same source, p.27</Source>).
+            Part of your weekly contribution is worked out from your home or other property in the State (see the 3-year
+            cap above). You can pay that part in one of two ways:
           </p>
+          <ul className="grid gap-3 md:grid-cols-2">
+            <ListCard>
+              {/* Who it is paid to: Citizens Information's Fair Deal page, "Payment of your contribution"; the
+                  HSE's pages and the form don't say (CCARE-325). */}
+              <strong>Pay it yourself.</strong> You pay it each week with the rest of your contribution: to the nursing
+              home if it is private, or to the HSE if it is public or voluntary<Cite reference={REFS.ciFairDeal} />.
+              There is nothing to repay after you leave care or after your death.
+            </ListCard>
+            <ListCard>
+              <strong>Take the nursing home loan.</strong> The State pays this part of your contribution while you&apos;re
+              in care. It is repaid afterwards to the Revenue Commissioners, not to the HSE or the nursing home
+              <Cite reference={REFS.hseApplicationForm} at="p. 27" />.
+            </ListCard>
+          </ul>
           <p>
-            After your death, it is paid back to Revenue within 18 months (
-            <Source href="https://www2.hse.ie/services/schemes-allowances/fair-deal-scheme/nursing-home-loan/">
-              HSE, Nursing home loan
-            </Source>
-            ; <Source href={`${HSE_FORM}#page=27`}>application form, p.27</Source>). The 18 months apply where the
-            person in care died on or after 5 September 2026; before that date, it is 12 months. Bankruptcy or false
-            information on the application can also make the loan due immediately.
+            Either way, <strong>your home is not handed over</strong>. With the loan, the HSE registers a charge on it,
+            which works like a mortgage, until the loan is repaid<Cite reference={REFS.hseApplicationForm} at="p. 26" />.
           </p>
 
-          <Callout title="This is not a commercial bank loan">
-            The loan amount is adjusted for inflation or deflation using the Consumer Price Index (CPI) while it builds up.
-            If you apply to the HSE for the loan, the HSE pays the amount on your behalf and registers a charge on the
-            property (p.26 of the application form above). If the loan isn&apos;t repaid within 18 months of death
-            (12 months for a death before 5 September 2026), interest is charged from the date of death. After a sale or transfer, interest is
-            charged from 6 months after the sale.
+          <h3 className="font-heading text-lg font-semibold md:text-xl">When it is repaid</h3>
+          <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-primary">
+            <li>
+              <strong>While you are in care:</strong> nothing is repaid, though you can choose to repay it early at any
+              time.
+            </li>
+            <li>
+              <strong>If the property is sold or transferred while you are in care:</strong> tell your local Nursing Homes
+              Support Office within 10 working days. The loan is due within 6 months of the sale or transfer.
+            </li>
+            <li>
+              <strong>After your death:</strong> within 18 months if the death is on or after 5 September 2026, or within
+              12 months if it was before that date
+              <Cite reference={REFS.hseNursingHomeLoan} />
+              {/* A semicolon between, as the second has a page: "12, 7, p. 27" would read as one. */}
+              <sup>; </sup>
+              <Cite reference={REFS.hseApplicationForm} at="p. 27" />. It is usually repaid from the estate, by the
+              person dealing with it.
+            </li>
+            <li>
+              <strong>Straight away</strong> if you or your spouse or partner declare bankruptcy, or if the application had
+              false information<Cite reference={REFS.hseApplicationForm} at="p. 27" />.
+            </li>
+          </ul>
+
+          <h3 className="font-heading text-lg font-semibold md:text-xl">How much is repaid</h3>
+          <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-primary">
+            <li>
+              <strong>Adjusted for inflation:</strong> the amount owed goes up or down with the Consumer Price Index (CPI)
+              until the day it is repaid<Cite reference={REFS.hseNursingHomeLoan} />.
+            </li>
+            <li>
+              {/* No daily rate: Revenue's published figure dates from 2023 (CCARE-325). */}
+              <strong>Interest only if it is late:</strong> if the deadline is missed, interest is charged from the date of
+              death, or from 6 months after a sale<Cite reference={REFS.hseNursingHomeLoan} />.
+            </li>
+            <li>
+              <strong>The 3-year cap applies</strong> to the loan on your family home, the money if you sell it, or a farm
+              or business with an approved successor<Cite reference={REFS.hseApplicationForm} at="p. 30" />: 7.5% of
+              the home&apos;s value a year, for at most 3 years, so 22.5% in all, or 11.25% for a couple. As the amount
+              follows the CPI, what is repaid can be slightly more. A loan on any other land or property has no cap and
+              keeps building for as long as you are in care.
+            </li>
+          </ul>
+
+          <Callout title="This is not a commercial bank loan" note>
+            There are no regular repayments while you are in care, and no interest unless it is repaid late. It is repaid
+            to the Revenue Commissioners, not to a bank.
           </Callout>
 
           <h3 className="font-heading text-lg font-semibold md:text-xl">Key things to know</h3>
           <ul className="flex flex-col gap-3">
             <Tick>
-              You can apply for the nursing home loan when you apply for Fair Deal funding, or later if you are already a
-              resident in a nursing home (p.26). Applying for both at the same time is recommended: a loan applied for later
-              is only paid from its own approval date, and approval can take several months (p.3).
+              <strong>It is completely optional.</strong> You can pay that part of your contribution yourself instead.
             </Tick>
             <Tick>
-              Taking the loan is <strong>completely optional</strong>. You can instead pay the full amount from savings or
-              income if you prefer.
+              <strong>Apply for it with Fair Deal if you can.</strong> You can also apply later, once you are in a nursing
+              home<Cite reference={REFS.hseApplicationForm} at="p. 26" />, but a loan applied for later is only paid from
+              its own approval date, and approval can take several months
+              <Cite reference={REFS.hseApplicationForm} at="p. 3" />.
             </Tick>
             <Tick>
-              If your spouse or partner is still living in the family home, they must apply to the National Nursing Homes
-              Support Office to defer repayment of the loan (p.28). This is not automatic. Deferral only applies if the
-              loan is on your main home, and only if the house is their only residence, they lived in it for at least 3
-              years before the original application for the loan, and they have no interest in any other property. The
-              loan amount continues to rise with inflation (CPI) while deferred (
-              <Source href="https://www2.hse.ie/services/schemes-allowances/fair-deal-scheme/nursing-home-loan/#:~:text=You%20can%20only%20defer">
-                HSE, Nursing home loan
-              </Source>
-              ).
-            </Tick>
-            <Tick>
-              The 3-year cap applies to the loan on your family home, the proceeds if you sell it, or a farm/business with
-              an approved successor (
-              <Source href={`${HSE_FORM}#page=30`}>HSE, NHSS Application Form and Support Information, p.30</Source>). A
-              loan on any other land or property has no cap and continues to build for as long as you are in care. The cap
-              limits the home-related contribution to 22.5% of its value for a single person, or 11.25% for a couple.
-              Because the loan amount is adjusted for inflation while it builds up, the final amount actually repaid can be
-              slightly more than that.
+              <strong>Repaying can be put off (deferred)</strong> only if the loan is on your main home, and only for
+              someone who still lives there: your spouse or partner, or a &ldquo;connected person&rdquo;, such as a carer
+              who looked after you before you went into care, or your child under 21
+              <Cite reference={REFS.hseApplicationForm} at="p. 28" />. A connected person must have no other home and no
+              interest in any other property, and must have lived there for at least 3 years before the loan was applied
+              for<Cite reference={REFS.hseApplicationForm} at="p. 29" />. It isn&apos;t automatic: they apply to the
+              National Nursing Homes Support Office, and the amount keeps following the CPI while it is deferred
+              <Cite reference={REFS.hseNursingHomeLoan} />.
             </Tick>
           </ul>
         </GuideSection>
 
         <GuideSection id="how-to-apply">
-          <Callout title="Funding cannot be backdated" warning>
+          <Callout title="Funding cannot be backdated" note>
             Start the application as early as you can. It is only paid from the date your application is approved, not
             from when you moved in.
           </Callout>
+          {/* Numbered, as these are steps to take in order (CCARE-325), each with its heading and the
+              detail in short points. */}
           <ol className="flex flex-col gap-3">
-            <NumberedCard number={1}>
-              <strong>Get the application form.</strong> Download it from{" "}
-              <Source href="https://www.hse.ie/nhss/">hse.ie/nhss</Source> (available in both Irish and English) or
-              collect it from your{" "}
-              {/* Straight to the Support Services page's county finder (CCARE-258). */}
-              <Link href="/support-services#offices">local Nursing Homes Support Office</Link>.
-            </NumberedCard>
-            <NumberedCard number={2}>
-              <strong>Submit your form</strong> to your local Nursing Homes Support Office. You can do this yourself, or get
-              help from a family member, solicitor, or social worker. The following people can apply on your behalf: your
-              spouse or partner, a child or step-child aged 18 or over, a registered doctor, nurse, or social worker, or
-              someone with a Registered Enduring Power of Attorney. A Decision-Making Representative appointed by the
-              Circuit Court can also act on your behalf (
-              <Source href="https://www.decisionsupportservice.ie/services/decision-making-representation-order/becoming-decision-making-representative">
-                Decision Support Service
-              </Source>
-              ). If you also want the nursing home loan (see above) to cover the part of your contribution linked to your
-              home, you can request it on the same form. It is optional and not automatic.
-            </NumberedCard>
-            <NumberedCard number={3}>
-              <strong>Care needs assessment.</strong> The HSE will arrange a visit to assess whether you need long-term
-              nursing home care. This is done by a healthcare professional, such as a public health nurse, a geriatrician or an
-              occupational therapist (
-              <Source href="https://www2.hse.ie/services/schemes-allowances/fair-deal-scheme/care-needs-assessment/">
-                HSE, Care Needs Assessment
-              </Source>
-              ).
-            </NumberedCard>
-            <NumberedCard number={4}>
-              <strong>Financial assessment.</strong> The HSE will look at your income and what you own to work out your
-              weekly contribution. You will need to provide things like bank statements, details of any property you own,
-              and your most recent tax notice from Revenue.
-            </NumberedCard>
-            <NumberedCard number={5}>
-              <strong>Approval and nursing home selection.</strong> You don&apos;t need to wait for approval to start
-              looking: you can shortlist and visit homes once your application is sent. If your application is approved,
-              you will be told your weekly contribution. You can choose any nursing home approved for Fair Deal (public,
-              voluntary, or a private home on the HSE&apos;s approved list). Your contribution amount stays the same
-              regardless of which home you pick. It&apos;s a good idea to contact your preferred nursing home as soon as
-              possible, as there can be waiting lists (
-              <Source href={HSE_APPROVED_HOMES}>HSE, Finding the right nursing home</Source>).
-            </NumberedCard>
+            <ApplyStep number={1} title="Get the application form">
+              <p>
+                Download it from <Source href="https://www.hse.ie/nhss/">hse.ie/nhss</Source>, in Irish or English, or
+                collect it from your{" "}
+                {/* Straight to the Support Services page's county finder (CCARE-258). */}
+                <Link href="/support-services#offices">local Nursing Homes Support Office</Link>.
+              </p>
+            </ApplyStep>
+            <ApplyStep number={2} title="Send it to your local Nursing Homes Support Office">
+              <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-primary">
+                <li>You can fill it in yourself, or with help from a family member, solicitor or social worker.</li>
+                <li>
+                  <strong>Someone can apply for you:</strong> your spouse or partner, a child or step-child aged 18 or
+                  over, a registered doctor, nurse or social worker, someone with a Registered Enduring Power of Attorney,
+                  or a Decision-Making Representative appointed by the Circuit Court
+                  <Cite reference={REFS.dssBecomingRepresentative} />.
+                </li>
+                <li>
+                  <strong>The nursing home loan</strong> (see above) is asked for on the same form, if you want it. It is
+                  optional and not automatic.
+                </li>
+              </ul>
+            </ApplyStep>
+            <ApplyStep number={3} title="Care needs assessment">
+              <p>
+                {/* Who does it in plain words, as P2_10 asked whether it must be someone the HSE sends (CCARE-325):
+                    the HSE's page and Citizens Information's, checked on 30 Nov 2026. */}
+                Once the HSE has your form, it contacts you to arrange a visit to see whether you need long-term nursing
+                home care<Cite reference={REFS.hseCareNeeds} />. <strong>Only a healthcare professional sent by the HSE
+                can do this assessment</strong>, such as a public health nurse<Cite reference={REFS.ciFairDeal} />. The
+                visit can be at home or in hospital.
+              </p>
+            </ApplyStep>
+            <ApplyStep number={4} title="Financial assessment">
+              <p>
+                The HSE looks at your income and what you own to work out your weekly contribution. You will need things
+                like bank statements, details of any property you own, and your most recent tax notice from Revenue.
+              </p>
+            </ApplyStep>
+            <ApplyStep number={5} title="Approval, and choosing a home">
+              <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-primary">
+                <li>
+                  <strong>Start looking early:</strong> you can shortlist and visit homes once your form is sent, without
+                  waiting for approval.
+                </li>
+                <li>
+                  <strong>If you are approved,</strong> you are told your weekly contribution.
+                </li>
+                <li>
+                  <strong>Choose any home approved for Fair Deal:</strong> public, voluntary, or a private home on the
+                  HSE&apos;s approved list. Your contribution is the same whichever you pick.
+                </li>
+                <li>
+                  <strong>Contact your preferred home soon,</strong> as there can be waiting lists
+                  <Cite reference={REFS.hseFindingAHome} />.
+                </li>
+              </ul>
+            </ApplyStep>
           </ol>
-          <Callout title="Important" warning>
+          <Callout title="Important" note>
             If you move into a nursing home before your Fair Deal is approved, you or your family will need to cover the
             full cost in the meantime. Fair Deal will not cover any costs from before your approval date.
           </Callout>
         </GuideSection>
 
         <GuideSection id="contacts">
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Every row as tall as the tallest card (auto-rows-fr), not only the cards in one row, so all
+              the cards are one height; the links and numbers sit at each card's foot (mt-auto). */}
+          <ul className="grid auto-rows-fr gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {CONTACTS.map((contact) => (
               <li key={contact.who} className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-5">
                 <h3 className="flex items-center gap-3 font-semibold md:text-lg">
@@ -699,47 +746,55 @@ export default function FairDealGuide() {
           </ul>
         </GuideSection>
 
-        {/* Right under the last section, where a reader finishing the guide will see it. */}
-        <p className="text-sm text-ink-muted italic">
+      </div>
+
+      {/* The things to remember, as a section of their own after the guide's sections (CCARE-325),
+          rather than a column beside them: across the page's width, two or three to a row. */}
+      <section aria-labelledby="remember-h" className="flex flex-col gap-4 rounded-lg bg-band p-5 md:p-6 adult:border adult:border-line">
+        <h2 id="remember-h" className="font-heading text-2xl font-semibold tracking-tight md:text-3xl">
+          Key things to remember
+        </h2>
+        {/* Each row as tall as its own longest card, so the cards in a row match without the shorter row
+            being stretched to the longer one's height. Keep the points about the same length. */}
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <RememberCard>
+            Apply <strong>as early as possible</strong>. Funding only starts from the date of approval.
+          </RememberCard>
+          {/* What the financial assessment asks for, as How to Apply and Your savings, assets and the
+              disregard say (CCARE-325). */}
+          <RememberCard>
+            <strong>Gather your paperwork early</strong>: bank statements, details of your savings, assets and property,
+            and your latest tax notice.
+          </RememberCard>
+          <RememberCard>
+            You are free to choose <strong>any nursing home approved for Fair Deal</strong>. Your contribution does not
+            change based on which one you pick.
+          </RememberCard>
+          <RememberCard>
+            The <strong>family home is protected</strong> after three years in care.
+          </RememberCard>
+          <RememberCard>
+            The <strong>nursing home loan is optional</strong> and is not a commercial bank loan.
+          </RememberCard>
+          <RememberCard>
+            If you need help filling in the forms, Citizens Information, ALONE, or a solicitor can all assist you.
+          </RememberCard>
+        </ul>
+      </section>
+
+      <div className="flex flex-col gap-3">
+        {/* After the things to remember, where a reader finishing the guide will see it. */}
+        <p className="text-sm text-ink-muted">
           Fair Deal rules can change. Check <Source href="https://www.hse.ie/nhss/">hse.ie/nhss</Source> or call
           Citizens Information on{" "}
           <a href="tel:0818074000" className="tap-target">
             0818 07 4000
           </a>{" "}
-          before making any decisions.
+          before making any decisions. Last updated <time dateTime={LAST_UPDATED.iso}>{LAST_UPDATED.label}</time>.
         </p>
 
         {/* Every source cited above, in full, folded under the guide's last words (CCARE-299). */}
         <References references={REFS.list} />
-      </div>
-
-        <section
-          aria-labelledby="remember-h"
-          className="flex flex-col gap-4 rounded-lg bg-band p-5 md:p-6 xl:[@media(min-height:70rem)]:sticky xl:top-[calc(var(--header-offset)+1.5rem)] adult:border adult:border-line"
-        >
-          <h2 id="remember-h" className="font-heading text-2xl font-semibold tracking-tight md:text-3xl xl:text-2xl">
-            Key things to remember
-          </h2>
-          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
-            <RememberCard>
-              Apply <strong>as early as possible</strong>. Funding only starts from the date of approval.
-            </RememberCard>
-            <RememberCard>
-              You are free to choose <strong>any nursing home approved for Fair Deal</strong> (public, voluntary, or a
-              private home on the HSE&apos;s approved list). Your contribution does not change based on which one you
-              pick.
-            </RememberCard>
-            <RememberCard>
-              The <strong>family home is protected</strong> after three years in care.
-            </RememberCard>
-            <RememberCard>
-              The <strong>nursing home loan is optional</strong> and is not a commercial bank loan.
-            </RememberCard>
-            <RememberCard>
-              If you need help filling in the forms, Citizens Information, ALONE, or a solicitor can all assist you.
-            </RememberCard>
-          </ul>
-        </section>
       </div>
 
       <GuideEnding current={guide} />
@@ -747,15 +802,14 @@ export default function FairDealGuide() {
   );
 }
 
-// One numbered section of the guide, as a card that opens: its header has the number in a circle
-// of brand colour, the title and what the section covers, with Show/Hide on the right, like the
-// worked examples. The shared name makes the browser close the open section when another opens;
+// One section of the guide, as a card that opens: its header has the title and what the section
+// covers, with Show/Hide on the right, like the worked examples. No number (CCARE-325): the titles
+// say what each is. The shared name makes the browser close the open section when another opens;
 // the worked examples inside have none, so any number of them can be open. The id is the target of
 // links into the guide, which SectionAccordion opens; scroll-mt keeps the header clear of the top
 // of the window. "group/section", not "group", so the worked examples keep their own Show/Hide.
 function GuideSection({ id, children }: { id: SectionId; children: ReactNode }) {
-  const index = SECTIONS.findIndex((section) => section.id === id);
-  const { title, description } = SECTIONS[index];
+  const { title, description } = SECTIONS.find((section) => section.id === id)!;
   return (
     <details
       id={id}
@@ -763,14 +817,11 @@ function GuideSection({ id, children }: { id: SectionId; children: ReactNode }) 
       className={`${sectionScrollMargin} group/section rounded-lg border border-line bg-surface open:border-primary`}
     >
       {/* A summary may hold a heading but no wrapping block, so its parts are its own grid items:
-          the number, the heading and description beside it, and Show/Hide on the right. */}
-      <summary className="grid cursor-pointer list-none grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-1 p-4 md:p-5 [&::-webkit-details-marker]:hidden">
-        <span className="row-span-2">
-          <StepNumber number={index + 1} />
-        </span>
-        <h2 className="col-start-2 font-heading text-xl font-semibold tracking-tight md:text-2xl">{title}</h2>
-        <span className="col-start-2 text-ink-muted">{description}</span>
-        <ShowHide group="section" className="col-start-3 row-span-2 row-start-1 print:hidden" />
+          the heading and description, and Show/Hide on the right. */}
+      <summary className="grid cursor-pointer list-none grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 p-4 md:p-5 [&::-webkit-details-marker]:hidden">
+        <h2 className="col-start-1 font-heading text-xl font-semibold tracking-tight md:text-2xl">{title}</h2>
+        <span className="col-start-1 text-ink-muted">{description}</span>
+        <ShowHide group="section" className="col-start-2 row-span-2 row-start-1 print:hidden" />
       </summary>
       <div className="flex flex-col gap-4 border-t border-line-soft px-4 pb-6 pt-4 leading-relaxed md:px-6">
         {children}
@@ -799,10 +850,27 @@ function Figure({ value, label }: { value: string; label: string }) {
   );
 }
 
-function NumberedCard({ number, children }: { number: number; children: ReactNode }) {
+// One of a list's items as a card, in order but not numbered (CCARE-325): each starts with its point
+// in bold, which says what it is. The list around it is still an <ol>, so screen readers hear the order.
+// One step of How to Apply: its number in a circle, its heading, and the detail under it (CCARE-325).
+function ApplyStep({ number, title, children }: { number: number; title: string; children: ReactNode }) {
   return (
     <li className="flex gap-4 rounded-lg border border-line bg-surface p-5">
       <StepNumber number={number} size="small" />
+      <div className="flex min-w-0 flex-col gap-2">
+        <h3 className="font-semibold md:text-lg">
+          <span className="sr-only">Step {number}: </span>
+          {title}
+        </h3>
+        {children}
+      </div>
+    </li>
+  );
+}
+
+function ListCard({ children }: { children: ReactNode }) {
+  return (
+    <li className="rounded-lg border border-line bg-surface p-5">
       <p>{children}</p>
     </li>
   );
@@ -845,7 +913,29 @@ function Tick({ children }: { children: ReactNode }) {
 }
 
 // A point set apart, with a bar down its left side; a warning one in the warning colour.
-function Callout({ title, warning = false, children }: { title: string; warning?: boolean; children: ReactNode }) {
+// note: the light amber box with an "i", the site's note to take in (CCARE-325), as the guide's opening line.
+function Callout({
+  title,
+  warning = false,
+  note = false,
+  children,
+}: {
+  title: string;
+  warning?: boolean;
+  note?: boolean;
+  children: ReactNode;
+}) {
+  if (note) {
+    return (
+      <div className="flex items-start gap-3 rounded-lg border border-on-tint-gold/30 bg-tint-gold p-4 text-ink">
+        <Icon name="info" className="mt-0.5 size-5 shrink-0 text-on-tint-gold" />
+        <div className="flex flex-col gap-1">
+          <p className="font-semibold">{title}</p>
+          <p>{children}</p>
+        </div>
+      </div>
+    );
+  }
   return (
     <div
       className={`flex flex-col gap-1 rounded-lg border border-line border-l-4 bg-surface px-5 py-4 ${
@@ -889,6 +979,23 @@ function Example({
       <div className="flex flex-col gap-3 border-t border-line-soft px-5 pb-5 pt-4 md:px-6 md:pb-6">{children}</div>
     </details>
   );
+}
+
+// Figures follow GOV.UK's style and the British Dyslexia Association's (CCARE-325): in the text's own
+// font, upright, never italic, with tabular numbers (each digit the same width) in lists of figures
+// but not in sentences, where they would sit unevenly beside the words, "of" or words rather than
+// "x", and the result in bold.
+
+// A sum kept on one line (CCARE-325): split over two, it is hard to follow. Only for short ones, which
+// fit a phone in the larger text of the adult-centred design; a longer one goes in Steps.
+function Calc({ children }: { children: ReactNode }) {
+  return <span className="whitespace-nowrap">{children}</span>;
+}
+
+// A longer sum as steps, a line each, saying what each figure is (CCARE-325), so no line holds a sum
+// that could break.
+function Steps({ children }: { children: ReactNode }) {
+  return <ul className="mt-1 flex list-[circle] flex-col gap-1 pl-5 tabular-nums">{children}</ul>;
 }
 
 function Total({ children }: { children: ReactNode }) {

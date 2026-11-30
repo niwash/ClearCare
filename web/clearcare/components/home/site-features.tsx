@@ -38,7 +38,7 @@ const STEPS: Step[] = [
     title: "Learn how choosing works",
     // No claim about what every family does: the guide's stages, as it describes them itself.
     text: "The stages of choosing a home, from the first conversation to moving in.",
-    href: "/guides/how-a-family-chooses",
+    href: "/guides/getting-long-term-care",
     action: "See the stages",
     picture: <ListPicture items={["Talk about what to do", "Apply for Fair Deal", "Find and visit homes"]} mark="number" />,
     tint: "bg-tint-sage",
@@ -53,9 +53,9 @@ const STEPS: Step[] = [
   },
   {
     title: "Know what to ask",
-    text: "Questions to work through as a family, and to ask a home when you visit.",
-    href: "/guides/choosing-a-nursing-home",
-    action: "See the questions",
+    text: "Questions to work through as a family at each step, and to ask a home when you visit.",
+    href: "/guides/long-term-care-checklist",
+    action: "See the checklist",
     picture: (
       <ListPicture
         items={["Do you know what level of care is needed?", "Do you know which area you want to search in?", "Do you know what amenities matter most?"]}
