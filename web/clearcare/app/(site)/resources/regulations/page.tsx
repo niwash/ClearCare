@@ -255,8 +255,10 @@ function RegulationCard({ regulation, accent }: { regulation: RegulationListing;
       className="flex scroll-mt-6 flex-col gap-4 rounded-2xl bg-surface p-6 shadow-sm adult:rounded-lg adult:border adult:border-line adult:shadow-none"
     >
       <div className="flex items-center gap-3">
+        {/* A row, not a grid, so "#" and the number sit side by side: as grid items each took its own row
+            (CCARE-325). Wide enough for two digits; it widens into a pill only if the text needs more. */}
         <span
-          className={`grid size-10 shrink-0 place-items-center rounded-full font-semibold tabular-nums ${accent.badge}`}
+          className={`inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-full px-1 font-semibold tabular-nums ${accent.badge}`}
         >
           <span className="sr-only">Regulation </span>
           <span aria-hidden="true">#</span>
