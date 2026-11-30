@@ -486,44 +486,6 @@ th.grid-marked .grid-title {
   }
 }
 
-/* "Show me where" on How to navigate ClearCare (show-me-where.tsx, CCARE-325): a part of the header
-   glows, an outline in the warm accent with a soft halo of it that pulses three times, then fades.
-   With reduced motion, and in the adult-centred design, the outline is simply there for a moment. */
-.show-me-where {
-  border: 3px solid var(--accent);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  animation: show-me-where-fade 3.2s ease-out forwards;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :root:not([data-design="adult-centred"]) .show-me-where {
-    animation:
-      show-me-where-glow 0.9s ease-in-out 3,
-      show-me-where-fade 3.2s ease-out forwards;
-  }
-}
-
-@keyframes show-me-where-glow {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 18px 6px color-mix(in srgb, var(--accent) 55%, transparent);
-  }
-}
-
-@keyframes show-me-where-fade {
-  0%,
-  80% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
 /* One jump: up quickly, then down to land, with no second bounce. */
 @keyframes bulb-jump {
   0%,
