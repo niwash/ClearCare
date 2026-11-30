@@ -5,12 +5,12 @@
 // it. Ticking or unticking changes the table's homes, and CompareSync redraws the page with them.
 // With five ticked, the other boxes can't be ticked, and a note under the heading says why. Nothing
 // shows until the saved list is known, after hydration, and nothing at all with none saved: the page
-// then shows the steps to start (NoneCompared).
+// then shows the steps to start (NoneCompared). Clear saved homes leaves an Undo in its place.
 import Link from "next/link";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { formatWeeklyPrice } from "@/lib/centre-format";
 import { MAX_COMPARED, type ComparedHome } from "@/lib/compare";
-import { addToCompare, announce, clearSaved, fillDetails, removeFromCompare, unsaveHome, useComparedHomes, useSavedHomes } from "./compare-store";
+import { addToCompare, announce, clearSaved, fillDetails, removeFromCompare, restoreCleared, unsaveHome, useComparedHomes, useSavedHomes, type Cleared } from "./compare-store";
 import { fadeOutThen } from "./fade-out";
 import { ICON_PATHS } from "@/components/ui/icons";
 
@@ -20,7 +20,42 @@ export function SavedHomes() {
   const saved = useSavedHomes();
   const compared = useComparedHomes();
   useMissingDetails(saved);
-  if (!saved || !compared || saved.length === 0) return null;
+  // What Clear saved homes took away, for Undo: offered while the list is still empty.
+  const [cleared, setCleared] = useState<Cleared | null>(null);
+  const undoButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (cleared) undoButton.current?.focus({ preventScroll: true });
+  }, [cleared]);
+
+  // Homes saved again some other way, such as in another tab: the Undo is for a list that's gone.
+  if (cleared && saved && saved.length > 0) setCleared(null);
+
+  if (!saved || !compared) return null;
+  if (saved.length === 0) {
+    if (!cleared) return null;
+    return (
+      // In place of the list, which went with the homes; NoneCompared, under it, says how to start.
+      <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-line bg-surface py-2 pl-4 pr-2 adult:rounded-lg">
+        <span>
+          Your {cleared.saved.length} saved {cleared.saved.length === 1 ? "home is" : "homes are"} cleared.
+        </span>
+        <button
+          ref={undoButton}
+          type="button"
+          onClick={() => {
+            restoreCleared(cleared);
+            announce(`Your ${cleared.saved.length} saved ${cleared.saved.length === 1 ? "home is" : "homes are"} back.`);
+            setCleared(null);
+            // After the list is drawn again.
+            requestAnimationFrame(() => document.getElementById("saved-h")?.focus({ preventScroll: true }));
+          }}
+          className="min-h-11 rounded-md px-3 font-semibold text-primary underline underline-offset-4 hover:bg-surface-muted"
+        >
+          Undo
+        </button>
+      </p>
+    );
+  }
 
   const picked = new Set(compared.map((home) => home.id));
   const full = compared.length >= MAX_COMPARED;
@@ -46,9 +81,9 @@ export function SavedHomes() {
         <button
           type="button"
           onClick={() => {
-            clearSaved();
-            announce("Your saved homes are cleared.");
-            document.getElementById("compare-h")?.focus({ preventScroll: true });
+            // Undo takes their place, and focus, as this button goes with the list.
+            setCleared(clearSaved());
+            announce("Your saved homes are cleared. Undo is next.");
           }}
           className="min-h-11 rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink hover:border-primary adult:rounded-md"
         >
@@ -144,7 +179,7 @@ export function useMissingDetails(saved: ComparedHome[] | null) {
 }
 
 // One short line to jog the memory (CCARE-329): where the home is, its weekly Fair Deal price and
-// how many residents it holds, each kept whole. Nothing until the details are known.
+// how many residents it holds, the figures kept whole. Nothing until the details are known.
 export function HomeDetails({ home }: { home: ComparedHome }) {
   const parts = [
     home.place,
@@ -158,7 +193,9 @@ export function HomeDetails({ home }: { home: ComparedHome }) {
         <span key={index}>
           {/* A no-break space before the dot, so a line ends with it rather than starting with it. */}
           {index > 0 && " · "}
-          <span className="whitespace-nowrap">{part}</span>
+          {/* The figures kept whole; the place may wrap, as a long one with larger text (Easier to
+              read) on a phone would otherwise run into the buttons beside it. */}
+          <span className={index === 0 && home.place ? undefined : "whitespace-nowrap"}>{part}</span>
         </span>
       ))}
     </span>

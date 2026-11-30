@@ -153,9 +153,20 @@ export function fillDetails(details: ComparedHome[]) {
 }
 
 // Every saved home off, and so the table empties too.
-export function clearSaved() {
+// Both lists emptied, and what they held, for Undo on Compare Homes to put back (restoreCleared).
+export type Cleared = { saved: ComparedHome[]; compared: ComparedHome[] };
+
+export function clearSaved(): Cleared {
+  const cleared = { saved: savedSnapshot(), compared: comparedSnapshot() };
   write(SAVED_STORAGE_KEY, []);
   write(COMPARE_STORAGE_KEY, []);
+  changed();
+  return cleared;
+}
+
+export function restoreCleared({ saved, compared }: Cleared) {
+  write(SAVED_STORAGE_KEY, saved);
+  write(COMPARE_STORAGE_KEY, compared);
   changed();
 }
 
