@@ -13,7 +13,9 @@
 // page's own parts (#...), so moving between them keeps the button. A way back followed doesn't note
 // anything (data-back), so a guide's "Back to …" leads to the home with its own button still there.
 // A page reached by its address alone has none: there is nothing to go back to. Kept in
-// sessionStorage, for the tab's visit; never sent anywhere.
+// sessionStorage, for the tab's visit; never sent anywhere. So a page opened from somewhere earlier
+// in the same tab still offers the way back there when it is later reached by its address (PR #267
+// review): forgetting it then would also lose it for "results → home → guide → back to the home".
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
@@ -113,7 +115,16 @@ export function BackLink({ href, label, onClick }: { href: string; label: string
   );
 }
 
-// "Back to …" for the page's trail: on a home, the search results open at its card.
+// The search results' addresses: the search page, and a county's own list (CCARE-297), but not a
+// home's page under it.
+function isResults(href: string) {
+  const path = new URL(href, location.origin).pathname.replace(/\/$/, "");
+  return path === "/search" || /^\/nursing-homes\/[a-z-]+$/.test(path);
+}
+
+// "Back to …" for the page's trail: from a home back to the search results, the list opens at its
+// card. Only then: back to Compare Homes, say, a later visit to the results would open at the card
+// (PR #267 review).
 export function TrailBackLink({ trail }: { trail: Trail }) {
   const pathname = usePathname();
   const home = homeInPath(pathname)?.id;
@@ -122,7 +133,7 @@ export function TrailBackLink({ trail }: { trail: Trail }) {
       href={trail.href}
       label={`Back to ${trail.label}`}
       onClick={() => {
-        if (!home) return;
+        if (!home || !isResults(trail.href)) return;
         try {
           sessionStorage.setItem(RETURNING_KEY, home);
         } catch {
