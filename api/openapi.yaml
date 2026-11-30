@@ -1574,7 +1574,9 @@ components:
                         (CCARE-329). The judgement text is matched with case
                         and runs of spaces ignored; any other, such as Not
                         assessed, is not counted. null when the report judged
-                        none of the three, as a thematic inspection does.
+                        none of the three. The report comes from the
+                        regulation inspections, which have no thematic
+                        ones, so today none is null.
                         Counts from one inspection, which checks only some
                         regulations, so they are not a score to set beside
                         another centre's.
