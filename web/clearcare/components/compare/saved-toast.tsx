@@ -2,14 +2,12 @@
 
 // The note that pops up when a home is saved with the heart (CCARE-329), so the save is seen, not
 // only the heart filling in: "♥ Brookhaven Nursing Home saved", with how many are saved and the way
-// to them on Compare Homes. At the bottom middle of the window, above the floating menu button on phones
+// to them in the saved homes' panel (SavedPanel). At the bottom middle of the window, above the floating menu button on phones
 // (mobile-menu.tsx). It goes after a few seconds, but waits while the pointer or focus is on it
 // (WCAG 2.2.1), and ✕ or Escape closes it at once. Screen readers already hear the save from the
 // header's status message (CompareStatus), so the note isn't a live region and isn't read twice.
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { compareHref } from "@/lib/compare";
-import { hideSavedNote, useComparedHomes, useSavedHomes, useSavedNote } from "./compare-store";
+import { hideSavedNote, openSavedPanel, useSavedHomes, useSavedNote } from "./compare-store";
 import { ICON_PATHS } from "@/components/ui/icons";
 
 const SHOWN_FOR = 6000;
@@ -17,7 +15,6 @@ const SHOWN_FOR = 6000;
 export function SavedToast() {
   const note = useSavedNote();
   const saved = useSavedHomes();
-  const compared = useComparedHomes();
   // Which note the pointer or focus is on, so a new note starts unheld.
   const [heldAt, setHeldAt] = useState<number | null>(null);
   const held = note !== null && heldAt === note.at;
@@ -65,13 +62,17 @@ export function SavedToast() {
         </span>
       </p>
       <div className="ml-auto flex shrink-0 items-center gap-1">
-      <Link
-        href={`${compareHref(compared?.map((home) => home.id) ?? [])}#saved-h`}
-        onClick={hideSavedNote}
-        className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-2 text-sm font-bold text-page underline-offset-4 hover:text-page hover:underline"
+      <button
+        type="button"
+        onClick={() => {
+          hideSavedNote();
+          openSavedPanel();
+        }}
+        aria-haspopup="dialog"
+        className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-2 text-sm font-bold text-page underline decoration-1 underline-offset-4 hover:decoration-2"
       >
         View saved homes
-      </Link>
+      </button>
       <button
         type="button"
         onClick={hideSavedNote}

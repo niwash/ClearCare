@@ -454,7 +454,7 @@ function SearchPrompt() {
         <p className="text-ink-muted">Each home&apos;s page shows its inspection reports and results over time.</p>
       </div>
       <Link href="/search" className={`${actionLinkClass} shrink-0`}>
-        Search for homes <span aria-hidden>→</span>
+        Search homes <span aria-hidden>→</span>
       </Link>
     </section>
   );

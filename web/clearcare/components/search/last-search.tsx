@@ -2,7 +2,7 @@
 
 // components/search/last-search.tsx
 // The visitor's last search on this visit (CCARE-214), so the links to search (the navigation's
-// "Search for Homes", and "Search for other homes" on Compare Homes) go back to the same filters
+// "Search Homes", and "Search for other homes" on Compare Homes) go back to the same filters
 // rather than an empty search. Kept in sessionStorage: it lasts for the tab's visit and is never
 // sent anywhere. The search page records it (RememberSearch); the links read it (LastSearchLink).
 //
@@ -62,7 +62,7 @@ function worthKeeping(query: string): string {
 
 // On the search page: notes the search each time it changes, and forgets it when it is cleared. On a
 // county's own page the county is in the path, not the query, so the path is kept with it, and
-// "Search for Homes" goes back to that county's list (PR #242 review).
+// "Search Homes" goes back to that county's list (PR #242 review).
 export function RememberSearch() {
   const pathname = usePathname();
   const params = useSearchParams();

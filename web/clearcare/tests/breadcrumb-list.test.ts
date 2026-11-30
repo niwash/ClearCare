@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { breadcrumbList } from "../lib/breadcrumb-list.ts";
 
 const HOME = { label: "Home", href: "/" };
-const SEARCH = { label: "Search for Homes", href: "/search" };
+const SEARCH = { label: "Search Homes", href: "/search" };
 const CORK = { label: "Co. Cork", href: "/search?county=Cork" };
 
 test("every crumb's URL is a full address on the live site, its query kept", () => {
@@ -16,7 +16,7 @@ test("every crumb's URL is a full address on the live site, its query kept", () 
 
   assert.deepEqual(itemListElement.slice(0, 3), [
     { "@type": "ListItem", position: 1, name: "Home", item: "https://clearcare.ie/" },
-    { "@type": "ListItem", position: 2, name: "Search for Homes", item: "https://clearcare.ie/search" },
+    { "@type": "ListItem", position: 2, name: "Search Homes", item: "https://clearcare.ie/search" },
     { "@type": "ListItem", position: 3, name: "Co. Cork", item: "https://clearcare.ie/search?county=Cork" },
   ]);
 });

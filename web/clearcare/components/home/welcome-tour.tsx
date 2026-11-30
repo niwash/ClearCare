@@ -92,7 +92,7 @@ const TOUR_STEPS: TourStep[] = [
     title: "Search for a home",
     body: (
       <>
-        <strong>Search for Homes</strong> finds a home by its name, Eircode, address or county. Each home’s page shows
+        <strong>Search Homes</strong> finds a home by its name, Eircode, address or county. Each home’s page shows
         its inspection record and its phone number, so you can call and ask your questions, such as whether a bed is
         free. ClearCare doesn’t show free beds.
       </>
@@ -105,7 +105,7 @@ const TOUR_STEPS: TourStep[] = [
         selector: MENU,
         body: (
           <>
-            <strong>Search for Homes</strong>, in this menu, finds a home by name, Eircode, address or county. Each
+            <strong>Search Homes</strong>, in this menu, finds a home by name, Eircode, address or county. Each
             home’s page has its inspection record and phone number.
           </>
         ),

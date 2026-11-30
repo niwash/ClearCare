@@ -53,7 +53,7 @@ const FEATURES: Feature[] = [
     },
   },
   {
-    title: "Search for homes",
+    title: "Search homes",
     icon: "search",
     detail:
       "Search by a home’s name, a town, a county or an Eircode.",

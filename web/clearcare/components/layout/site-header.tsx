@@ -4,20 +4,19 @@ import Link from "next/link";
 import { AccountControls, AlertsButton } from "@/components/auth/account-controls";
 import { CompareStatus } from "@/components/compare/compare-status";
 import { SavedToast } from "@/components/compare/saved-toast";
-import { SavedLink } from "@/components/compare/saved-link";
+import { SavedButton } from "@/components/compare/saved-button";
+import { SavedPanel } from "@/components/compare/saved-panel";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { NavItem, type NavEntry } from "@/components/layout/nav-item";
 import { StickyNav } from "@/components/layout/sticky-nav";
 import { DisplayMenu } from "@/components/theme/display-menu";
-import { Icon } from "@/components/ui/icons";
-import { CALCULATOR_PATH } from "@/lib/calculator-structured-data";
 
-// What each entry can be (an unfinished page, Compare Homes, Search for Homes) is in nav-item.tsx.
+// What each entry can be (an unfinished page, Compare Homes, Search Homes) is in nav-item.tsx.
 // The footer lists these too, so a page added here shows in both.
 export const NAV_ITEMS: NavEntry[] = [
   // First, as well as the ClearCare name, which not everyone knows leads home (CCARE-186).
   { label: "Home", href: "/" },
-  { label: "Search for Homes", href: "/search", search: true },
+  { label: "Search Homes", href: "/search", search: true },
   { label: "Compare Homes", href: "/compare", compare: true },
   // The Fair Deal guide is also under Resources; it has its own link as paying for care is one of
   // the first things families need to understand.
@@ -66,6 +65,8 @@ export function SiteHeader() {
       <CompareStatus />
       {/* And shows a note when a home is saved with the heart. */}
       <SavedToast />
+      {/* The saved homes' panel, once on every page, opened by every Saved homes button. */}
+      <SavedPanel />
       {/* brand-band (globals.css) recolours everything inside it for the brand background. */}
       <div className="brand-band brand-band-deep">
         <div className="page-column flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 md:gap-x-8 md:px-8 md:py-5 lg:py-6">
@@ -79,19 +80,11 @@ export function SiteHeader() {
           {/* flex-auto, not flex-1: sized by its buttons, so on narrow screens it wraps under the
               logo instead of overflowing on top of it. */}
           <div className="flex flex-auto flex-wrap items-center justify-end gap-2">
-            {/* The Fair Deal calculator from any page (CCARE-318), first: paying for care is one of the
-                first things a family needs to work out. From tablet width; on phones it is in the menu,
-                as the header has no room. */}
-            <Link
-              href={CALCULATOR_PATH}
-              className="flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-line px-3 text-sm font-semibold text-ink-muted no-underline hover:text-ink hover:no-underline max-sm:hidden"
-            >
-              <Icon name="cost" className="size-[18px]" />
-              Fair Deal calculator
-            </Link>
-            {/* The saved homes from any page (CCARE-329), before the display buttons: a link to
-                Compare Homes, which holds them. It was the Shortlist button and its panel (CCARE-258). */}
-            <SavedLink />
+            {/* The saved homes from any page (CCARE-329), first: it opens them in the panel from the
+                right, SavedPanel below, as the Shortlist button did (CCARE-258). It took the place of
+                the Fair Deal calculator's button (CCARE-318), which the Fair Deal link in the
+                navigation leads to. */}
+            <SavedButton />
             {/* Your alerts beside it, in the same outlined shape without the count (CCARE-271). */}
             <AlertsButton />
             {/* Easier to read and Dark mode under one Display options button, which the welcome tour's step
@@ -118,12 +111,6 @@ export function SiteHeader() {
               />
             </li>
           ))}
-          {/* The Fair Deal calculator, which the header shows from tablet width (CCARE-318). */}
-          <li>
-            <Link href={CALCULATOR_PATH} className="flex min-h-11 items-center text-base">
-              Fair Deal calculator
-            </Link>
-          </li>
           <li className="border-t border-line pt-2">
             <AccountControls variant="menu" />
           </li>

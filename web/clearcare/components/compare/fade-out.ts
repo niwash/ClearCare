@@ -36,3 +36,11 @@ export function fadeOutThen(id: string, done: () => void) {
     done();
   }, LEAVE_MS);
 }
+
+// A home put back straight after (Undo in the saved homes' panel): its cells may still be on the page,
+// faded and hidden, until it redraws, so they are shown again.
+export function showAgain(id: string) {
+  document
+    .querySelectorAll<HTMLElement>(`[data-home="${CSS.escape(id)}"]`)
+    .forEach((element) => element.classList.remove("compare-leaving", "compare-gone"));
+}

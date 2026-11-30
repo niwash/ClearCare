@@ -128,7 +128,7 @@ export function SavedHomes() {
 
 // Homes saved before the heart kept their details are looked up once, and the details stored with
 // them, so their line shows too.
-function useMissingDetails(saved: ComparedHome[] | null) {
+export function useMissingDetails(saved: ComparedHome[] | null) {
   const asked = useRef(new Set<string>());
   useEffect(() => {
     const missing = (saved ?? []).filter((home) => home.place === undefined && !asked.current.has(home.id));
@@ -145,7 +145,7 @@ function useMissingDetails(saved: ComparedHome[] | null) {
 
 // One short line to jog the memory (CCARE-329): where the home is, its weekly Fair Deal price and
 // how many residents it holds, each kept whole. Nothing until the details are known.
-function HomeDetails({ home }: { home: ComparedHome }) {
+export function HomeDetails({ home }: { home: ComparedHome }) {
   const parts = [
     home.place,
     typeof home.price === "number" ? `${formatWeeklyPrice(home.price)} a week` : undefined,

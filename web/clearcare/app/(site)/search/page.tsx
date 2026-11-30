@@ -5,7 +5,7 @@ import { AlertStrip } from "@/components/alerts/alert-strip";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { ReturnLink } from "@/components/guides/return-link";
 import { ContactsBanner } from "@/components/layout/contacts-banner";
-import { SavedLink } from "@/components/compare/saved-link";
+import { SavedButton } from "@/components/compare/saved-button";
 import { CardResult } from "@/components/search/card-result";
 import { GoogleForSearch } from "@/components/search/google-places";
 import { HomesNearMe } from "@/components/search/homes-near-me";
@@ -282,7 +282,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                 <Suspense fallback={null}>
                   <ReturnLink />
                 </Suspense>
-                <SavedLink variant="page" />
+                <SavedButton variant="page" />
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 {/* Not beside the map: both are in view there, whatever view the address has. */}
@@ -390,7 +390,7 @@ function SearchHero({ heading, figures, wide }: { heading: string; figures?: str
   return (
     <section aria-labelledby="search-h" className={`${fullWidthClass} welcome-band -mt-6 md:-mt-10`}>
       <div className={`page-column flex flex-col items-start gap-3 px-4 py-6 md:px-8 md:py-8 ${wide ? widePageColumnClass : ""}`}>
-        <Breadcrumb trail={[]} current="Search for Homes" />
+        <Breadcrumb trail={[]} current="Search Homes" />
         <h1 id="search-h" className="font-heading text-3xl font-semibold tracking-tight text-ink md:text-4xl">
           {heading}
         </h1>

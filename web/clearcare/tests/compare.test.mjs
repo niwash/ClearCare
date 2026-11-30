@@ -7,6 +7,7 @@ import {
   addHome,
   compareHref,
   compliantWhereverJudged,
+  insertHomeAt,
   latestJudged,
   MAX_COMPARED,
   notCompliantAtLatest,
@@ -161,4 +162,13 @@ test("finds issues not compliant at the last two inspections that judged them", 
   };
   assert.deepEqual(repeatedNotCompliant(repeated).map((r) => r.number), [28]);
   assert.deepEqual(repeatedNotCompliant(homeA), []);
+});
+
+test("insertHomeAt puts a home back in its place, within the limit, once", () => {
+  const homes = [home("1"), home("3")];
+  assert.deepEqual(insertHomeAt(homes, home("2"), 1, 5), [home("1"), home("2"), home("3")]);
+  // A place past the end is the end; a home already there, or a full list, is left as it was.
+  assert.deepEqual(insertHomeAt(homes, home("2"), 9, 5), [home("1"), home("3"), home("2")]);
+  assert.deepEqual(insertHomeAt(homes, home("1"), 0, 5), homes);
+  assert.deepEqual(insertHomeAt(homes, home("2"), 0, 2), homes);
 });

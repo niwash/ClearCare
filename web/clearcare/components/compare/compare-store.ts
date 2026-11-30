@@ -8,6 +8,9 @@ import { useSyncExternalStore } from "react";
 import {
   addHome,
   COMPARE_STORAGE_KEY,
+  insertHomeAt,
+  MAX_COMPARED,
+  MAX_SAVED,
   parseCompared,
   removeHome,
   SAVED_STORAGE_KEY,
@@ -96,6 +99,23 @@ export function unsaveHome(id: string) {
   changed();
 }
 
+// A home unsaved a moment ago put back as it was: in its place in the saved homes and, if it was in
+// the table and there is still room, in its column (Undo in SavedPanel).
+export type Unsaved = { home: ComparedHome; savedIndex: number; comparedIndex: number };
+
+// Where a saved home is, taken before it is unsaved, for Undo to put it back.
+export function savedPlace(id: string): Unsaved | null {
+  const savedIndex = savedSnapshot().findIndex((home) => home.id === id);
+  if (savedIndex === -1) return null;
+  return { home: savedSnapshot()[savedIndex], savedIndex, comparedIndex: comparedSnapshot().findIndex((home) => home.id === id) };
+}
+
+export function restoreUnsaved({ home, savedIndex, comparedIndex }: Unsaved) {
+  write(SAVED_STORAGE_KEY, insertHomeAt(savedSnapshot(), home, savedIndex, MAX_SAVED));
+  if (comparedIndex !== -1) write(COMPARE_STORAGE_KEY, insertHomeAt(comparedSnapshot(), home, comparedIndex, MAX_COMPARED));
+  changed();
+}
+
 // Into the table, if it has room; a home put in the table is saved too, so the two lists agree.
 export function addToCompare(home: ComparedHome) {
   write(SAVED_STORAGE_KEY, saveHomeTo(savedSnapshot(), home));
@@ -159,6 +179,21 @@ function subscribeToAdding(listener: () => void) {
 
 export function useAddingHome() {
   return useSyncExternalStore(subscribeToAdding, () => addingHome, () => "");
+}
+
+// The saved homes' panel (SavedPanel), one on every page, in the header: any button for it opens it
+// through openSavedPanel.
+const openPanelListeners = new Set<() => void>();
+
+export function openSavedPanel() {
+  openPanelListeners.forEach((listener) => listener());
+}
+
+export function onOpenSavedPanel(listener: () => void) {
+  openPanelListeners.add(listener);
+  return () => {
+    openPanelListeners.delete(listener);
+  };
 }
 
 // The home just saved with a heart, for the note that pops up to say so (SavedToast), with when, so

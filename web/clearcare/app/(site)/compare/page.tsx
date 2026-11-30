@@ -263,7 +263,7 @@ function NothingSaved() {
       </ol>
       <div className="flex flex-wrap gap-3">
         <Link href="/search" className={actionLinkClass}>
-          Search for Homes <span aria-hidden>→</span>
+          Search Homes <span aria-hidden>→</span>
         </Link>
       </div>
     </section>

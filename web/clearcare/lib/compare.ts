@@ -14,7 +14,7 @@ export const COMPARE_STORAGE_KEY = "compare-homes";
 export const SAVED_STORAGE_KEY = "saved-homes";
 // A limit on what is read back, only so a damaged or huge entry can't slow the page; far more than
 // a family would save.
-const MAX_SAVED = 200;
+export const MAX_SAVED = 200;
 
 // The name is saved with the ID so the buttons and the navigation can show the list without
 // asking the API. A home saved with the heart also keeps a few details for its line in the saved
@@ -96,6 +96,14 @@ export function saveHomeTo(homes: ComparedHome[], home: ComparedHome): ComparedH
 
 export function removeHome(homes: ComparedHome[], id: string): ComparedHome[] {
   return homes.filter((home) => home.id !== id);
+}
+
+// A home put back where it was (Undo in the saved homes' panel, CCARE-329), at most limit long; as it
+// was if it is already there.
+export function insertHomeAt(homes: ComparedHome[], home: ComparedHome, index: number, limit: number): ComparedHome[] {
+  if (homes.some((entry) => entry.id === home.id) || homes.length >= limit) return homes;
+  const at = Math.max(0, Math.min(index, homes.length));
+  return [...homes.slice(0, at), home, ...homes.slice(at)];
 }
 
 // "/compare?homes=101,34": the page reads the IDs from the address, so the server can fetch them.

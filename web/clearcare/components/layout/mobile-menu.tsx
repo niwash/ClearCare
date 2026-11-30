@@ -31,7 +31,7 @@ export function MobileMenu({ children }: { children: ReactNode }) {
     <div className="lg:hidden adult:hidden" onKeyDown={closeOnEscape} onBlur={closeOnFocusLeave}>
       {/* Closes the menu on a tap anywhere else. */}
       {open && <div aria-hidden className="fixed inset-0 z-40" onClick={() => setOpen(false)} />}
-      {/* Before the links, so Tab from the open button goes straight to "Search for Homes". Both
+      {/* Before the links, so Tab from the open button goes straight to "Search Homes". Both
           are fixed in place, so the order doesn't change where they appear. */}
       <button
         ref={button}
