@@ -5,7 +5,8 @@ import java.time.LocalDate;
 /**
  * A centre's newest loaded inspection report. date is null when the report gives none. judgements
  * is how many regulations that report judged each way (CCARE-329), for the search card's bar; it is
- * null when the report judged none, as a thematic inspection does.
+ * null when the report judged none. The report comes from centre_report, which holds no thematic
+ * inspections, so today none is null.
  */
 record LatestInspection(LocalDate date, Judgements judgements) {
 

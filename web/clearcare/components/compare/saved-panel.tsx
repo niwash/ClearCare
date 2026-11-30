@@ -74,9 +74,12 @@ function SavedList({ currentId }: { currentId?: string }) {
   const [removed, setRemoved] = useState<Unsaved | null>(null);
   const undoButton = useRef<HTMLButtonElement>(null);
 
-  // Focus goes to Undo when a home is removed, as its Remove button goes with it.
+  // Focus goes to Undo when a home is removed, as its Remove button goes with it. Undo sits above
+  // the list, so with a long list the panel scrolls up to it, no further than it must.
   useEffect(() => {
-    if (removed) undoButton.current?.focus({ preventScroll: true });
+    if (!removed) return;
+    undoButton.current?.focus({ preventScroll: true });
+    undoButton.current?.scrollIntoView({ block: "nearest" });
   }, [removed]);
 
   return (

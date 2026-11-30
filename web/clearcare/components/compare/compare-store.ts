@@ -123,8 +123,10 @@ export function addToCompare(home: ComparedHome) {
   changed();
 }
 
-// Out of the table only: it stays saved.
+// Out of the table only: it stays saved. The saved homes are written first: until they have been,
+// they are read from the table (a shortlist kept before CCARE-329), and the home would go from both.
 export function removeFromCompare(id: string) {
+  write(SAVED_STORAGE_KEY, savedSnapshot());
   write(COMPARE_STORAGE_KEY, removeHome(comparedSnapshot(), id));
   changed();
 }
