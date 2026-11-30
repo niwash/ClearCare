@@ -615,8 +615,8 @@ export default function FairDealGuide() {
           </ul>
 
           <Callout title="This is not a commercial bank loan" note>
-            There are no repayments while you are in care, and no interest unless it is repaid late. It is repaid to the
-            Revenue Commissioners, not to a bank.
+            There are no regular repayments while you are in care, and no interest unless it is repaid late. It is repaid
+            to the Revenue Commissioners, not to a bank.
           </Callout>
 
           <h3 className="font-heading text-lg font-semibold md:text-xl">Key things to know</h3>

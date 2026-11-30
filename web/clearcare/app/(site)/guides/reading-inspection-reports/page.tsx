@@ -365,14 +365,15 @@ export default function ReadingInspectionReportsGuide() {
 
         <Step number={5}>
           <Prose>
-            {/* From the reports' own compliance plans (CCARE-325): each regulation not fully met, how the
-                provider will comply, and a date, set by the inspector where the risk is high; and HIQA's
-                note where a plan "does not adequately assure the Chief Inspector". */}
+            {/* From the reports' own compliance plans (CCARE-325), which only a report with a regulation not
+                fully met has: each such regulation, how the provider will comply, and a date, set by the
+                inspector where the risk is high; and HIQA's note where a plan "does not adequately assure
+                the Chief Inspector". */}
             <p>
-              At the end of each report is the provider&apos;s compliance plan. The provider is the company or
-              organisation that runs the home. For each regulation it didn&apos;t fully meet, the plan sets out what it
-              will do to put things right, and a date to have it done by. Where the risk is high, the inspector sets
-              that date.
+              A report that finds a regulation not fully met ends with the provider&apos;s compliance plan. The
+              provider is the company or organisation that runs the home. For each regulation it didn&apos;t fully
+              meet, the plan sets out what it will do to put things right, and a date to have it done by. Where the risk
+              is high, the inspector sets that date.
             </p>
             <p>
               Read the plan as a promise, not proof. HIQA may add a note that a plan doesn&apos;t give enough assurance
