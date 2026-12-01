@@ -14,21 +14,17 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { JudgementIcon } from "@/components/centre/judgement-icon";
 import { ShowAnotherHome } from "@/components/home/show-another-home";
+import { actionLinkClass } from "@/components/ui/classes";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { formatDate } from "@/lib/centres";
 import { homePath } from "@/lib/home-address";
 import { getSampleCentre, type Judged, type SampleInspection } from "@/lib/sample-centre";
 import { townAndCounty } from "@/lib/town";
 
-const ORDER: { judgement: Judged; label: string; meaning: string; bar: string }[] = [
-  { judgement: "not-compliant", label: "Not compliant", meaning: "not met, with major changes needed", bar: "bg-not-compliant" },
-  {
-    judgement: "substantially-compliant",
-    label: "Substantially compliant",
-    meaning: "mostly met, with something still to fix",
-    bar: "bg-substantially",
-  },
-  { judgement: "compliant", label: "Compliant", meaning: "met", bar: "bg-ink-faint" },
+const ORDER: { judgement: Judged; label: string; bar: string }[] = [
+  { judgement: "not-compliant", label: "Not compliant", bar: "bg-not-compliant" },
+  { judgement: "substantially-compliant", label: "Substantially compliant", bar: "bg-substantially" },
+  { judgement: "compliant", label: "Compliant", bar: "bg-ink-faint" },
 ];
 
 const FEATURES: { icon: IconName; text: string }[] = [
@@ -82,7 +78,6 @@ export function SampleRecordSection({ total }: { total: number | null }) {
             </div>
           ))}
         </dl>
-        <p className="text-sm text-ink-muted">ClearCare does not show which homes have a free bed.</p>
       </div>
 
       <Suspense fallback={<SampleCentreFallback />}>
@@ -172,24 +167,18 @@ async function SampleCentre({ total }: { total: number | null }) {
         </tbody>
       </table>
 
-      <ul className="flex flex-col gap-1.5 text-sm">
-        {ORDER.map(({ judgement, label, meaning }) => (
-          <li key={judgement} className="flex items-start gap-2">
-            <span className="mt-0.5">
-              <JudgementIcon judgement={judgement} size={14} />
-            </span>
-            <span>
-              <strong>{label}</strong>: {meaning}
-            </span>
-          </li>
-        ))}
-      </ul>
 
-      {/* "Show another home" picks again on the server without reloading the page, so the reader keeps
-          their place (CCARE-179). */}
         <figcaption className="text-sm text-ink-muted">One home&apos;s record, as an example. Every home has a page like it.</figcaption>
       </div>
-      <ShowAnotherHome currentName={centre.centre_name} />
+      {/* The home's page, and "Show another home", which picks again on the server without reloading
+          the page, so the reader keeps their place (CCARE-179). */}
+      <div className="flex flex-wrap items-center gap-3">
+        <Link href={homePath(centre)} className={actionLinkClass}>
+          See this home&apos;s details in full<span className="sr-only">: {centre.centre_name}</span>
+          <span aria-hidden>→</span>
+        </Link>
+        <ShowAnotherHome currentName={centre.centre_name} />
+      </div>
     </figure>
   );
 }
