@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { FairDealBand } from "@/components/home/fair-deal-band";
 import { FeatureCarousel } from "@/components/home/feature-carousel";
 import { HomeHero } from "@/components/home/home-hero";
 import { NewHere } from "@/components/home/new-here";
 import { NewsBanner } from "@/components/home/news-banner";
 import { NotAlone } from "@/components/home/not-alone";
-import { SampleCentre, SampleCentreFallback } from "@/components/home/sample-centre";
+import { SampleRecordSection } from "@/components/home/sample-centre";
 import { SiteFeatures } from "@/components/home/site-features";
 import { SiteFigures } from "@/components/home/site-figures";
 import { SlideUp } from "@/components/ui/slide-up";
@@ -96,22 +95,9 @@ export default async function StartPage() {
         </div>
       </section>
 
-      {/* What a record looks like, under a heading that says so (CCARE-179). A new home on every
-          load. The page above arrives first; the example streams in. */}
-      <section aria-labelledby="example-h" className="flex flex-col gap-5">
-        <div className="reveal flex flex-col items-start gap-2">
-          {/* The record card above (site-features.tsx) jumps here; the margin keeps the heading clear of
-              the window's top edge. */}
-          <h2 id="example-h" className="scroll-mt-6 font-heading text-2xl font-semibold tracking-tight md:text-3xl">
-            See what a home&apos;s page looks like
-          </h2>
-          <span aria-hidden className="reveal-bar h-1 w-12 origin-left rounded-full bg-accent adult:hidden" />
-          <p className="text-ink-muted md:text-lg">A home picked at random, and what its latest inspection found.</p>
-        </div>
-        <Suspense fallback={<SampleCentreFallback />}>
-          <SampleCentre total={total} updated={count.ok ? count.data.register_snapshot.fetched_at : null} />
-        </Suspense>
-      </section>
+      {/* What a home's page brings together, beside an example home's last inspections (CCARE-327). A
+          new home on every load; the words arrive first and the example streams in. */}
+      <SampleRecordSection total={total} />
 
       {/* For the user evaluation (CCARE-147): after the example, before the last invitation. */}
       <SurveyBanner />

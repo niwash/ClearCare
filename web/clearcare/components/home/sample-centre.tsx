@@ -1,257 +1,223 @@
 // components/home/sample-centre.tsx
-// The start page's example home, under the page's "See what a home's page looks like"
-// heading, so its own headings are a level down. Rendered on the server inside <Suspense>, so the
-// rest of the page arrives first and this streams in when the home has been picked.
+// "A home's whole record on one page" on the start page (CCARE-327): what a home's page brings
+// together, and how an inspector judges a regulation, beside an example home's last few inspections
+// in a small table, and "Show another home". It took the place of the example with the home's photo
+// and findings.
+// The words arrive with the page; the example, a home picked at random on every load, streams in
+// inside <Suspense>, as it needs the API.
 //
-// Laid out like a small record (CCARE-232). From desktop width the home and its latest inspection's
-// counts are on the left and what wasn't fully compliant on the right, rather than one column whose
-// rows were mostly empty; on narrower screens the two stack. Each finding is shown as the record
-// shows it on Issues found: the regulation's name first, then how it was judged as the
-// record's own chip (finding-bits.tsx). The quotes that page has are left to it, as reading them
-// here would take more requests on every visit to the home page. Each column ends in its buttons,
-// so no strip under the two is left half empty: the record and another home under the counts, and
-// under the findings, on a line that says they open its pages, one to each of the record's tabs, so
-// the example shows what a record holds.
+// The judgements are shown as everywhere on ClearCare: each word with its shape (JudgementIcon), and
+// never added into a score. The bar beside each inspection is as long as the regulations it judged,
+// against the most of the inspections shown, in the order not compliant, substantially compliant,
+// compliant, so the worst comes first.
 import Link from "next/link";
-import { JudgementChip } from "@/components/centre/finding-bits";
-import { AmenityIcon } from "@/components/centre/amenity-icon";
-import { amenityTagClass } from "@/components/centre/centre-amenities";
-import { CentrePhoto } from "@/components/centre/centre-photo";
-import { JUDGEMENT_LABELS, JudgementIcon } from "@/components/centre/judgement-icon";
-import { RegulationThemeIcon } from "@/components/centre/regulation-theme-icon";
+import { Suspense } from "react";
+import { JudgementIcon } from "@/components/centre/judgement-icon";
 import { ShowAnotherHome } from "@/components/home/show-another-home";
-import { actionLinkClass } from "@/components/ui/classes";
-import { Icon } from "@/components/ui/icons";
-import { AMENITY_ICON_PATHS } from "@/lib/amenity-icons";
-import { CENTRE_SECTION_TITLES } from "@/lib/centre-record";
+import { Icon, type IconName } from "@/components/ui/icons";
+import { formatDate } from "@/lib/centres";
 import { homePath } from "@/lib/home-address";
-import { formatDate, type Change } from "@/lib/centres";
-import { getSampleCentre } from "@/lib/sample-centre";
+import { getSampleCentre, type Judged, type SampleInspection } from "@/lib/sample-centre";
+import { townAndCounty } from "@/lib/town";
 
-// Findings listed before "and N more".
-const SHORT_LIST = 5;
+const ORDER: { judgement: Judged; label: string; meaning: string; bar: string }[] = [
+  { judgement: "not-compliant", label: "Not compliant", meaning: "not met, with major changes needed", bar: "bg-not-compliant" },
+  {
+    judgement: "substantially-compliant",
+    label: "Substantially compliant",
+    meaning: "mostly met, with something still to fix",
+    bar: "bg-substantially",
+  },
+  { judgement: "compliant", label: "Compliant", meaning: "met", bar: "bg-ink-faint" },
+];
 
-// What the home offers, shown with their pictures before "and N more on its page".
-const OFFERS_SHOWN = 6;
+const FEATURES: { icon: IconName; text: string }[] = [
+  { icon: "calendar", text: "Every inspection in order, with how many regulations were met, mostly met and not met." },
+  { icon: "report", text: "What inspectors wrote, what the home answered, and what the next inspection found." },
+  { icon: "bell", text: "An email when HIQA publishes a new report on a home you follow." },
+];
 
-const COUNT_ORDER = ["not-compliant", "substantially-compliant", "compliant"] as const;
+// The three judgements, largest first, as the record's key has them (the reverse of ORDER).
+const MEANINGS: { judgement: Judged; label: string; meaning: string }[] = [
+  { judgement: "compliant", label: "Compliant", meaning: "The regulation was met." },
+  { judgement: "substantially-compliant", label: "Substantially compliant", meaning: "Mostly met, with something still to fix." },
+  { judgement: "not-compliant", label: "Not compliant", meaning: "Not met, with major changes needed." },
+];
 
-// How a finding compares with the last time the regulation was judged.
-const CHANGE_WORDS: Record<Change, string> = {
-  worse: "Worse than last time",
-  better: "Better than last time",
-  same: "Same as last time",
-};
-
-// The record's tabs after the overview, in the order the record has them (centres/[id]/layout.tsx).
-const TABS = ["issues-found", "how-the-home-responded", "inspections", "what-to-ask"] as const;
-
-// updated: when ClearCare last downloaded HIQA's register (register_snapshot.fetched_at), if known.
-export async function SampleCentre({ total, updated }: { total: number | null; updated: string | null }) {
-  const sample = await getSampleCentre(total);
-  // Nothing could be read: leave the space empty rather than show a broken example.
-  if (!sample) return null;
-
-  const { centre, latest, reportCount, firstYear, counts, findings, amenities } = sample;
-  const assessed = counts.compliant + counts["substantially-compliant"] + counts["not-compliant"];
-  const shown = findings.slice(0, SHORT_LIST);
-  // A few of what the home offers that have a picture, the facilities first, then activities and
-  // rooms. Care types have no pictures. The rest are on the home's page.
-  const offered = amenities ? [...amenities.facilities, ...amenities.activities, ...amenities.room_types] : [];
-  const pictured = offered.filter(({ item }) => AMENITY_ICON_PATHS[item]).slice(0, OFFERS_SHOWN);
-  const moreOffered = offered.length + (amenities?.care_types.length ?? 0) - pictured.length;
-
+// The whole section. total: how many homes the register has, to pick one of them at random.
+export function SampleRecordSection({ total }: { total: number | null }) {
   return (
-    <article
-      aria-labelledby="sample-h"
-      className="reveal overflow-hidden rounded-2xl border border-line bg-surface shadow-sm adult:rounded-lg adult:shadow-none"
-    >
-      <div className="grid lg:grid-cols-[2fr_3fr]">
-        {/* The home and its latest inspection in figures, on a muted panel so the two halves read
-            as the home and what was found there. */}
-        <div className="flex flex-col gap-5 border-b border-line-soft bg-surface-muted px-4 py-5 md:px-7 md:py-7 lg:border-r lg:border-b-0">
-          <div className="flex flex-col gap-1">
-            <h3 id="sample-h" className="font-heading text-xl font-semibold md:text-2xl">
-              {/* Underlined on hover only in the standard design (CCARE-214); always in Easier to read. */}
-              <Link href={homePath(centre)} className="text-ink no-underline tap-target hover:underline adult:underline">
-                {centre.centre_name}
-              </Link>
-            </h3>
-            <p className="text-sm text-ink-muted">
-              Co. {centre.county} · {reportCount} {reportCount === 1 ? "report" : "reports"} since {firstYear}
-            </p>
-          </div>
-
-          {/* The home's photo, as on its record (CCARE-258): in user testing (P2_1) the participant
-              passed over homes with no photo. The same component, so nothing is asked of Google until
-              the reader agrees, and once agreed the record's photos show without asking again. A little
-              wider than the record's 4:3, so the column doesn't grow too tall beside the findings. */}
-          {/* Keyed by the home, so "Show another home" starts its photo afresh rather than keeping the
-              last home's loaded or failed state. */}
-          <CentrePhoto
-            key={centre.centre_id}
-            placeId={centre.place_id ?? null}
-            apiKey={process.env.GOOGLE_MAPS_BROWSER_KEY || null}
-            className="aspect-[3/2]!"
-          />
-
-          <div className="flex flex-col gap-3">
-            {/* Two lines, the inspection and then how much it assessed, so neither breaks partway
-                through at the column's width (CCARE-258). */}
-            <div>
-              {/* Plain text, not a link to the report: the record, a button away, has the report's
-                  link (CCARE-258). */}
-              <p>
-                Latest inspection: {latest.type.toLowerCase()}, {formatDate(latest.date)}
-              </p>
-              <p className="text-ink-muted">
-                {assessed} {assessed === 1 ? "regulation" : "regulations"} assessed
-              </p>
-            </div>
-            {/* Each count large, over its judgement's mark and name. */}
-            <ul aria-label="Judgements at the latest inspection" className="grid grid-cols-3 gap-2 md:gap-3">
-              {COUNT_ORDER.map((judgement) => (
-                <li
-                  key={judgement}
-                  className="flex flex-col gap-1 rounded-xl border border-line bg-surface px-2.5 py-3 sm:px-3 adult:rounded-md"
-                >
-                  <span className="flex items-center gap-2 font-heading text-2xl font-semibold md:text-3xl">
-                    <JudgementIcon judgement={judgement} size={18} />
-                    {counts[judgement]}
-                  </span>
-                  <span className="text-sm leading-snug text-ink-muted">{JUDGEMENT_LABELS[judgement]}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* At the column's foot, level with the record's pages beside them: the record, and
-              another home, then how current ClearCare's data is. */}
-          <div className="mt-auto flex flex-col gap-3 pt-1">
-            <div className="flex flex-wrap items-center gap-2">
-              {/* The card's call to action, as a button (CCARE-214). */}
-              {/* "This home's page", not "full record": the word record threw a participant in user
-                  testing (P2_1, CCARE-258). */}
-              <Link href={homePath(centre)} className={actionLinkClass}>
-                See this home&apos;s page<span className="sr-only">: {centre.centre_name}</span>
-                <span aria-hidden>→</span>
-              </Link>
-              {/* Picks again on the server without reloading the page, so the reader keeps their place. */}
-              <ShowAnotherHome currentName={centre.centre_name} />
-            </div>
-            {/* When ClearCare last downloaded HIQA's register of homes (CCARE-258), as in "What
-                ClearCare currently has" above (site-figures.tsx). */}
-            {updated && (
-              <p className="flex items-center gap-2 text-sm text-ink-muted">
-                <Icon name="calendar" className="size-4 shrink-0" />
-                <span>
-                  ClearCare last updated its data on <time dateTime={updated}>{formatDate(updated)}</time>
-                </span>
-              </p>
-            )}
-          </div>
+    <section aria-labelledby="example-h" className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-16">
+      <div className="reveal flex flex-col items-start gap-5">
+        <div className="flex flex-col items-start gap-2">
+          {/* The record card above (site-features.tsx) jumps here; the margin keeps the heading clear
+              of the window's top edge. */}
+          <h2 id="example-h" className="scroll-mt-6 font-heading text-2xl font-semibold tracking-tight md:text-3xl">
+            A home&apos;s whole record on one page
+          </h2>
+          <span aria-hidden className="reveal-bar h-1 w-12 origin-left rounded-full bg-accent adult:hidden" />
         </div>
-
-        <div className="flex flex-col gap-3 px-4 py-5 md:px-7 md:py-7">
-          <h4 className="font-heading text-lg font-semibold md:text-xl">What wasn&apos;t fully compliant</h4>
-          {findings.length === 0 ? (
-            <p className="text-ink-muted">All assessed regulations were compliant.</p>
-          ) : (
-            <>
-              <ul className="flex flex-col divide-y divide-line-soft">
-                {shown.map(({ regulation, judgement, change }) => (
-                  <li key={regulation.number} className="flex flex-col gap-1.5 py-3 first:pt-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                    {/* Its theme's icon first (CCARE-298), as on the record and the regulations page. */}
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <RegulationThemeIcon number={regulation.number} />
-                      <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-                        <span className="font-semibold">{regulation.title}</span>
-                        <span className="text-sm text-ink-muted">Regulation {regulation.number}</span>
-                      </span>
-                    </span>
-                    <span className="flex shrink-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-                      <JudgementChip judgement={judgement} />
-                      {change && <span className="text-sm text-ink-muted">{CHANGE_WORDS[change]}</span>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              {findings.length > shown.length && (
-                <p className="text-sm text-ink-muted">and {findings.length - shown.length} more.</p>
-              )}
-              {/* The rest of what was assessed, so a short list isn't read as the whole inspection. */}
-              {counts.compliant > 0 && (
-                <p className="flex items-center gap-2 text-sm text-ink-muted">
-                  <JudgementIcon judgement="compliant" />
-                  {counts.compliant === 1
-                    ? "The other regulation assessed was compliant."
-                    : `The other ${counts.compliant} regulations assessed were compliant.`}
-                </p>
-              )}
-            </>
-          )}
-
-          {/* A few of what the home offers, with their pictures, as on its record (CCARE-258): in user
-              testing (P2_1) the participant liked the amenity icons. Read by an AI tool and still being
-              checked, so it says so, as the record and Compare Homes do; change "We're now checking"
-              here too when the checking is done (CCARE-192, -193, privacy/page.tsx). Left out when
-              nothing with a picture has been read from the home's reports. */}
-          {pictured.length > 0 && (
-            <div className="flex flex-col gap-2 border-t border-line-soft pt-4">
-              <h4 className="font-heading text-lg font-semibold md:text-xl">What it offers</h4>
-              <ul className="flex flex-wrap gap-2">
-                {pictured.map(({ item }) => (
-                  <li key={item} className={`${amenityTagClass} flex items-center gap-1.5`}>
-                    <AmenityIcon item={item} className="size-4 adult:size-5" />
-                    {item}
-                  </li>
-                ))}
-                {moreOffered > 0 && (
-                  <li className="flex items-center px-1 text-sm text-ink-muted">and {moreOffered} more on its page</li>
-                )}
-              </ul>
-              <p className="text-sm text-ink-muted">
-                Read by an AI tool from its latest inspection report. It may make mistakes and we&apos;re now checking
-                these.
-              </p>
+        <p className="text-ink-muted md:text-lg">
+          HIQA publishes each inspection as a separate PDF. ClearCare lines them up, so you can see what changed.
+        </p>
+        <ul className="flex flex-col gap-3">
+          {FEATURES.map(({ icon, text }) => (
+            <li key={icon} className="flex gap-3">
+              <Icon name={icon} className="mt-0.5 size-5 shrink-0 text-primary" />
+              <span>{text}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2">An inspector judges each regulation in one of three ways.</p>
+        <dl className="flex flex-col gap-3">
+          {MEANINGS.map(({ judgement, label, meaning }) => (
+            <div key={judgement} className="flex items-start gap-3">
+              <span className="mt-0.5">
+                <JudgementIcon judgement={judgement} size={28} />
+              </span>
+              <div>
+                <dt className="font-semibold">{label}</dt>
+                <dd className="text-ink-muted">{meaning}</dd>
+              </div>
             </div>
-          )}
-
-          {/* Each of the record's tabs by its own name, at the column's foot, each one's arrow the
-              site's mark for a link to a page. The same button as "See this home's page", as all the
-              card's links into the record look alike; only "Show another home", which stays on this
-              page, is outlined. In a grid of equal buttons, two to a row from tablet width, rather
-              than a ragged wrapping row, and without the line that introduced them (CCARE-258). The
-              grid is only as wide as it needs to be (w-fit), so each button is as wide as the
-              longest name, not stretched across the column. */}
-          <div className="mt-auto border-t border-line-soft pt-4">
-            <ul aria-label={`Pages of this home's record`} className="grid w-fit max-w-full gap-2 sm:grid-cols-2">
-              {TABS.map((tab) => (
-                <li key={tab} className="flex">
-                  <Link href={homePath(centre, tab)} className={`${actionLinkClass} w-full justify-between`}>
-                    {CENTRE_SECTION_TITLES[tab]}
-                    <span className="sr-only"> for {centre.centre_name}</span>
-                    <span aria-hidden>→</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+          ))}
+        </dl>
+        <p className="text-sm text-ink-muted">ClearCare does not show which homes have a free bed.</p>
       </div>
-    </article>
+
+      <Suspense fallback={<SampleCentreFallback />}>
+        <SampleCentre total={total} />
+      </Suspense>
+    </section>
   );
 }
 
-// Shown while the home is being picked.
-export function SampleCentreFallback() {
+const NUMBER_WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+const MONTH_YEAR = new Intl.DateTimeFormat("en-IE", { month: "long", year: "numeric", timeZone: "UTC" });
+
+// "Three inspections since September 2023", or "One inspection, in May 2024".
+function inspectionsSince(count: number, firstDate: string) {
+  const number = NUMBER_WORDS[count] ?? String(count);
+  const month = MONTH_YEAR.format(new Date(firstDate));
+  return count === 1 ? `${number} inspection, in ${month}` : `${number} inspections since ${month}`;
+}
+
+// The example home's card: its name, linking to its page, where it is and how long its record goes
+// back, then its last few inspections, newest first.
+async function SampleCentre({ total }: { total: number | null }) {
+  const sample = await getSampleCentre(total);
+  // Nothing could be read: leave the space empty rather than show a broken example.
+  if (!sample) return null;
+  const { centre, reportCount, firstDate, recent } = sample;
+  const longest = Math.max(...recent.map(totalOf), 1);
+
   return (
-    <section
+    <figure className="reveal flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6 shadow-lg md:p-7 adult:rounded-lg adult:shadow-none">
+      {/* Keyed by the home, so a new one is drawn afresh and, after "Show another home", fades and
+          slides up into place (sample-swap, globals.css). The button stays outside it, so it keeps its
+          state and announces the new home. */}
+      <div key={centre.centre_id} className="sample-swap flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h3 className="font-heading text-2xl font-semibold">
+          <Link href={homePath(centre)}>{centre.centre_name}</Link>
+        </h3>
+        <p className="text-ink-muted">
+          {townAndCounty(centre)}. {inspectionsSince(reportCount, firstDate)}.
+        </p>
+      </div>
+
+      <table className="w-full border-collapse text-left">
+        <caption className="sr-only">
+          How many regulations each of {centre.centre_name}&apos;s last inspections judged each way, newest first
+        </caption>
+        <thead>
+          <tr className="border-b border-line align-bottom text-sm text-ink-muted">
+            <th scope="col" className="py-2 pr-3 font-normal">
+              Inspection
+            </th>
+            <th scope="col" className="w-full py-2 pr-3 font-normal">
+              Regulations judged
+            </th>
+            {ORDER.map(({ judgement, label }) => (
+              <th key={judgement} scope="col" className="py-2 text-center font-normal">
+                {/* A set width, as the bars' column takes the rest of the row. */}
+                <span className="inline-flex w-9 justify-center">
+                  <JudgementIcon judgement={judgement} size={18} />
+                </span>
+                <span className="sr-only">{label}</span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {recent.map((inspection, index) => (
+            <tr key={inspection.id} className="border-b border-line last:border-b-0">
+              <th scope="row" className="py-3 pr-3 text-left align-middle font-semibold whitespace-nowrap">
+                {formatDate(inspection.date)}
+                {index === 0 && <span className="block text-sm font-semibold text-primary">Latest</span>}
+              </th>
+              <td className="py-3 pr-3 align-middle">
+                <Bar inspection={inspection} longest={longest} />
+              </td>
+              {ORDER.map(({ judgement }) => (
+                <td
+                  key={judgement}
+                  className={`py-3 text-center align-middle tabular-nums ${inspection.counts[judgement] ? "font-semibold" : "text-ink-muted"}`}
+                >
+                  <span className="inline-block w-9">{inspection.counts[judgement]}</span>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <ul className="flex flex-col gap-1.5 text-sm">
+        {ORDER.map(({ judgement, label, meaning }) => (
+          <li key={judgement} className="flex items-start gap-2">
+            <span className="mt-0.5">
+              <JudgementIcon judgement={judgement} size={14} />
+            </span>
+            <span>
+              <strong>{label}</strong>: {meaning}
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      {/* "Show another home" picks again on the server without reloading the page, so the reader keeps
+          their place (CCARE-179). */}
+        <figcaption className="text-sm text-ink-muted">One home&apos;s record, as an example. Every home has a page like it.</figcaption>
+      </div>
+      <ShowAnotherHome currentName={centre.centre_name} />
+    </figure>
+  );
+}
+
+function totalOf(inspection: SampleInspection) {
+  return ORDER.reduce((sum, { judgement }) => sum + inspection.counts[judgement], 0);
+}
+
+// Decorative: the counts beside it say the same in numbers.
+function Bar({ inspection, longest }: { inspection: SampleInspection; longest: number }) {
+  const total = totalOf(inspection);
+  return (
+    <div aria-hidden className="flex h-3 min-w-16 gap-0.5 overflow-hidden rounded-sm" style={{ width: `${(total / longest) * 100}%` }}>
+      {ORDER.filter(({ judgement }) => inspection.counts[judgement] > 0).map(({ judgement, bar }) => (
+        <span key={judgement} className={bar} style={{ width: `${(inspection.counts[judgement] / total) * 100}%` }} />
+      ))}
+    </div>
+  );
+}
+
+function SampleCentreFallback() {
+  return (
+    <div
       aria-busy="true"
-      aria-label="Randomly picked centre"
-      className="flex min-h-64 items-center justify-center rounded-2xl border border-line bg-surface p-6 text-sm text-ink-muted"
+      aria-label="An example home, picked at random"
+      className="flex min-h-80 items-center justify-center rounded-2xl border border-line bg-surface p-6 text-sm text-ink-muted adult:rounded-lg"
     >
       Picking a home at random…
-    </section>
+    </div>
   );
 }

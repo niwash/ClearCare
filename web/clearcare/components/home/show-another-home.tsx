@@ -24,11 +24,13 @@ export function ShowAnotherHome({ currentName }: { currentName: string }) {
         type="button"
         onClick={() => {
           asked.current = true;
+          // From now on a new home slides into the card (sample-swap, globals.css); the first one
+          // arrives with the page's own reveal.
+          document.documentElement.dataset.sampleSwap = "";
           startTransition(() => router.refresh());
         }}
         disabled={pending}
-        // An outlined button, as the card's links to the record's tabs beside it (CCARE-232): it was
-        // a small underlined link, easy to miss.
+        // An outlined button (CCARE-232): it was a small underlined link, easy to miss.
         className="inline-flex min-h-11 w-fit shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink hover:border-primary disabled:cursor-wait disabled:text-ink-muted disabled:hover:border-line adult:rounded-md"
       >
         {/* Two arrows in a circle: again, with another. */}

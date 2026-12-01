@@ -1,31 +1,28 @@
 // lib/sample-centre.ts
-// The start page's example: a home picked at random on every load, with what its latest
-// inspection found. Built from the same data as the centre page (getCentre, getCentreReports).
-import { getCentre, getCentreAmenities, getCentreReports, type CentreAmenities, type CentreDetail, type Inspection, type Judgement, type Regulation } from "./centres";
-import { changeFrom, SEVERITY, type Change } from "./judgements";
+// The start page's example: a home picked at random on every load, with how many regulations each of
+// its last few inspections judged each way (CCARE-327). Built from the same data as the home's page
+// (getCentre, getCentreReports).
+import { getCentre, getCentreReports, type CentreDetail, type Judgement } from "./centres";
 import { searchCentres } from "./search";
 
 // Homes tried before giving up, in case the first picks have no reports loaded yet.
 const ATTEMPTS = 5;
+// The inspections shown, newest first.
+export const RECENT_SHOWN = 3;
 
-type Judged = Exclude<Judgement, "not-assessed">;
+export type Judged = Exclude<Judgement, "not-assessed">;
 
-export interface SampleFinding {
-  regulation: Regulation;
-  judgement: Judged;
-  // Compared with the last inspection before this one that assessed the regulation.
-  change?: Change;
+export interface SampleInspection {
+  id: string;
+  date: string;
+  counts: Record<Judged, number>;
 }
 
 export interface SampleCentre {
   centre: CentreDetail;
-  latest: Inspection;
-  reportCount: number;
-  firstYear: number;
-  counts: Record<Judged, number>;
-  findings: SampleFinding[]; // not fully compliant at the latest inspection, worst first
-  // What the home offers, as on its record (CCARE-258), or null when nothing has been read yet.
-  amenities: CentreAmenities | null;
+  reportCount: number; // every inspection loaded, judged against the regulations or not
+  firstDate: string; // the first of them
+  recent: SampleInspection[]; // the last judged against the regulations, newest first
 }
 
 export async function getSampleCentre(total: number | null): Promise<SampleCentre | null> {
@@ -46,33 +43,23 @@ async function randomCentreId(total: number | null): Promise<string | null> {
 }
 
 async function summarise(id: string): Promise<SampleCentre | null> {
-  const [lookup, reports, amenities] = await Promise.all([getCentre(id), getCentreReports(id), getCentreAmenities(id)]);
+  const [lookup, reports] = await Promise.all([getCentre(id), getCentreReports(id)]);
   if (lookup.status !== "found" || !reports) return null;
+  // Thematic inspections are judged against the National Standards, not the regulations.
   const judged = reports.inspections.filter((inspection) => inspection.regulationJudgements);
-  const latest = judged.at(-1);
-  if (!latest) return null;
-  const earlier = judged.slice(0, -1).reverse(); // most recent first
+  if (judged.length === 0) return null;
 
-  const counts: Record<Judged, number> = { compliant: 0, "substantially-compliant": 0, "not-compliant": 0 };
-  const findings: SampleFinding[] = [];
-  for (const row of reports.history) {
-    const judgement = row.results[latest.id];
-    if (!judgement) continue;
-    counts[judgement]++;
-    if (judgement === "compliant") continue;
+  const recent = judged
+    .slice(-RECENT_SHOWN)
+    .reverse()
+    .map((inspection) => {
+      const counts: Record<Judged, number> = { compliant: 0, "substantially-compliant": 0, "not-compliant": 0 };
+      for (const row of reports.history) {
+        const judgement = row.results[inspection.id];
+        if (judgement) counts[judgement]++;
+      }
+      return { id: inspection.id, date: inspection.date, counts };
+    });
 
-    const before = earlier.map((inspection) => row.results[inspection.id]).find(Boolean);
-    findings.push({ regulation: row.regulation, judgement, change: before && changeFrom(before, judgement) });
-  }
-  findings.sort((a, b) => SEVERITY[b.judgement] - SEVERITY[a.judgement] || a.regulation.number - b.regulation.number);
-
-  return {
-    centre: lookup.centre,
-    latest,
-    reportCount: reports.inspections.length,
-    firstYear: new Date(reports.inspections[0].date).getUTCFullYear(),
-    counts,
-    findings,
-    amenities,
-  };
+  return { centre: lookup.centre, reportCount: reports.inspections.length, firstDate: reports.inspections[0].date, recent };
 }
