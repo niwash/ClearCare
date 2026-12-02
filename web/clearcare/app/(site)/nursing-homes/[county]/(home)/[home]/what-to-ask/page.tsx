@@ -48,7 +48,7 @@ export default async function QuestionsPage({ params }: QuestionsPageProps) {
   // The dates the home gave are in the findings, which the record has already read for this request.
   const latest = latestFindings(reports, await getCentreFindings(id));
   const onIssuesFound = (number: number) => reports?.highlights.some((highlight) => highlight.regulation.number === number);
-  // A question a finding has already asked isn't asked again under Any home.
+  // A question a finding has already asked isn't asked again under Good to ask any home.
   const askedAbove = new Set(latest?.findings.map(({ regulation }) => REGULATION_GUIDE[regulation.number]?.ask));
   const anyHome = ANY_HOME.filter((question) => !askedAbove.has(question));
 
@@ -64,7 +64,7 @@ export default async function QuestionsPage({ params }: QuestionsPageProps) {
 
         {latest && (
           <div className={`${sectionCardClass} p-5 md:p-7`}>
-            <h3 className={cardHeadingClass}>Found on {formatLongDate(latest.date)}</h3>
+            <h3 className={cardHeadingClass}>Found at the inspection on {formatLongDate(latest.date)}</h3>
             <ul className="mt-3 flex flex-col divide-y divide-line-soft">
               <QuestionRow question="Which of these have been put right?" />
               {latest.findings.map(({ regulation, judgement, dueBy }) => {
@@ -105,7 +105,7 @@ export default async function QuestionsPage({ params }: QuestionsPageProps) {
         )}
 
         <div className={`${sectionCardClass} p-5 md:p-7`}>
-          <h3 className={cardHeadingClass}>Any home</h3>
+          <h3 className={cardHeadingClass}>Good to ask any home</h3>
           <ul className="mt-3 flex flex-col divide-y divide-line-soft">
             {anyHome.map((question) => (
               <QuestionRow key={question} question={question} />
