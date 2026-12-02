@@ -6,6 +6,7 @@ import { guideMetadata } from "@/components/guides/guide-header";
 import { GuideHero } from "@/components/guides/guide-hero";
 import { ImageViewer } from "@/components/guides/image-viewer";
 import { SectionAccordion } from "@/components/guides/section-accordion";
+import { StepTracker } from "@/components/guides/step-tracker";
 import { sectionScrollMargin, StepNumber } from "@/components/guides/step-number";
 import { getGuide } from "@/lib/guides";
 import { OrganisationIcon, type OrganisationKind } from "@/components/ui/organisation-icon";
@@ -68,41 +69,50 @@ const REFS = pageReferences([
 const SECTIONS = [
   {
     id: "what-is-fair-deal",
+    // In the tracker beside the sections (CCARE-336).
+    short: "What is Fair Deal?",
     title: "What is Fair Deal?",
     description: "The scheme in brief: you pay what you can afford, and the HSE pays the rest.",
   },
   {
     id: "who-can-apply",
+    short: "Who can apply?",
     title: "Who Can Apply?",
     description: "Anyone who ordinarily lives in Ireland and needs full-time nursing home care.",
   },
   {
     id: "what-does-fair-deal-cover",
+    short: "What it covers",
     title: "What Does Fair Deal Cover?",
     description: "What the scheme pays for and the extras you pay for.",
   },
   {
     id: "fair-deal-assessment",
+    short: "Fair Deal assessment",
     title: "Fair Deal Assessment",
     description: "How the financial assessment works out your contribution, with worked examples.",
   },
   {
     id: "three-year-cap",
+    short: "The 3-year cap",
     title: "The 3-Year Cap: Protecting Your Family Home",
     description: "How your home is counted, and why that stops after three years in care.",
   },
   {
     id: "nursing-home-loan",
+    short: "The nursing home loan",
     title: "The Nursing Home Loan",
     description: "An optional loan. Get expert advice before you decide.",
   },
   {
     id: "how-to-apply",
+    short: "How to apply",
     title: "How to Apply: Step by Step",
     description: "From getting the form to approval. Funding starts from approval, so apply early.",
   },
   {
     id: "contacts",
+    short: "Useful contacts",
     title: "Useful Contacts and Where to Get Help",
     description: "Who can answer your questions and help with the forms.",
   },
@@ -233,6 +243,18 @@ export default function FairDealGuide() {
       {/* The eight sections as an accordion, closed to begin with and one open at a time: their
           headers are the contents, so the whole guide fits on a screen and each part is one tap
           away (CCARE-146). */}
+      {/* A tracker beside the sections from desktop width, as in the other guides (CCARE-336), in the
+          site's colour, each a link that opens its section. Not on smaller screens: the eight discs
+          would not fit a phone's width, and there the closed headers are already the contents. */}
+      <div className="grid gap-4 lg:grid-cols-[15rem_1fr] lg:gap-8">
+        <div className="hidden print:hidden lg:sticky lg:top-[calc(var(--header-offset)+1.5rem)] lg:block lg:self-start">
+          <StepTracker
+            items={SECTIONS.map((section) => ({ id: section.id, title: section.short }))}
+            label="Sections of the guide"
+            noun="Section"
+            coloured={false}
+          />
+        </div>
       <div className="flex flex-col gap-3">
         <SectionAccordion />
 
@@ -762,6 +784,7 @@ export default function FairDealGuide() {
           </ul>
         </GuideSection>
 
+      </div>
       </div>
 
       {/* The things to remember, as a section of their own after the guide's sections (CCARE-325),
