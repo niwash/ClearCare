@@ -85,6 +85,17 @@ export const REFERENCES = {
     detail: "Version 4.1. Dublin: HIQA.",
     url: "https://hiqa.ie/sites/default/files/2025-03/AJF-DCOP-Guidance.pdf",
   }),
+  // What inspectors look for under each regulation, which What to ask's questions are written from
+  // (CCARE-343). The 2018 address holds Version 3.1, May 2025.
+  hiqaAssessmentGuidance: ref({
+    id: "ref-hiqa-assessment-guidance",
+    short: "HIQA",
+    author: "Health Information and Quality Authority",
+    year: "2025",
+    title: "Guidance for the assessment of designated centres for older people",
+    detail: "Version 3.1. Dublin: HIQA.",
+    url: "https://www.hiqa.ie/sites/default/files/2018-02/Assessment-of-centres-DCOP_Guidance.pdf",
+  }),
   hiqaStandards: ref({
     id: "ref-hiqa-standards",
     short: "HIQA",
