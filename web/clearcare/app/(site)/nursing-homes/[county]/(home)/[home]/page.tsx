@@ -33,7 +33,6 @@ import { centreTabs, getCentreRecord, homeFromParams, homeMetadata, type HomePar
 import { homePath } from "@/lib/home-address";
 import { TabPager } from "@/components/centre/tab-pager";
 import { farBelowTypical } from "@/lib/price-context";
-import { returnQuery } from "@/lib/return-to-centre";
 import { alertsConfigured, listAlerts } from "@/lib/alerts-api";
 import { followsCentre } from "@/lib/alerts";
 import { authRuntime } from "@/lib/auth";
@@ -328,10 +327,7 @@ function CentreFacts({
                     (P2_3) the participant read "(Fair Deal)" here without it occurring to them to find
                     out what it was. */}
                 <Note>
-                  Fair Deal, the government scheme, can help pay for nursing home care.{" "}
-                  <Link href={`/guides/fair-deal?${returnQuery(centre.centre_id)}`} className="whitespace-nowrap text-ink-muted adult:text-primary print:hidden">
-                    How Fair Deal works →
-                  </Link>
+                  Fair Deal, the government scheme, can help pay for nursing home care.
                 </Note>
               </SummaryRow>
             )}
