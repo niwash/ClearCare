@@ -12,7 +12,7 @@ function isSection(element: Element | null): element is HTMLDetailsElement {
   return element instanceof HTMLDetailsElement && element.name !== "";
 }
 
-// Opens the section a link points at (such as /guides/fair-deal#how-much-will-you-pay, from a centre
+// Opens the section a link points at (such as /guides/fair-deal#fair-deal-assessment, from a centre
 // page), or the section holding the part it points at, on arrival and whenever the address's #
 // changes, then brings that into view. The ids are plain
 // ASCII, so the # is used as it is: decoding a broken escape such as "#%" throws.

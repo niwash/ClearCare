@@ -85,8 +85,8 @@ const SECTIONS = [
     description: "What the scheme pays for and the extras you pay for.",
   },
   {
-    id: "how-much-will-you-pay",
-    title: "How Much Will You Pay?",
+    id: "fair-deal-assessment",
+    title: "Fair Deal Assessment",
     description: "How the financial assessment works out your contribution, with worked examples.",
   },
   {
@@ -172,7 +172,7 @@ export default function FairDealGuide() {
     <>
       <GuideHero guide={guide} />
 
-      {/* The calculator in view as the guide opens, not only inside How Much Will You Pay? (CCARE-237). */}
+      {/* The calculator in view as the guide opens, not only inside Fair Deal Assessment (CCARE-237). */}
       <section
         aria-labelledby="calculator-card-h"
         className="flex flex-col items-start gap-4 rounded-lg border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between md:p-6"
@@ -279,7 +279,7 @@ export default function FairDealGuide() {
           </p>
         </GuideSection>
 
-        <GuideSection id="how-much-will-you-pay">
+        <GuideSection id="fair-deal-assessment">
           <p>
             The HSE works out how much you pay through a <strong>financial assessment</strong> of your{" "}
             <strong>assessable income</strong><Cite reference={REFS.hseApplicationForm} at="p. 24" /> and

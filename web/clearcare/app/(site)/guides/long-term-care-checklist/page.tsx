@@ -163,7 +163,7 @@ const STAGES: Stage[] = [
             The HSE looks at your income and what you own to work out your weekly contribution, and pays the rest of
             the nursing home&apos;s fee. You will need things like bank statements, details of any property you own,
             and your most recent tax notice from Revenue.{" "}
-            <Link href="/guides/fair-deal#how-much-will-you-pay">How much you will pay →</Link>
+            <Link href="/guides/fair-deal#fair-deal-assessment">How much you will pay →</Link>
           </>
         ),
       },
