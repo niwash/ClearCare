@@ -50,6 +50,7 @@ const HSE_OFFICES = "https://www2.hse.ie/services/schemes-allowances/fair-deal-s
 // left out.
 const REFS = pageReferences([
   "hseNhss",
+  "hseAboutFairDeal",
   "hseApplicationForm",
   "hseFinancialAssessment",
   "hseThreeYearCap",
@@ -170,17 +171,6 @@ export default function FairDealGuide() {
     <>
       <GuideHero guide={guide} />
 
-      {/* The whole scheme in a sentence, before the detail, in the light amber note with an "i" that
-          the other guides use (CCARE-325). No wider than a comfortable line, so the eye doesn't travel
-          the page's whole width to read it; as wide as its words where they are fewer. */}
-      <div className="flex w-fit max-w-3xl items-start gap-3 rounded-lg border border-on-tint-gold/30 bg-tint-gold p-4 text-ink md:text-lg">
-        <Icon name="info" className="mt-1 size-5 shrink-0 text-on-tint-gold" />
-        <span>
-          <strong>Fair Deal</strong> is the Irish government&apos;s scheme to help pay for long-term nursing home care.{" "}
-          <strong>You pay what you can afford. The State (HSE) pays the rest.</strong>
-        </span>
-      </div>
-
       {/* The calculator in view as the guide opens, not only inside How Much Will You Pay? (CCARE-237). */}
       <section
         aria-labelledby="calculator-card-h"
@@ -211,18 +201,28 @@ export default function FairDealGuide() {
         <SectionAccordion />
 
         <GuideSection id="what-is-fair-deal">
-          <p>
-            <strong>You pay what you can reasonably afford, and the State (HSE) pays the rest.</strong> Your contribution
-            is worked out by looking at your income and your savings or property. If the nursing home costs more than your
-            contribution, the HSE makes up the difference.
-          </p>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-            <Figure value="23,500" label="people supported by Fair Deal (November 2024)" />
+          {/* The HSE's words, from its About the Fair Deal scheme page (CCARE-336), checked 2 Dec 2026: the
+              first sentence as written; its "Your payment is a fixed amount. It will be the same…" joined into
+              one; its €400/€1,200 example, between them, left out. With
+              how many people the scheme supports beside them (under them on a phone). */}
+          <div className="grid gap-4 sm:grid-cols-[3fr_2fr] sm:items-center">
             <p>
-              Fair Deal supports about 23,500 people, according to the Minister of State at the Department of Health in
-              November 2024<Cite reference={REFS.dailWrittenAnswer2024} />. It works for care in any nursing home approved for Fair Deal: public, voluntary (charitable), or a
-              private home on the HSE&apos;s approved list<Cite reference={REFS.hseFindingAHome} />.
+              If you&apos;re approved for Fair Deal, you pay a certain amount towards the total cost of nursing home care
+              and HSE pays the balance. Your payment is a fixed amount and will be the same for any approved nursing home,
+              no matter how much it charges.
+              <Cite reference={REFS.hseAboutFairDeal} />
             </p>
+            {/* Smaller than the Figure cards: the figure in a line, and where it comes from as a note under it.
+                The paragraph takes 60% of the width and this 40%. */}
+            <div className="flex flex-col gap-1 rounded-lg border border-line bg-surface px-4 py-3">
+              <p className="font-semibold">
+                Supported <span className="font-heading text-2xl text-primary">23,500</span> people
+              </p>
+              <p className="text-sm text-ink-muted">
+                According to the Minister of State at the Department of Health, November 2024
+                <Cite reference={REFS.dailWrittenAnswer2024} />
+              </p>
+            </div>
           </div>
         </GuideSection>
 
@@ -913,7 +913,7 @@ function Tick({ children }: { children: ReactNode }) {
 }
 
 // A point set apart, with a bar down its left side; a warning one in the warning colour.
-// note: the light amber box with an "i", the site's note to take in (CCARE-325), as the guide's opening line.
+// note: the light amber box with an "i", the site's note to take in (CCARE-325).
 function Callout({
   title,
   warning = false,

@@ -125,6 +125,16 @@ export const REFERENCES = {
     detail: "Web page. Dublin: HSE.",
     url: "https://www.hse.ie/nhss/",
   }),
+  // Quoted word for word in Fair Deal Explained's What is Fair Deal? (CCARE-336), checked 2 Dec 2026.
+  hseAboutFairDeal: ref({
+    id: "ref-hse-about-fair-deal",
+    short: "HSE",
+    author: "Health Service Executive",
+    year: "n.d.",
+    title: "About the Fair Deal scheme",
+    detail: "Web page. Dublin: HSE.",
+    url: "https://www2.hse.ie/services/schemes-allowances/fair-deal-scheme/about/",
+  }),
   hseApplicationForm: ref({
     id: "ref-hse-application-form",
     short: "HSE",
