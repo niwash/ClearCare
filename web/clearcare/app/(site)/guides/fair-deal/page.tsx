@@ -58,7 +58,6 @@ const REFS = pageReferences([
   "hseAboutFairDeal",
   "hseApplicationForm",
   "hseFinancialAssessment",
-  "hseThreeYearCap",
   "hseNursingHomeLoan",
   "hseCareNeeds",
   "hseFindingAHome",
@@ -218,7 +217,7 @@ export default function FairDealGuide() {
               no matter how much it charges.
               <Cite reference={REFS.hseAboutFairDeal} />
             </p>
-            {/* Smaller than the Figure cards: the figure in a line, and where it comes from as a note under it.
+            {/* A small card: the figure in a line, and where it comes from as a note under it.
                 The paragraph takes 60% of the width and this 40%. */}
             <div className="flex flex-col gap-1 rounded-lg border border-line bg-surface px-4 py-3">
               <p className="font-semibold">
@@ -491,7 +490,11 @@ export default function FairDealGuide() {
         </GuideSection>
 
         <GuideSection id="three-year-cap">
-          {/* In points, each fact once, then the example on its own (CCARE-325). */}
+          {/* In points, each fact once (CCARE-325). Based on the HSE's booklet, the application form and
+              support information (pp. 24, 27, 30-32), checked on 2 Dec 2026 (CCARE-336): what only the HSE's
+              web pages say (the 22.5% and 11.25% totals, the disregard coming off savings first, when a farm's
+              cap starts, a farm's sale), what no source says, and the guide's own worked example are gone. The
+              rates are a table, single and couple a row each, rather than large figures. */}
           <p>
             Many families worry that going into a nursing home means losing the family home. The 3-year cap is the rule
             that limits this.
@@ -500,61 +503,69 @@ export default function FairDealGuide() {
           <p>If you own your home, it counts as one of your assets, but only for your first three years in care:</p>
           <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-primary">
             <li>
-              <strong>Each year:</strong> 7.5% of your home&apos;s value above the disregard goes toward your contribution
-              (3.75% if you are part of a couple). The disregard comes off your savings first, so if you also have
-              savings, less of it is left to come off the home.
+              <strong>Each year:</strong> a share of your home&apos;s value above the disregard goes toward your
+              contribution (see the table below)<Cite reference={REFS.hseApplicationForm} at="p. 24" />.
             </li>
             <li>
               <strong>After three years:</strong> the home is no longer counted at all, however long you stay in the
-              nursing home. This is the <strong>3-year cap</strong>.
-            </li>
-            <li>
-              <strong>At most:</strong> 22.5% of the home&apos;s value for a single person (<Calc>7.5% a year</Calc> for 3 years),
-              or 11.25% for a couple (<Calc>3.75% a year</Calc> for 3 years)<Cite reference={REFS.hseFinancialAssessment} />.
+              nursing home. This is the <strong>3-year cap</strong>. It happens automatically, whether or not you take
+              the nursing home loan<Cite reference={REFS.hseApplicationForm} at="p. 30" />.
             </li>
           </ul>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Figure value="22.5%" label="most of the home's value counted for a single person: 7.5% a year for 3 years" />
-            <Figure value="11.25%" label="most of the home's value counted for a couple: 3.75% a year for 3 years" />
-          </div>
-          <div className="text-ink-muted">
-            <p>For example, a home worth €300,000 that is your only asset:</p>
-            <Steps>
-              <li>Its value above the €36,000 disregard: €264,000</li>
-              <li>7.5% of that each year: €19,800, or about €381 a week, for three years</li>
-              <li>For a couple with the same home and nothing else: about €164 a week</li>
-            </Steps>
+          <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+            <table className="w-full text-left">
+              <caption className="sr-only">How much of the home&apos;s value is counted, for a single person and a couple</caption>
+              <thead className="bg-surface-muted">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-semibold">Who</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Counted each year, for at most 3 years</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line-soft tabular-nums">
+                <tr>
+                  <th scope="row" className="px-4 py-3 text-left font-normal">Single person</th>
+                  <td className="px-4 py-3">7.5% of the home&apos;s value above the €36,000 disregard</td>
+                </tr>
+                <tr>
+                  <th scope="row" className="px-4 py-3 text-left font-normal">Couple</th>
+                  <td className="px-4 py-3">3.75% of the home&apos;s value above the €72,000 disregard</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
           <h3 className="font-heading text-lg font-semibold md:text-xl">What about the family farm or business?</h3>
-          <p>Since 2021, the 3-year cap can also apply to a family farm or business, if:</p>
+          <p>
+            Since 2021, the 3-year cap can also apply to a family farm or business, but only if you apply for it
+            <Cite reference={REFS.hseApplicationForm} at="p. 30" />. The conditions are
+            <Cite reference={REFS.hseApplicationForm} at="pp. 31–32" />:
+          </p>
           <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-primary">
             <li>
-              a family successor, aged 18 or over, commits to running it (not necessarily owning it) for at least six
-              years<Cite reference={REFS.hseApplicationForm} at="p. 32" />
+              a family successor, aged 18 or over, commits to running it for at least six years from the day the HSE
+              appoints them
             </li>
-            <li>it was actively running for at least 3 of the last 5 years before you went into care</li>
-            <li>the successor is appointed once you are already in care</li>
+            <li>
+              it was actively run by you, your spouse or partner, or your successor for at least 3 of the 5 years
+              before you went into care
+            </li>
+            <li>the successor can only be appointed once you are in care, so apply as soon as you can</li>
+            <li>the HSE places a charge on the farm or business, which works like a mortgage</li>
           </ul>
-          <p>
-            The HSE places a charge on the property. Selling a farm or business is treated differently from selling a
-            home, so a solicitor or the HSE can advise you on your own case.
-          </p>
 
           <h3 className="font-heading text-lg font-semibold md:text-xl">If you sell your home while in care</h3>
           <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-primary">
             <li>
-              <strong>The cap still applies:</strong> the money from the sale is covered by it too, but the three years
-              still count from when you went into care, not from the date of the sale
-              <Cite reference={REFS.hseThreeYearCap} />.
+              <strong>The cap still applies:</strong> the money from the sale is covered by it too
+              <Cite reference={REFS.hseApplicationForm} at="p. 30" />.
             </li>
             <li>
               <strong>Tell the HSE within 10 working days:</strong> let your local Nursing Homes Support Office know when
-              you sell your home or any other asset, whether or not you have the nursing home loan
-              <Cite reference={REFS.hseFinancialAssessment} />.
+              you sell your home or any other asset<Cite reference={REFS.hseApplicationForm} at="p. 24" />.
             </li>
             <li>
-              <strong>If you have the nursing home loan,</strong> it then has to be repaid (see the next section).
+              <strong>If you have the nursing home loan,</strong> it then has to be repaid (see the next section)
+              <Cite reference={REFS.hseApplicationForm} at="p. 27" />.
             </li>
           </ul>
         </GuideSection>
@@ -861,16 +872,6 @@ function Source({ href, children }: { href: string; children: ReactNode }) {
       {children}
       <span className="sr-only"> (opens in a new tab)</span>
     </a>
-  );
-}
-
-// A number worth remembering, set large, on a card that shows on a tinted section or a plain one.
-function Figure({ value, label }: { value: string; label: string }) {
-  return (
-    <div className="flex shrink-0 flex-col gap-1 rounded-lg border border-line bg-surface px-5 py-4 sm:min-w-56">
-      <span className="font-heading text-4xl font-semibold text-primary md:text-4xl">{value}</span>
-      <span className="text-sm text-ink-muted">{label}</span>
-    </div>
   );
 }
 
