@@ -22,7 +22,7 @@ import {
 } from "../lib/search-box.ts";
 import { NO_FILTERS } from "../lib/search-filters.ts";
 
-const DRAFT = { name: "", place: "", near: "", county: "", selection: NO_FILTERS, sort: "name" as const };
+const DRAFT = { name: "", place: "", near: "", county: "", selection: NO_FILTERS, sort: "name" as const, within: "" };
 const RATHMINES = { ...DRAFT, place: "Rathmines, Dublin", near: "53.32,-6.27", sort: "distance" as const };
 
 // Google's answer for a place, located at near: "Rathmines, Dublin" is Rathmines, in Dublin.
@@ -121,6 +121,15 @@ describe("the search box", () => {
 
   test("using the location keeps a name already searched for", () => {
     assert.deepEqual(usedLocation({ ...DRAFT, name: "elm" }, "53.99,-7.36"), { ...DRAFT, name: "elm", near: "53.99,-7.36", sort: "distance" });
+  });
+
+  // A distance is chosen for one place (CCARE-342): another place gets the page's own again.
+  test("a new place, the location or typing drops the distance chosen for the last place", () => {
+    const within15 = { ...RATHMINES, within: "15" };
+
+    assert.equal(pickedPlace(within15, "Swords, County Dublin", "53.46,-6.22").within, "");
+    assert.equal(usedLocation(within15, "53.99,-7.36").within, "");
+    assert.deepEqual(typedText(within15, "Rathmin"), { ...DRAFT, place: "Rathmin" });
   });
 
   // A link can hold a name and a place; the box shows the name, with the place under it.
@@ -314,6 +323,13 @@ describe("text that is what the page's box showed", () => {
       assert.deepEqual(withLetter, { ...DRAFT, place: `${shown}x`, county: searched.county }, shown);
       assert.deepEqual(editedText(withLetter, shown, searched), searched, shown);
     }
+  });
+
+  test("keeps the distance chosen for the place it was", () => {
+    const searched = { ...RATHMINES, within: "15" };
+    const withLetter = editedText(searched, "Rathmines, Dublinx", searched);
+
+    assert.deepEqual(editedText(withLetter, "Rathmines, Dublin", searched), searched);
   });
 
   test("keeps the filters chosen while it was being edited", () => {

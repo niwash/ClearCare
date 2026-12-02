@@ -5,17 +5,22 @@
 import { ANY_COUNTY, COUNTIES } from "./counties.ts";
 import { asEircode } from "./eircode.ts";
 import { countyPath } from "./home-address.ts";
+import { apiNear } from "./landmarks.ts";
 import { readNear } from "./near.ts";
+import { readWithin } from "./search-distance.ts";
 import { filterCount, readSelection, selectionParams, SORTS, type FilterSelection, type SortValue } from "./search-filters.ts";
 
 // Straight from the URL, so the API does the validating, apart from eircode, which asEircode has
-// already read from the place, and near, which readNear has rounded.
+// already read from the place, and near, which readNear has rounded, or which is a town's landmark
+// (apiNear). within_km is the distance the page lists homes within, which it works out itself
+// (lib/distance-in-use.ts).
 export interface SearchQuery {
   name?: string;
   address?: string;
   county?: string;
   eircode?: string;
   near?: string;
+  within_km?: string;
   page?: string;
   page_size?: string;
   sort?: string;
@@ -26,16 +31,18 @@ export interface SearchQuery {
 // (CCARE-230).
 export type SearchView = "list" | "map";
 
-// The name, the town, area or Eircode (place), the point distances are measured from (near),
-// the county, the care and amenity filters, the order, the view and the page. Without near, place goes to the
-// API as an Eircode if it looks like one, otherwise as an address; links from before it, with address
-// or eircode, still work. With near, place is only the name of the point (CCARE-228): near filters
-// nothing, so a place picked from the suggestions finds every home, nearest first.
+// The name, the town, area or Eircode (place), the point distances are measured from (near) and the
+// distance chosen from it (within), the county, the care and amenity filters, the order, the view and
+// the page. Without near, place goes to the API as an Eircode if it looks like one, otherwise as an
+// address; links from before it, with address or eircode, still work. With near, place is only the
+// name of the point (CCARE-228), and the homes are those within a distance of it (CCARE-342).
 export interface PageSearch {
   query: SearchQuery; // for GET /centres, with the filters sent separately (apiFilterParams)
   name: string;
   place: string;
   near: string; // "53.35,-6.26", or "" for none
+  // "5" to "50" kilometres or "all", as chosen; "" when none was, and the page picks one.
+  within: string;
   county: string; // "" for any county
   selection: FilterSelection;
   sort: SortValue;
@@ -53,6 +60,7 @@ export function readSearch(params: PageParams): PageSearch {
   const name = first(params, "name");
   const place = first(params, "place") || first(params, "address") || first(params, "eircode");
   const near = readNear(first(params, "near"));
+  const within = near ? readWithin(first(params, "within")) : "";
   const countyValue = first(params, "county");
   // In any case, as the API spells it: a county's address gives it in lower case (CCARE-297), and
   // ?county=cork is the same page as ?county=Cork.
@@ -65,7 +73,7 @@ export function readSearch(params: PageParams): PageSearch {
   const query: SearchQuery = {};
   if (name) query.name = name;
   const eircode = asEircode(place);
-  if (near) query.near = near;
+  if (near) query.near = apiNear({ place, near });
   else if (eircode) query.eircode = eircode;
   else if (place) query.address = place;
   if (county) query.county = county;
@@ -74,7 +82,7 @@ export function readSearch(params: PageParams): PageSearch {
 
   const view: SearchView = first(params, "view") === "map" ? "map" : "list";
 
-  return { query, name, place, near, county, selection: readSelection(params), sort, view };
+  return { query, name, place, near, within, county, selection: readSelection(params), sort, view };
 }
 
 export function hasSearch(search: Pick<PageSearch, "name" | "place" | "near" | "county" | "selection">) {
@@ -84,12 +92,14 @@ export function hasSearch(search: Pick<PageSearch, "name" | "place" | "near" | "
 // Whether the search can leave any home out, so that its count says something. A point (near) only
 // orders the homes: with nothing else, every home in the register is listed, and "547 nursing homes"
 // would read to someone who has just said where they are as if the place did nothing (CCARE-228).
+// The distance from it that the list is cut to is the page's to word (CCARE-342).
 export function leavesHomesOut(search: Pick<PageSearch, "name" | "place" | "near" | "county" | "selection">) {
   return Boolean(search.name || (search.place && !search.near) || search.county || filterCount(search.selection) > 0);
 }
 
-// view is left out by the links that only ever lead to the list, such as a saved search's.
-type LinkedSearch = Pick<PageSearch, "name" | "place" | "near" | "county" | "selection" | "sort"> & { view?: SearchView };
+// view is left out by the links that only ever lead to the list, such as a saved search's, and within
+// by those that never have a place.
+type LinkedSearch = Pick<PageSearch, "name" | "place" | "near" | "county" | "selection" | "sort"> & { view?: SearchView; within?: string };
 
 // The page address for a search, leaving out what's empty, so a shared link stays short. The map is
 // a view of a search's results, so it is written only when there is a search: an emptied search
@@ -103,6 +113,7 @@ export function searchHref(search: LinkedSearch, page = 1) {
   if (search.name) params.set("name", search.name);
   if (search.place) params.set("place", search.place);
   if (search.near) params.set("near", search.near);
+  if (search.within) params.set("within", search.within);
   if (search.county) params.set("county", search.county);
   for (const [key, value] of selectionParams(search.selection)) params.set(key, value);
   if (search.sort !== "name") params.set("sort", search.sort);

@@ -9,7 +9,7 @@ import { asEircode } from "./eircode.ts";
 import type { PageSearch } from "./page-search.ts";
 import type { SortValue } from "./search-filters.ts";
 
-type BoxFields = Pick<PageSearch, "name" | "place" | "near" | "county" | "sort">;
+type BoxFields = Pick<PageSearch, "name" | "place" | "near" | "within" | "county" | "sort">;
 
 // One of Google's suggestions, as the search uses it.
 export interface PlaceSuggestion {
@@ -70,8 +70,10 @@ export function withoutDistance(sort: SortValue): SortValue {
   return sort === "distance" ? "name" : sort;
 }
 
+// A distance is chosen for one place (CCARE-342), so it goes with the place, and a new place gets the
+// page's own again.
 export function withoutPlace<T extends BoxFields>(draft: T): T {
-  return { ...draft, place: "", near: "", sort: withoutDistance(draft.sort) };
+  return { ...draft, place: "", near: "", within: "", sort: withoutDistance(draft.sort) };
 }
 
 // Typing replaces whatever the box showed, a name or a place, with its point.
@@ -84,7 +86,7 @@ export function typedText<T extends BoxFields>(draft: T, text: string): T {
 // a name stays a name, and a place keeps its point. Anything else is typed over it.
 export function editedText<T extends BoxFields>(draft: T, text: string, searched: Omit<BoxFields, "county">): T {
   if (text !== boxText(searched)) return typedText(draft, text);
-  return { ...draft, name: searched.name, place: searched.place, near: searched.near, sort: searched.sort };
+  return { ...draft, name: searched.name, place: searched.place, near: searched.near, within: searched.within, sort: searched.sort };
 }
 
 export function pickedName<T extends BoxFields>(draft: T, name: string): T {
@@ -96,11 +98,11 @@ export function pickedCounty<T extends BoxFields>(draft: T, county: string): T {
 }
 
 export function pickedPlace<T extends BoxFields>(draft: T, label: string, near: string): T {
-  return { ...draft, place: label, near, sort: "distance" };
+  return { ...draft, place: label, near, within: "", sort: "distance" };
 }
 
 export function usedLocation<T extends BoxFields>(draft: T, near: string): T {
-  return { ...draft, place: "", near, sort: "distance" };
+  return { ...draft, place: "", near, within: "", sort: "distance" };
 }
 
 // What a promise gives before the deadline, or null after it or when it fails.

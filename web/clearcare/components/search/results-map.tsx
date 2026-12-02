@@ -67,12 +67,14 @@ export function ResultsMap({
   near,
   place,
   landmark,
+  withinKm = null,
   mapId,
   listHref,
 }: {
   points: CentrePoint[];
   county: string; // the county the search is filtered to, or ""
   near: string; // where the search measures from, or ""
+  withinKm?: number | null; // the list has only the homes this close to near (CCARE-342); null for all
   place: string; // its name, or "" for a location with none
   landmark: Landmark | null; // the landmark it measures from, when it is from a town that has one
   mapId: string; // advanced markers need one (README)
@@ -140,7 +142,7 @@ export function ResultsMap({
             // county is small there and its homes merge into a cluster or two, and the pins matter
             // more than seeing all of the line. Read once, as the first view is taken once, and
             // only in the browser, as the map waits for the theme.
-            defaultBounds={{ ...firstView(points, nearPoint(near), matchMedia(WIDE).matches ? countyBox(county) : null), padding: EDGE }}
+            defaultBounds={{ ...firstView(points, nearPoint(near), matchMedia(WIDE).matches ? countyBox(county) : null, withinKm), padding: EDGE }}
             // Close enough to tell two homes on one street apart, and no closer.
             maxZoom={18}
             // None of Google's buttons: the map type, Street View and the rest are not for finding a
@@ -312,13 +314,13 @@ export function Marks({
           <AdvancedMarker position={{ lat: chosen.latitude, lng: chosen.longitude }} anchorLeft="-50%" anchorTop={`calc(-100% - ${CARD_LIFT}px)`} zIndex={3}>
             {/* Google lets clicks through a mark that is not a button; the card takes its own. */}
             <div className="pointer-events-auto w-72 cursor-auto">
-              <HomeCard key={chosen.centre_id} ref={setCard} point={chosen} onClose={onClose} from={landmark?.landmark} pointed />
+              <HomeCard key={chosen.centre_id} ref={setCard} point={chosen} onClose={onClose} fromLandmark={landmark !== null} pointed />
             </div>
           </AdvancedMarker>
         ) : (
           // Above Google's logo and its line of terms, which must stay in view.
           <div className="absolute inset-x-2 bottom-8 z-10">
-            <HomeCard key={chosen.centre_id} ref={setCard} point={chosen} onClose={onClose} from={landmark?.landmark} />
+            <HomeCard key={chosen.centre_id} ref={setCard} point={chosen} onClose={onClose} fromLandmark={landmark !== null} />
           </div>
         ))}
 

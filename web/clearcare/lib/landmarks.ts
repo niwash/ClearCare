@@ -187,3 +187,12 @@ export function searchLandmark({ place, near }: { place: string; near: string })
   const landmark = BY_NAME.get(bare(place.split(",")[0]));
   return landmark && near === nearFrom(landmark.latitude, landmark.longitude) ? landmark : null;
 }
+
+// The point a search sends GET /centres (CCARE-342): a town's landmark exactly, since it is
+// ClearCare's own point and no visitor's, and any other point as the page address holds it, rounded
+// to about 1 km (lib/near.ts). The page address never holds the exact point, so it never comes from
+// a visitor, a link or the address bar.
+export function apiNear(search: { place: string; near: string }) {
+  const landmark = searchLandmark(search);
+  return landmark ? `${landmark.latitude},${landmark.longitude}` : search.near;
+}
