@@ -24,6 +24,7 @@ export const metadata = guideMetadata(guide);
 const STEPS: ProcessStep[] = [
   {
     title: "Discuss Nursing Home Preferences",
+    short: "Discuss preferences",
     icon: "talk",
     detail: "Talk with your loved one, and as a family, about what they want from a nursing home:",
     points: [
@@ -179,7 +180,7 @@ export default function LongTermCareGuide() {
             them on smaller screens, as a bar that stays under the header until the steps end. One
             step to a row, so the step being read is always clear. */}
         <div className="grid gap-4 lg:grid-cols-[15rem_1fr] lg:gap-8">
-          <div className="sticky top-(--header-offset) z-10 -mx-4 border-b border-line bg-page/95 px-4 py-2 backdrop-blur md:-mx-8 md:px-8 lg:top-[calc(var(--header-offset)+1.5rem)] lg:mx-0 lg:self-start lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+          <div className="sticky top-(--header-offset) z-10 -mx-4 min-w-0 border-b border-line bg-page/95 px-4 py-2 backdrop-blur md:-mx-8 md:px-8 lg:top-[calc(var(--header-offset)+1.5rem)] lg:mx-0 lg:self-start lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
             <StepTracker
               items={STEPS.map((step, index) => ({ id: stepId(index + 1), title: step.short ?? step.title }))}
               label="Where you are in the steps"

@@ -111,7 +111,7 @@ function StepCard({ step, number }: { step: ProcessStep; number: number }) {
       // Its name is the step and its title: the step it goes to reads out the rest. It starts with
       // the card's own words (WCAG 2.5.3).
       aria-label={`Step ${number}: ${step.title}`}
-      className="group flex h-full min-h-40 flex-col items-center justify-center gap-1.5 rounded-2xl border border-(--step)/50 bg-linear-to-b from-(--step)/15 to-surface p-3 text-center text-ink no-underline shadow-sm transition duration-200 hover:border-(--step) hover:text-ink hover:shadow-lg focus-visible:border-(--step) motion-safe:hover:-translate-y-1 motion-reduce:transition-none adult:border-2 adult:border-(--step) adult:bg-none adult:shadow-none adult:hover:translate-y-0 adult:hover:shadow-none"
+      className="group flex h-full min-h-40 flex-col adult:min-h-44 items-center justify-center gap-1.5 rounded-2xl border border-(--step)/50 bg-linear-to-b from-(--step)/15 to-surface p-3 text-center text-ink no-underline shadow-sm transition duration-200 hover:border-(--step) hover:text-ink hover:shadow-lg focus-visible:border-(--step) motion-safe:hover:-translate-y-1 motion-reduce:transition-none adult:border-2 adult:border-(--step) adult:bg-none adult:shadow-none adult:hover:translate-y-0 adult:hover:shadow-none"
     >
       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-(--step) text-on-step shadow-md transition-transform duration-200 motion-safe:group-hover:scale-110 adult:shadow-none adult:group-hover:scale-100">
         <Icon name={step.icon} className="size-5" />

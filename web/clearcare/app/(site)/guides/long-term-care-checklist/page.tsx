@@ -38,6 +38,7 @@ type Stage = {
 const STAGES: Stage[] = [
   {
     title: "Discuss Nursing Home Preferences",
+    short: "Discuss preferences",
     questions: [
       {
         question: "Have you decided whether a nursing home is the right next step, rather than home care or another option?",
@@ -331,7 +332,7 @@ export default function LongTermCareChecklistGuide() {
           the header above them on smaller screens until they end. One step to a row, so the one
           being read is always clear. */}
       <div className="grid gap-4 lg:grid-cols-[15rem_1fr] lg:gap-8">
-        <div className="print:hidden sticky top-(--header-offset) z-10 -mx-4 border-b border-line bg-page/95 px-4 py-2 backdrop-blur md:-mx-8 md:px-8 lg:top-[calc(var(--header-offset)+1.5rem)] lg:mx-0 lg:self-start lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+        <div className="print:hidden sticky top-(--header-offset) z-10 -mx-4 min-w-0 border-b border-line bg-page/95 px-4 py-2 backdrop-blur md:-mx-8 md:px-8 lg:top-[calc(var(--header-offset)+1.5rem)] lg:mx-0 lg:self-start lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
           <StepTracker
             items={STAGES.map((stage, index) => ({ id: stepId(index + 1), title: stage.short ?? stage.title }))}
             label="Where you are in the steps"
