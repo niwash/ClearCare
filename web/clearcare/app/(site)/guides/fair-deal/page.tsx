@@ -36,12 +36,9 @@ export const metadata = guideMetadata(guide);
 // exemption) is removed. The form says that income "may be assessed at a lower rate"; the HSE's page,
 // followed here, says it can be made exempt.
 //
-// The nursing home loan, checked again on 30 Nov 2026 (CCARE-325), against the HSE's loan, financial
-// assessment and 3-year cap pages and the form (pp. 26-29): the deadlines, the CPI, interest, deferral
-// and the cap are as written. Neither says who the contribution is paid to without the loan: that
-// comes from Citizens Information's Fair Deal page (private homes are paid directly; public and
-// voluntary homes through the HSE). No daily interest rate is given, as Revenue's published figure
-// dates from 2023.
+// The nursing home loan is no longer a section of its own (CCARE-336), after the experienced-user
+// interviews: its rules need a solicitor's or accountant's advice, so the section before How to Apply is
+// kept short: what the loan is, and to get a solicitor's or accountant's advice. The full section is in git history (CCARE-325).
 
 // Shown at the foot of the guide, so readers can see how current it is: the rules change, as the loan's
 // did on 5 September 2026. Update it whenever the guide is checked or changed.
@@ -58,7 +55,6 @@ const REFS = pageReferences([
   "hseAboutFairDeal",
   "hseApplicationForm",
   "hseFinancialAssessment",
-  "hseNursingHomeLoan",
   "hseCareNeeds",
   "hseFindingAHome",
   "cagSpecialReport110",
@@ -101,7 +97,7 @@ const SECTIONS = [
   {
     id: "nursing-home-loan",
     title: "The Nursing Home Loan",
-    description: "An optional loan for the part of your contribution linked to your home.",
+    description: "An optional loan. Get expert advice before you decide.",
   },
   {
     id: "how-to-apply",
@@ -564,118 +560,24 @@ export default function FairDealGuide() {
               you sell your home or any other asset<Cite reference={REFS.hseApplicationForm} at="p. 24" />.
             </li>
             <li>
-              <strong>If you have the nursing home loan,</strong> it then has to be repaid (see the next section)
+              <strong>If you have the nursing home loan,</strong> it then has to be repaid
               <Cite reference={REFS.hseApplicationForm} at="p. 27" />.
             </li>
           </ul>
+
         </GuideSection>
 
+        {/* Short, and only what the reader needs to know to get advice (CCARE-336): the experienced-user
+            interviews found the loan is for a solicitor or accountant to advise on, so the detail is theirs. */}
         <GuideSection id="nursing-home-loan">
-          {/* In points, each fact once (CCARE-325). Checked against the HSE's loan page and the form on 30 Nov
-              2026: where the money goes is set out first, as P2_10 asked whether it goes to the HSE or the
-              nursing home (Evaluation/User/Phase_2/participant_10.md). */}
           <p>
-            Some people cannot cover their full contribution from income alone, particularly if most of what they own is
-            their home. In that case, Fair Deal has an optional <strong>nursing home loan</strong>, officially called
-            Ancillary State Support<Cite reference={REFS.hseApplicationForm} at="p. 26" />.
+            Fair Deal has an optional nursing home loan, which you can ask for on the same application form<Cite reference={REFS.hseApplicationForm} at="p. 26" />. Whether it suits you, and
+            what it means for your home and your estate, depends on your own situation.
           </p>
-
-          <h3 className="font-heading text-lg font-semibold md:text-xl">Two ways to pay the part based on your home</h3>
           <p>
-            Part of your weekly contribution is worked out from your home or other property in the State (see the 3-year
-            cap above). You can pay that part in one of two ways:
+            <strong>Talk to a solicitor, accountant or financial advisor before you decide</strong> (see{" "}
+            <a href="#contacts">who to contact</a>).
           </p>
-          <ul className="grid gap-3 md:grid-cols-2">
-            <ListCard>
-              {/* Who it is paid to: Citizens Information's Fair Deal page, "Payment of your contribution"; the
-                  HSE's pages and the form don't say (CCARE-325). */}
-              <strong>Pay it yourself.</strong> You pay it each week with the rest of your contribution: to the nursing
-              home if it is private, or to the HSE if it is public or voluntary<Cite reference={REFS.ciFairDeal} />.
-              There is nothing to repay after you leave care or after your death.
-            </ListCard>
-            <ListCard>
-              <strong>Take the nursing home loan.</strong> The State pays this part of your contribution while you&apos;re
-              in care. It is repaid afterwards to the Revenue Commissioners, not to the HSE or the nursing home
-              <Cite reference={REFS.hseApplicationForm} at="p. 27" />.
-            </ListCard>
-          </ul>
-          <p>
-            Either way, <strong>your home is not handed over</strong>. With the loan, the HSE registers a charge on it,
-            which works like a mortgage, until the loan is repaid<Cite reference={REFS.hseApplicationForm} at="p. 26" />.
-          </p>
-
-          <h3 className="font-heading text-lg font-semibold md:text-xl">When it is repaid</h3>
-          <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-primary">
-            <li>
-              <strong>While you are in care:</strong> nothing is repaid, though you can choose to repay it early at any
-              time.
-            </li>
-            <li>
-              <strong>If the property is sold or transferred while you are in care:</strong> tell your local Nursing Homes
-              Support Office within 10 working days. The loan is due within 6 months of the sale or transfer.
-            </li>
-            <li>
-              <strong>After your death:</strong> within 18 months if the death is on or after 5 September 2026, or within
-              12 months if it was before that date
-              <Cite reference={REFS.hseNursingHomeLoan} />
-              {/* A semicolon between, as the second has a page: "12, 7, p. 27" would read as one. */}
-              <sup>; </sup>
-              <Cite reference={REFS.hseApplicationForm} at="p. 27" />. It is usually repaid from the estate, by the
-              person dealing with it.
-            </li>
-            <li>
-              <strong>Straight away</strong> if you or your spouse or partner declare bankruptcy, or if the application had
-              false information<Cite reference={REFS.hseApplicationForm} at="p. 27" />.
-            </li>
-          </ul>
-
-          <h3 className="font-heading text-lg font-semibold md:text-xl">How much is repaid</h3>
-          <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-primary">
-            <li>
-              <strong>Adjusted for inflation:</strong> the amount owed goes up or down with the Consumer Price Index (CPI)
-              until the day it is repaid<Cite reference={REFS.hseNursingHomeLoan} />.
-            </li>
-            <li>
-              {/* No daily rate: Revenue's published figure dates from 2023 (CCARE-325). */}
-              <strong>Interest only if it is late:</strong> if the deadline is missed, interest is charged from the date of
-              death, or from 6 months after a sale<Cite reference={REFS.hseNursingHomeLoan} />.
-            </li>
-            <li>
-              <strong>The 3-year cap applies</strong> to the loan on your family home, the money if you sell it, or a farm
-              or business with an approved successor<Cite reference={REFS.hseApplicationForm} at="p. 30" />: 7.5% of
-              the home&apos;s value a year, for at most 3 years, so 22.5% in all, or 11.25% for a couple. As the amount
-              follows the CPI, what is repaid can be slightly more. A loan on any other land or property has no cap and
-              keeps building for as long as you are in care.
-            </li>
-          </ul>
-
-          <Callout title="This is not a commercial bank loan" note>
-            There are no regular repayments while you are in care, and no interest unless it is repaid late. It is repaid
-            to the Revenue Commissioners, not to a bank.
-          </Callout>
-
-          <h3 className="font-heading text-lg font-semibold md:text-xl">Key things to know</h3>
-          <ul className="flex flex-col gap-3">
-            <Tick>
-              <strong>It is completely optional.</strong> You can pay that part of your contribution yourself instead.
-            </Tick>
-            <Tick>
-              <strong>Apply for it with Fair Deal if you can.</strong> You can also apply later, once you are in a nursing
-              home<Cite reference={REFS.hseApplicationForm} at="p. 26" />, but a loan applied for later is only paid from
-              its own approval date, and approval can take several months
-              <Cite reference={REFS.hseApplicationForm} at="p. 3" />.
-            </Tick>
-            <Tick>
-              <strong>Repaying can be put off (deferred)</strong> only if the loan is on your main home, and only for
-              someone who still lives there: your spouse or partner, or a &ldquo;connected person&rdquo;, such as a carer
-              who looked after you before you went into care, or your child under 21
-              <Cite reference={REFS.hseApplicationForm} at="p. 28" />. A connected person must have no other home and no
-              interest in any other property, and must have lived there for at least 3 years before the loan was applied
-              for<Cite reference={REFS.hseApplicationForm} at="p. 29" />. It isn&apos;t automatic: they apply to the
-              National Nursing Homes Support Office, and the amount keeps following the CPI while it is deferred
-              <Cite reference={REFS.hseNursingHomeLoan} />.
-            </Tick>
-          </ul>
         </GuideSection>
 
         <GuideSection id="how-to-apply">
@@ -704,8 +606,8 @@ export default function FairDealGuide() {
                   <Cite reference={REFS.dssBecomingRepresentative} />.
                 </li>
                 <li>
-                  <strong>The nursing home loan</strong> (see above) is asked for on the same form, if you want it. It is
-                  optional and not automatic.
+                  <strong>The nursing home loan</strong> is asked for on the same form, if you want it. It is optional
+                  and not automatic: get advice from a solicitor or accountant before you decide.
                 </li>
               </ul>
             </ApplyStep>
@@ -809,7 +711,8 @@ export default function FairDealGuide() {
             The <strong>family home is protected</strong> after three years in care.
           </RememberCard>
           <RememberCard>
-            The <strong>nursing home loan is optional</strong> and is not a commercial bank loan.
+            The <strong>nursing home loan is optional</strong>. Get advice from a solicitor or accountant before you
+            decide.
           </RememberCard>
           <RememberCard>
             If you need help filling in the forms, Citizens Information, ALONE, or a solicitor can all assist you.
@@ -923,15 +826,6 @@ function NotCovered({ children }: { children: ReactNode }) {
   return (
     <li className="flex items-start gap-2">
       <Mark kind="no" small />
-      <span>{children}</span>
-    </li>
-  );
-}
-
-function Tick({ children }: { children: ReactNode }) {
-  return (
-    <li className="flex items-start gap-3">
-      <Mark kind="yes" small />
       <span>{children}</span>
     </li>
   );
