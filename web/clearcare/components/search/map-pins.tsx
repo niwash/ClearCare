@@ -2,8 +2,9 @@
 
 // components/search/map-pins.tsx
 // What the search page's map draws (CCARE-229): a pin for a home, a cluster for homes too close to
-// draw apart, and a mark for the place the search measures from. They are the site's own, drawn in
-// its colours, so they follow its theme and its "Easier to read" design.
+// draw apart, and a mark for the place the search measures from. A home's map (home-map.tsx) draws
+// the same, and a mark for the home whose page it is on. They are the site's own, drawn in its
+// colours, so they follow its theme and its "Easier to read" design.
 //
 // Every home's pin is the same, and a cluster's colour is the pins': a colour, shape or label that
 // differed between homes would read as a judgment of them, and ClearCare doesn't rank homes. Only a
@@ -55,6 +56,26 @@ export function HomePin({ point, chosen, marked, onChoose }: { point: CentrePoin
         <Icon name="home" className={large ? "size-5" : "size-3.5"} />
       </span>
       {large && <span className={`${NAME} truncate`}>{point.centre_name}</span>}
+    </AdvancedMarker>
+  );
+}
+
+// The home whose page the map is on, drawn as a chosen pin is: larger, in front and named. It is not
+// a button, as it has no card to open: its record is the page around the map. It is not among the
+// clusters either, so it stays in view at any zoom.
+export function ThisHomePin({ point }: { point: CentrePoint }) {
+  return (
+    <AdvancedMarker
+      position={{ lat: point.latitude, lng: point.longitude }}
+      title={point.centre_name}
+      {...MIDDLE}
+      zIndex={2}
+      className="relative flex size-11 flex-col items-center justify-center"
+    >
+      <span className={`${DISC} size-10`}>
+        <Icon name="home" className="size-5" />
+      </span>
+      <span className={`${NAME} truncate`}>{point.centre_name}</span>
     </AdvancedMarker>
   );
 }

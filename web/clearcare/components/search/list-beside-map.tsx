@@ -4,7 +4,8 @@
 // The list of a search's results with the map beside it, on a wide screen (CCARE-230): what the two
 // tell each other, and where the map is drawn. The card pointed at in the list marks its pin on the
 // map, and the pin pressed on the map marks its card in the list. On a narrower screen the page shows
-// one or the other (view-switch.tsx), and nothing is marked.
+// one or the other (view-switch.tsx), and nothing is marked. On a home's page only the pointing is
+// shared: a home listed beside the map marks its pin (home-map.tsx, homes-nearby.tsx).
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type Dispatch, type ReactNode, type SetStateAction } from "react";
 
 import { GoogleMapsLoader } from "./google-places";
