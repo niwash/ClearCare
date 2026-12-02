@@ -28,8 +28,13 @@ export const metadata = guideMetadata(guide);
 // - The rates, the disregards, the 3-year cap, the appeal and re-application times, HSE Live's
 //   number and hours, and every link were as written here.
 // - The State Pension (Contributory) is 299.30 a week through 2026 and 309.30 from January 2027
-//   (Budget 2027, on gov.ie). The first example gives both years. The worked examples keep the
-//   2026 rate: move them to the 2027 one, and drop the 2026 figure, in January 2027.
+//   (Budget 2027, on gov.ie). The first example gives both years: drop the 2026 figure in January 2027.
+//
+// Fair Deal Assessment, checked on 2 Dec 2026 (CCARE-336), against the HSE's Financial assessment page
+// and the form (pp. 7-8, 20-22, 24-25): the worked examples are now the HSE's own, the form's
+// safeguards are added, and what no source says (how home rental income is counted without the
+// exemption) is removed. The form says that income "may be assessed at a lower rate"; the HSE's page,
+// followed here, says it can be made exempt.
 //
 // The nursing home loan, checked again on 30 Nov 2026 (CCARE-325), against the HSE's loan, financial
 // assessment and 3-year cap pages and the form (pp. 26-29): the deadlines, the CPI, interest, deferral
@@ -40,7 +45,7 @@ export const metadata = guideMetadata(guide);
 
 // Shown at the foot of the guide, so readers can see how current it is: the rules change, as the loan's
 // did on 5 September 2026. Update it whenever the guide is checked or changed.
-const LAST_UPDATED = { iso: "2026-11-30", label: "30 November 2026" };
+const LAST_UPDATED = { iso: "2026-12-02", label: "2 December 2026" };
 
 const HSE_OFFICES = "https://www2.hse.ie/services/schemes-allowances/fair-deal-scheme/contact/";
 
@@ -313,7 +318,7 @@ export default function FairDealGuide() {
                   <td className="px-4 py-3 align-top">
                     {/* Semibold, as the rates above it. */}
                     <span className="font-semibold">You can apply to have it made exempt entirely</span>
-                    <Cite reference={REFS.hseFinancialAssessment} />. If you don&apos;t, it is counted with your other income: 80% for a single person, 40% for a couple.
+                    <Cite reference={REFS.hseFinancialAssessment} />
                   </td>
                 </tr>
               </tbody>
@@ -323,8 +328,7 @@ export default function FairDealGuide() {
             For example: if you receive the State Pension (Contributory) of €299.30 per week in 2026
             <Cite reference={REFS.budget2026} />, about €239 of it goes toward your nursing home cost (
             <Calc>80% of €299.30</Calc>). From January 2027 the pension is €309.30 per week
-            <Cite reference={REFS.budget2027} />, so that becomes about €247 (<Calc>80% of €309.30</Calc>). The worked
-            examples below use the 2026 rate.
+            <Cite reference={REFS.budget2027} />, so that becomes about €247 (<Calc>80% of €309.30</Calc>).
           </p>
 
           {/* What counts, what doesn't, and how much of the rest goes toward the contribution, a point each
@@ -335,7 +339,7 @@ export default function FairDealGuide() {
             <li>
               <strong>What counts as an asset:</strong> cash savings, investments, and things such as property, land and
               business interests, whether in Ireland or abroad
-              <Cite reference={REFS.hseApplicationForm} at="p. 21" />.
+              <Cite reference={REFS.hseApplicationForm} at="pp. 21–22" />.
             </li>
             <li>
               <strong>The disregard:</strong> the first €36,000 of what you own (€72,000 for a couple) is not counted at
@@ -357,109 +361,131 @@ export default function FairDealGuide() {
             income.
           </p>
 
-          <Callout title="Your contribution is the same at every nursing home" note>
-            Once the HSE calculates your weekly contribution,{" "}
-            <strong>
-              that amount stays the same at any nursing home approved for Fair Deal (public, voluntary, or a private home
-              on the HSE&apos;s approved list).
-            </strong>{" "}
-            The HSE pays the difference between your contribution and what the nursing home charges<Cite reference={REFS.hseFindingAHome} />.
-          </Callout>
+          {/* The form's safeguards (pp. 24–25), added on 2 Dec 2026 (CCARE-336). */}
+          <h3 className="font-heading text-lg font-semibold md:text-xl">Safeguards</h3>
+          <p>
+            The financial assessment has safeguards built in<Cite reference={REFS.hseApplicationForm} at="pp. 24–25" />:
+          </p>
+          <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-primary">
+            <li>Nobody pays more than the actual cost of their care.</li>
+            <li>
+              You keep at least 20% of your income, or 20% of the maximum State Pension (Non-Contributory) if that is
+              more.
+            </li>
+            <li>
+              A spouse or partner still living at home keeps at least half of the couple&apos;s income, or the maximum
+              State Pension (Non-Contributory) if that is more.
+            </li>
+            <li>
+              If both of a couple go into nursing home care, each keeps at least 20% of their income, or 20% of the
+              maximum State Pension (Non-Contributory) if that is more.
+            </li>
+          </ul>
 
+          {/* The HSE's own worked examples, from its Financial assessment page, checked on 2 Dec 2026
+              (CCARE-336), in place of the three the guide had made up. Every sum checked: the HSE's Example 1
+              prints its after-3-years figure as €192.94, which its own 80% line (€192.24) contradicts, so
+              €192.24 is given here. */}
           <div className="flex flex-col gap-3">
-            <h3 className="font-heading text-lg font-semibold md:text-xl">Worked examples</h3>
-            <Example number={1} title="Single person" description="Mary: a State Pension, some savings and no home of her own">
+            <h3 className="font-heading text-lg font-semibold md:text-xl">
+              Worked examples<Cite reference={REFS.hseFinancialAssessment} />
+            </h3>
+            <Example title="Single person" description="Applicant A: an income, no savings and a home">
               <p>
-                Mary is a widow. Her State Pension is €299.30 per week and she has €20,000 in savings (below the €36,000
-                disregard). Mary does not own a home. She lives in rented accommodation, so no property is included in her
-                assessment.
+                Applicant A is single. They have an income of €240.30 per week, no savings and a home valued at
+                €200,000.
               </p>
               <ul className="flex list-disc flex-col gap-1 pl-5 tabular-nums">
                 <li>
-                  Income contribution: <Calc>80% of €299.30</Calc> is €239.44, about <strong>€239 per week</strong>
-                </li>
-                <li>Asset contribution: €0 (savings are below the disregard)</li>
-              </ul>
-              <Total>
-                <strong>Mary pays about €239 per week.</strong> If her nursing home costs €1,200 per week, the HSE pays
-                the remaining €961 or so.
-              </Total>
-            </Example>
-
-            <Example number={2} title="Couple" description="Tom and Anne: two pensions, savings and a home Anne still lives in">
-              <p>
-                Tom and Anne are married and have a combined weekly income of €598.60 (two State Pensions of €299.30). Tom moves into a
-                nursing home. They have €50,000 in savings between them (below the €72,000 couple disregard), and they
-                jointly own their family home, worth €300,000. Anne continues to live there.
-              </p>
-              <ul className="flex list-disc flex-col gap-1 pl-5 tabular-nums">
-                <li>
-                  Income contribution: <Calc>40% of €598.60</Calc> is €239.44, about <strong>€239 per week</strong>
+                  Income: <Calc>80% of €240.30</Calc> is €192.24 per week
                 </li>
                 <li>
-                  Asset contribution<Cite reference={REFS.hseFinancialAssessment} />:
+                  Home:
                   <Steps>
-                    <li>Savings and home together: €350,000</li>
-                    <li>Above the €72,000 couple disregard: €278,000</li>
-                    <li>3.75% of that each year: €10,425, about €200 per week, for up to 3 years</li>
+                    <li>Its value above the €36,000 disregard: €164,000</li>
+                    <li>7.5% of that each year: €12,300, or €236.54 per week</li>
                   </Steps>
                 </li>
               </ul>
-              <p>
-                The disregard comes off their savings first, then the home. The rate is 3.75% because they are a couple,
-                not because Anne still lives there. This amount can be deferred using the nursing home loan (see below)
-                while Anne continues to live in the home, so Tom and Anne don&apos;t have to pay it week to week.
-              </p>
               <Total>
-                <strong>
-                  Tom&apos;s weekly contribution is about €239, plus the €200 asset-related amount which can be deferred via
-                  the nursing home loan.
-                </strong>{" "}
-                The HSE pays the rest of the nursing home cost above that.
+                <strong>Applicant A pays €428.78 per week.</strong> If the nursing home charges €1,000 a week, the HSE pays the remaining €571.22.
               </Total>
+              <p>
+                <strong>After 3 years</strong> the home is no longer counted, so they pay €192.24 per week, from their
+                income alone. As they have no savings, they may use the nursing home loan for the part of their
+                contribution based on their home.
+              </p>
+            </Example>
+
+            <Example title="Single person with savings" description="Applicant B: an income, savings and a home">
+              <p>
+                Applicant B is single. They have an income of €400 per week, savings of €100,000 and a home valued at
+                €200,000.
+              </p>
+              <ul className="flex list-disc flex-col gap-1 pl-5 tabular-nums">
+                <li>
+                  Income: <Calc>80% of €400</Calc> is €320 per week
+                </li>
+                <li>
+                  Savings:
+                  <Steps>
+                    <li>Above the €36,000 disregard: €64,000</li>
+                    <li>7.5% of that each year: €4,800, or €92.31 per week</li>
+                  </Steps>
+                </li>
+                <li>
+                  Home:
+                  <Steps>
+                    <li>The disregard has been used on the savings, so the whole €200,000 counts</li>
+                    <li>7.5% of that each year: €15,000, or €288.46 per week</li>
+                  </Steps>
+                </li>
+              </ul>
+              <Total>
+                <strong>Applicant B pays €700.77 per week.</strong> If the nursing home charges €1,000 a week, the HSE pays the remaining €299.23.
+              </Total>
+              <p>
+                <strong>After 3 years</strong> the home is no longer counted, so they pay €412.31 per week, from their
+                income and savings. They may use the nursing home loan for the part based on their home.
+              </p>
+            </Example>
+
+            <Example title="Couple" description="Applicant C: married, with a combined income, savings and a home">
+              <p>
+                Applicant C is married. The couple have a combined income of €800 per week, savings of €100,000 and a home
+                valued at €200,000.
+              </p>
+              <ul className="flex list-disc flex-col gap-1 pl-5 tabular-nums">
+                <li>
+                  Income: <Calc>40% of €800</Calc> is €320 per week
+                </li>
+                <li>
+                  Savings:
+                  <Steps>
+                    <li>Above the €72,000 couple disregard: €28,000</li>
+                    <li>3.75% of that each year: €1,050, or €20.19 per week</li>
+                  </Steps>
+                </li>
+                <li>
+                  Home:
+                  <Steps>
+                    <li>The disregard has been used on the savings, so the whole €200,000 counts</li>
+                    <li>3.75% of that each year: €7,500, or €144.23 per week</li>
+                  </Steps>
+                </li>
+              </ul>
+              <Total>
+                <strong>Applicant C pays €484.42 per week.</strong> If the nursing home charges €1,000 a week, the HSE pays the remaining €515.58.
+              </Total>
+              <p>
+                <strong>After 3 years</strong> the home is no longer counted, so they pay €340.19 per week, from their
+                income and savings. They can apply for the nursing home loan at any stage.
+              </p>
               <p className="text-sm text-ink-muted">
-                Note: 40% (not 80%) is used for the couple&apos;s combined income because the HSE assesses each
-                person&apos;s share of the combined income at the single rate of 80%, which works out to 40% of the total<Cite reference={REFS.hseApplicationForm} at="p. 25" />.
-                This also applies to couples who have been living together as partners for at least 3 years, not just
-                married couples<Cite reference={REFS.hseApplicationForm} at="p. 25" />.
+                Note: half of a couple&apos;s combined income is assessed, at the single rate of 80%, which works out to
+                40% of the total. A couple is a married couple, or a couple who have lived together as partners for at
+                least 3 years<Cite reference={REFS.hseApplicationForm} at="p. 25" />.
               </p>
-            </Example>
-
-            <Example number={3} title="Renting out the family home" description="Brigid: single, with a home she rents out while in care">
-              <p>
-                Brigid is single and owns her family home, worth €300,000. She moves into a nursing home and decides to
-                rent it out for €800 per month (about €185 per week) rather than leave it empty. Her State Pension is
-                €299.30 per week.
-              </p>
-              <p>
-                Because Brigid is renting out her family home while in care, she can apply to have that rental income
-                made exempt from the financial assessment entirely<Cite reference={REFS.hseFinancialAssessment} />. If
-                she doesn&apos;t apply for the exemption, the rental income is instead treated as general income:
-              </p>
-              <ul className="flex list-disc flex-col gap-1 pl-5 tabular-nums">
-                <li>
-                  Pension contribution: <Calc>80% of €299.30</Calc> is €239.44, about €239 per week
-                </li>
-                <li>
-                  Rental income contribution (if not exempted): <Calc>80% of €185</Calc> is €148 per week, because Brigid is
-                  a single person (a couple&apos;s income, including rental income, is assessed at 40% instead)
-                </li>
-                <li>
-                  Home contribution, for up to three years under the 3-year cap (explained below):
-                  <Steps>
-                    <li>Her home&apos;s value above the €36,000 disregard: €264,000</li>
-                    <li>7.5% of that each year: €19,800, about €381 per week</li>
-                  </Steps>
-                </li>
-              </ul>
-              <Total>
-                <strong>
-                  Without the rental exemption, Brigid pays about €768 per week: €239 from her pension, €148 from the
-                  rent and €381 from her home.
-                </strong>{" "}
-                With the exemption, the rent isn&apos;t counted, so she pays about €620 per week. Either way, the €381
-                from her home can be deferred using the nursing home loan.
-              </Total>
             </Example>
           </div>
         </GuideSection>
@@ -950,12 +976,10 @@ function Callout({
 // follows, and opening it shows the working and the highlighted total. Closed to begin with, so
 // the three cases can be compared at a glance.
 function Example({
-  number,
   title,
   description,
   children,
 }: {
-  number: number;
   title: string;
   description: string;
   children: ReactNode;
@@ -963,14 +987,9 @@ function Example({
   return (
     <details className="group rounded-lg border border-line bg-surface open:border-primary">
       {/* A summary may hold a heading but no wrapping block, so its parts are its own grid items:
-          the heading (with the example's number) and description down the left, Show/Hide right. */}
+          the heading and description down the left, Show/Hide right. */}
       <summary className="grid cursor-pointer list-none grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 p-5 md:p-6 [&::-webkit-details-marker]:hidden">
-        <h3 className="col-start-1 flex flex-col gap-1 font-heading text-xl font-semibold">
-          <span className="font-sans text-sm uppercase tracking-wider text-primary adult:normal-case adult:tracking-normal">
-            Worked example {number}
-          </span>
-          {title}
-        </h3>
+        <h3 className="col-start-1 font-heading text-xl font-semibold">{title}</h3>
         <span className="col-start-1 text-ink-muted">{description}</span>
         <ShowHide className="col-start-2 row-span-2 row-start-1 print:hidden" />
       </summary>
