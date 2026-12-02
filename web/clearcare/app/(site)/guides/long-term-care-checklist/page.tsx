@@ -176,7 +176,7 @@ const STAGES: Stage[] = [
             of your assets (€72,000 for a couple) isn&apos;t counted. You always keep at least 20% of your income, or
             20% of the maximum State Pension (Non-Contributory) if that is more, and nobody pays more than the actual
             cost of their care.{" "}
-            <Link href="/guides/fair-deal#how-much-will-you-pay">How much you will pay →</Link>
+            <Link href="/guides/fair-deal#fair-deal-assessment">Fair Deal assessment →</Link>
           </>
         ),
       },

@@ -28,8 +28,9 @@ import { HomeCard } from "./map-card";
 import { ClusterPin, HomePin, PlacePin } from "./map-pins";
 import { MapUnavailable } from "./view-switch";
 
-// The space kept between the map's edges and what a first view or a card shows.
-const EDGE = 48;
+// The space kept between the map's edges and what a first view or a card shows. A home's map keeps
+// it too (home-map.tsx).
+export const EDGE = 48;
 // How far a card's foot stands above its home's point, in pixels: over the chosen pin, with room for
 // the card's pointer.
 const CARD_LIFT = 34;
@@ -89,20 +90,9 @@ export function ResultsMap({
   const opener = useRef<HTMLElement | null>(null);
   const townBoundary = landmark && townBoundaryFile(landmark.place);
 
-  // Maps JavaScript didn't load, as when a browser blocks it, or Google refused the key, as it does
-  // on an address the key isn't limited to. Google reports a refusal by calling this global, and
-  // would otherwise draw its own error box where the map goes.
-  const failed = useApiLoadingStatus() === APILoadingStatus.FAILED;
-  const [refused, setRefused] = useState(false);
-  useEffect(() => {
-    const page = window as Window & { gm_authFailure?: () => void };
-    page.gm_authFailure = () => setRefused(true);
-    return () => {
-      delete page.gm_authFailure;
-    };
-  }, []);
+  const failed = useMapFailed();
 
-  if (failed || refused) return <MapUnavailable listHref={listHref} listBeside />;
+  if (failed) return <MapUnavailable listHref={listHref} listBeside />;
 
   function close() {
     choose(null);
@@ -194,8 +184,25 @@ export function ResultsMap({
   );
 }
 
-// Everything drawn on the map, which needs the map to be there.
-function Marks({
+// Maps JavaScript didn't load, as when a browser blocks it, or Google refused the key, as it does
+// on an address the key isn't limited to. Google reports a refusal by calling this global, and
+// would otherwise draw its own error box where the map goes.
+export function useMapFailed() {
+  const failed = useApiLoadingStatus() === APILoadingStatus.FAILED;
+  const [refused, setRefused] = useState(false);
+  useEffect(() => {
+    const page = window as Window & { gm_authFailure?: () => void };
+    page.gm_authFailure = () => setRefused(true);
+    return () => {
+      delete page.gm_authFailure;
+    };
+  }, []);
+  return failed || refused;
+}
+
+// Everything drawn on the map, which needs the map to be there. A home's map draws the same, with
+// no place to measure from (home-map.tsx).
+export function Marks({
   points,
   from,
   place,
