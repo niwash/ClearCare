@@ -40,8 +40,10 @@ class CentreSearchRepository {
   // single spaces, so a word cannot act as a LIKE wildcard, and input with no words left is
   // ignored. A full Eircode has all seven characters, so as a prefix it matches only itself.
   // care_type, facility and activity need every name given; every array contains the empty one, so
-  // a list that was not given matches every centre. room_type needs any name given, and is applied
-  // last because its facets count from the centres that match everything else.
+  // a list that was not given matches every centre. within_m needs the centre's point to be no
+  // further than that from near, measured as DISTANCE_M measures, so a centre without a point never
+  // matches it (CCARE-342). room_type needs any name given, and is applied last because its facets
+  // count from the centres that match everything else.
   private static final String MATCHING =
       """
       WITH centre_summary AS (
@@ -107,6 +109,12 @@ class CentreSearchRepository {
               AND care_types @> CAST(:care_types AS text[])
               AND facilities @> CAST(:facilities AS text[])
               AND activities @> CAST(:activities AS text[])
+              AND (:within_m IS NULL OR EXISTS (
+                  SELECT FROM clearcare.centre_point
+                  WHERE centre_point.centre_id = centre_summary.centre_id
+                      AND ST_DWithin(centre_point.point,
+                          CAST(ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326) AS geography),
+                          :within_m)))
       ),
       matching AS (
           SELECT * FROM matching_other_than_room_type
@@ -492,6 +500,10 @@ class CentreSearchRepository {
         .addValue("room_type_names", itemNames.roomTypes().toArray(String[]::new))
         .addValue("latitude", near == null ? null : near.latitude(), Types.DOUBLE)
         .addValue("longitude", near == null ? null : near.longitude(), Types.DOUBLE)
+        .addValue(
+            "within_m",
+            parameters.withinKm() == null ? null : parameters.withinKm() * 1000.0,
+            Types.DOUBLE)
         .addValue("limit", parameters.pageSize())
         .addValue("offset", (long) (parameters.page() - 1) * parameters.pageSize());
   }
