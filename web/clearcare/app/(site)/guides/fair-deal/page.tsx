@@ -120,6 +120,10 @@ const SECTIONS = [
 
 type SectionId = (typeof SECTIONS)[number]["id"];
 
+// Ids sections once had, and the section each now is, so old links still open it (CCARE-336): How
+// much will you pay? became Fair Deal assessment. Links on the site use the new id.
+const OLD_IDS: Readonly<Record<string, SectionId>> = { "how-much-will-you-pay": "fair-deal-assessment" };
+
 // As the scheme defines care: bed and board, nursing and personal care, laundry, and basic aids and
 // appliances for daily living. Checked on 2 Dec 2026 (CCARE-336) against the C&AG's Figure 2.3 (p. 25),
 // which is cited, and NHI's charges guide (p. 3). What isn't covered follows the HSE's About page, with
@@ -253,10 +257,11 @@ export default function FairDealGuide() {
             label="Sections of the guide"
             noun="Section"
             coloured={false}
+            readFrom="top"
           />
         </div>
       <div className="flex flex-col gap-3">
-        <SectionAccordion />
+        <SectionAccordion aliases={OLD_IDS} />
 
         <GuideSection id="what-is-fair-deal">
           {/* The HSE's words, from its About the Fair Deal scheme page (CCARE-336), checked 2 Dec 2026: the
