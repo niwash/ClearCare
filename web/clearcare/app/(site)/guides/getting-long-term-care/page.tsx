@@ -56,7 +56,7 @@ const STEPS: ProcessStep[] = [
     icon: "cost",
     detail:
       "The HSE looks at your income and what you own, and works out what you will pay each week towards your care. The HSE pays the rest of the nursing home's fee.",
-    links: [{ href: "/guides/fair-deal#fair-deal-assessment", label: "How much you will pay" }],
+    links: [{ href: "/guides/fair-deal#fair-deal-assessment", label: "Fair Deal assessment" }],
   },
   {
     title: "Search, compare and visit homes",
