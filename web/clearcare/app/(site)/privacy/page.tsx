@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 const RESEARCH_RETENTION =
   "Research copies of the AI service's answers are kept for the duration of the project and deleted when it ends.";
 const SURVEY_RETENTION = "We keep the answers for the duration of the project and delete them when it ends.";
-const LAST_UPDATED = "20 November 2026";
+const LAST_UPDATED = "2 December 2026";
 
 export default function PrivacyPage() {
   return (
@@ -77,16 +77,26 @@ export default function PrivacyPage() {
               <a href="https://policies.google.com/privacy">Google&apos;s privacy policy</a> covers what it does
               with these requests.
             </li>
-            {/* A home's photo (CCARE-209, components/centre/centre-photo.tsx): the Places UI Kit is
-                not loaded until the visitor presses "Show photos", and the agreement lasts the visit
-                (sessionStorage, key "photos-agreed"). The request carries their IP address as any
-                request does, and the photo comes from Google into their browser; nothing of Google's
-                is stored on our servers (ADR-0030). Measured on 11 Nov 2026. */}
+            {/* A home's page (CCARE-337, components/centre/home-map.tsx): Google's Maps JavaScript loads with the
+                overview, for the map above the facts, with nothing pressed, and asks Google for the
+                map's pictures as it is moved. The homes' positions come from ClearCare's API through the
+                site's server (ADR-0029) and are drawn in the browser. The home's photo (CCARE-209,
+                components/centre/centre-photo.tsx) is Google's Places UI Kit, whose library is not loaded
+                until the visitor presses "Photos" on the map. Where there is no map (the start page's
+                example home, and a home's page on a deployment that can't draw one), the frame waits
+                for "Show photos" instead, and that agreement lasts the visit (sessionStorage, key
+                "photos-agreed"). The photo comes from Google into the visitor's browser; nothing of
+                Google's is stored on our servers (ADR-0030).
+                Measured on 2 Dec 2026 in headless Chrome with an empty profile, on a local run of a
+                home's overview opened 1440px and 390px wide with nothing pressed: requests went to
+                maps.googleapis.com, maps.gstatic.com, fonts.googleapis.com and fonts.gstatic.com, and
+                Google's scripts set nothing in cookies, localStorage or sessionStorage. */}
             <li>
-              A home&apos;s page can show photos of it from Google. They load only when you press
-              &ldquo;Show photos&rdquo;: that request carries your IP address, like any request your browser
-              makes, and the photos come from Google straight to your browser rather than through our servers.
-              If you don&apos;t press it, nothing goes to Google.{" "}
+              A home&apos;s page shows a map from Google, which loads when you open the page. Like any request
+              your browser makes, this carries your IP address. The nursing homes&apos; positions on the map come
+              from ClearCare, not from you. The page can also show photos of the home from Google. They load only
+              when you press &ldquo;Photos&rdquo; on the map, or &ldquo;Show photos&rdquo; where there is no map,
+              and come from Google straight to your browser rather than through our servers.{" "}
               <a href="https://policies.google.com/privacy">Google&apos;s privacy policy</a> covers what it
               does with these requests.
             </li>
@@ -294,7 +304,8 @@ export default function PrivacyPage() {
               pipeline/src/clearcare_pipeline/outcome_pilot.py) and OpenAI (extractor.py with --provider
               openai, and the amenities loaded before CCARE-198), the last three in the US, and Google (the
               search box's place suggestions, components/search/google-places.tsx, since CCARE-229 the search
-              page's map, components/search/results-map.tsx, and the photos on a home's page,
+              page's map, components/search/results-map.tsx, the map on a home's page,
+              components/centre/home-map.tsx, and the photos on a home's page,
               components/centre/centre-photo.tsx), which may handle these requests
               outside the EU. The pipeline's geocoding (ADR-0027) sends Google only the centres' register
               addresses, which name no visitor. Cloudflare only holds DNS records, so it sees no visits.
@@ -302,8 +313,8 @@ export default function PrivacyPage() {
           <PrivacySubheading>Who handles it</PrivacySubheading>
           <p>
             Service providers handle data for us: hosting providers run the site and store its data in the EU, AI
-            services read the reports, a maps service suggests places as you type in the search, draws the map on
-            the search page and shows the photos on a home&apos;s page, and an email service delivers the alerts,
+            services read the reports, a maps service suggests places as you type in the search, draws the maps on
+            the search page and on a home&apos;s page and shows the home&apos;s photos, and an email service delivers the alerts,
             from the same EU region. Some of these providers are in the United States, where data is protected by
             the safeguards EU law requires, such as the EU&ndash;US Data Privacy Framework or the European
             Commission&apos;s standard contractual clauses. Email us for a copy of these safeguards.

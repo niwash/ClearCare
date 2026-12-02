@@ -14,7 +14,11 @@
 // the placeholder of the same size, so the layout never jumps and a family is never shown an empty
 // frame. Only the photo and Google's attribution are shown: the page says the home's name, address
 // and the rest itself, and repeating them inside Google's card would say everything twice.
-import { APIProvider } from "@vis.gl/react-google-maps";
+//
+// A home's page with a map has no note and no button here: the photo is opened from the map's
+// Photos button, in the same frame (GooglePhotoFrame, home-map.tsx), as the page has already loaded
+// Google for the map.
+import { APILoadingStatus, APIProvider, useApiLoadingStatus, useMapsLibrary } from "@vis.gl/react-google-maps";
 import {
   useCallback,
   useEffect,
@@ -25,10 +29,6 @@ import {
 
 import { primaryButtonClass } from "@/components/ui/classes";
 import { Icon } from "@/components/ui/icons";
-
-// Module constant, so the loader's props keep their identity between renders: APIProvider reloads
-// its libraries whenever they change. The Places library is what defines the UI Kit's elements.
-const LIBRARIES = ["places"];
 
 // The room a photo takes: 4:3 on its own, or the free height beside the details on wide screens
 // (CCARE-212). The frame crops, so a real photo and the placeholder take the same room.
@@ -91,29 +91,15 @@ export function CentrePhoto({
   apiKey: string | null;
   className?: string;
 }) {
-  // Until the photo has loaded the placeholder is what shows; a refusal keeps it for good.
   const agreed = useSyncExternalStore(
     subscribeToAgreement,
     agreementNow,
     agreementOnServer,
   );
-  const [loaded, setLoaded] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const fail = useCallback(() => setFailed(true), []);
-  const ready = useCallback(() => setLoaded(true), []);
   const agree = useCallback(() => {
     rememberAgreement();
     window.dispatchEvent(new Event(AGREED_EVENT));
   }, []);
-
-  // A refused key does not always raise an event, so a photo that hasn't arrived after a while is
-  // taken as none: the frame says so rather than saying it is still checking for good.
-  const asking = Boolean(placeId && apiKey && agreed && !loaded && !failed);
-  useEffect(() => {
-    if (!asking) return;
-    const timer = setTimeout(fail, GIVE_UP_AFTER);
-    return () => clearTimeout(timer);
-  }, [asking, fail]);
 
   if (!placeId || !apiKey) {
     return <Placeholder className={`${FRAME} ${className}`} />;
@@ -122,23 +108,42 @@ export function CentrePhoto({
     return <Consent className={`${FRAME} ${className}`} onAgree={agree} />;
   }
   return (
-    <div className={`${FRAME} ${className} relative`}>
+    <APIProvider apiKey={apiKey} authReferrerPolicy="origin" solutionChannel="">
+      <GooglePhotoFrame placeId={placeId} className={`${FRAME} ${className}`} />
+    </APIProvider>
+  );
+}
+
+// Google's photo of the home in a frame, inside a loader of Google's (APIProvider): CentrePhoto's
+// own, or the home's map's (home-map.tsx). Until the photo has loaded the placeholder is what shows;
+// a refusal keeps it for good.
+export function GooglePhotoFrame({ placeId, className }: { placeId: string; className: string }) {
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const fail = useCallback(() => setFailed(true), []);
+  const ready = useCallback(() => setLoaded(true), []);
+  // Or Google's script itself didn't load.
+  const none = useApiLoadingStatus() === APILoadingStatus.FAILED || failed;
+
+  // A refused key does not always raise an event, so a photo that hasn't arrived after a while is
+  // taken as none: the frame says so rather than saying it is still checking for good.
+  const asking = !loaded && !none;
+  useEffect(() => {
+    if (!asking) return;
+    const timer = setTimeout(fail, GIVE_UP_AFTER);
+    return () => clearTimeout(timer);
+  }, [asking, fail]);
+
+  return (
+    <div className={`${className} relative`}>
       {/* While Google is asked, the frame says so; "no photo" only once it has failed (CCARE-258). */}
-      {!loaded && <Placeholder className="absolute inset-0" checking={!failed} />}
+      {!loaded && <Placeholder className="absolute inset-0" checking={!none} />}
       {/* Kept mounted while it loads, so it can report both success and failure; hidden until it
           has something to show. A refused key does not always raise an event, so waiting for
           gmp-load rather than for an error is what keeps the frame from going empty. */}
-      {!failed && (
+      {!none && (
         <div className={loaded ? "h-full w-full" : "h-full w-full opacity-0"}>
-          <APIProvider
-            apiKey={apiKey}
-            libraries={LIBRARIES}
-            authReferrerPolicy="origin"
-            solutionChannel=""
-            onError={fail}
-          >
-            <GooglePhoto placeId={placeId} onError={fail} onLoad={ready} />
-          </APIProvider>
+          <GooglePhoto placeId={placeId} onError={fail} onLoad={ready} />
         </div>
       )}
     </div>
@@ -178,7 +183,8 @@ function Consent({
 }
 
 // Google's photo, once there is a listing to ask for. The element asks for the place itself; the
-// key and the library were loaded by the provider above it.
+// key was loaded by the provider above it. Google's places library, which defines the element, is
+// fetched when this first renders, and not before: on the map's page, that is when Photos is pressed.
 function GooglePhoto({
   placeId,
   onError,
@@ -188,6 +194,7 @@ function GooglePhoto({
   onError: () => void;
   onLoad: () => void;
 }) {
+  const places = useMapsLibrary("places");
   const element = useRef<google.maps.places.PlaceDetailsElement | null>(null);
 
   // Google reports on the element rather than throwing.
@@ -200,8 +207,9 @@ function GooglePhoto({
       widget.removeEventListener("gmp-requesterror", onError);
       widget.removeEventListener("gmp-load", onLoad);
     };
-  }, [onError, onLoad]);
+  }, [places, onError, onLoad]);
 
+  if (!places) return null;
   return (
     <gmp-place-details ref={element} className="centre-photo">
       <gmp-place-details-place-request place={placeId} />
