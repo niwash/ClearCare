@@ -61,7 +61,6 @@ const REFS = pageReferences([
   "dailWrittenAnswer2024",
   "budget2026",
   "budget2027",
-  "nhiChargesGuide",
   "ciPublicHealthServices",
   "ciFairDeal",
   "dssBecomingRepresentative",
@@ -83,7 +82,7 @@ const SECTIONS = [
   {
     id: "what-does-fair-deal-cover",
     title: "What Does Fair Deal Cover?",
-    description: "What the scheme pays for, and the extras you pay for yourself.",
+    description: "What the scheme pays for and the extras you pay for.",
   },
   {
     id: "how-much-will-you-pay",
@@ -115,7 +114,9 @@ const SECTIONS = [
 type SectionId = (typeof SECTIONS)[number]["id"];
 
 // As the scheme defines care: bed and board, nursing and personal care, laundry, and basic aids and
-// appliances for daily living.
+// appliances for daily living. Checked on 2 Dec 2026 (CCARE-336) against the C&AG's Figure 2.3 (p. 25),
+// which is cited, and NHI's charges guide (p. 3). What isn't covered follows the HSE's About page, with
+// dry cleaning, toiletries and newspapers from Figure 2.3; no source names clothing or outings.
 const COVERED = [
   "Your room and bed",
   "All your meals",
@@ -246,7 +247,9 @@ export default function FairDealGuide() {
           <div className="grid gap-4 md:grid-cols-2">
             <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5">
               <h3 className="font-semibold md:text-lg">Covered</h3>
-              <p>Main costs such as:</p>
+              <p>
+                Main costs such as<Cite reference={REFS.cagSpecialReport110} at="p. 25" />:
+              </p>
               <ul className="flex flex-col gap-2">
                 {COVERED.map((item) => (
                   <li key={item} className="flex items-start gap-2">
@@ -258,21 +261,21 @@ export default function FairDealGuide() {
             </div>
             <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5">
               <h3 className="font-semibold md:text-lg">Not Covered</h3>
-              <p>Extras beyond standard care such as:</p>
+              <p>
+                Extras beyond standard care such as<Cite reference={REFS.hseAboutFairDeal} />:
+              </p>
               <ul className="flex flex-col gap-2">
                 <NotCovered>Hairdressing</NotCovered>
-                <NotCovered>
-                  Therapies such as physiotherapy or occupational therapy<Cite reference={REFS.cagSpecialReport110} />
-                </NotCovered>
-                <NotCovered>Social activities or outings charged by the home</NotCovered>
-                <NotCovered>Personal items such as clothing, toiletries, or newspapers</NotCovered>
+                <NotCovered>Therapies</NotCovered>
+                <NotCovered>Social programmes and activities</NotCovered>
+                <NotCovered>Personal items such as dry cleaning, toiletries, or newspapers</NotCovered>
                 <NotCovered>Short-term care like respite stays or day care</NotCovered>
               </ul>
             </div>
           </div>
           <p>
             Always ask the nursing home to give you a written list of what extra charges may apply. These will be set out
-            in your contract with them<Cite reference={REFS.nhiChargesGuide} />.
+            in your contract with them<Cite reference={REFS.hseAboutFairDeal} />.
           </p>
         </GuideSection>
 
