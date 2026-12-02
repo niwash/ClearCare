@@ -25,6 +25,7 @@ import { filtersClearedHref, leavesHomesOut, searchHref, type PageSearch } from 
 import { savedSearchFrom } from "@/lib/preferences";
 import { ANY_COUNTY, COUNTIES, type Facets } from "@/lib/search";
 import { needsLookup, settleBox, typedText, withoutDistance, type PendingPick } from "@/lib/search-box";
+import { WITHIN_CHOICES } from "@/lib/search-distance";
 import {
   CARE_GROUPS,
   filterCount,
@@ -44,9 +45,9 @@ import { useEffect, useEffectEvent, useId, useRef, useState, useTransition, type
 
 // view is not a filter, but it is in the page address with them, so the draft carries it and a new
 // search keeps the list or the map the visitor was on.
-type FilterState = Pick<PageSearch, "name" | "place" | "near" | "county" | "selection" | "sort" | "view">;
+type FilterState = Pick<PageSearch, "name" | "place" | "near" | "within" | "county" | "selection" | "sort" | "view">;
 
-const EMPTY: FilterState = { name: "", place: "", near: "", county: "", selection: NO_FILTERS, sort: "name", view: "list" };
+const EMPTY: FilterState = { name: "", place: "", near: "", within: "", county: "", selection: NO_FILTERS, sort: "name", view: "list" };
 // How long after the last change its counts are asked for.
 const PAUSE = 250;
 // How long Search waits for the homes' names and for Google to settle the box's text before
@@ -62,6 +63,7 @@ export function SearchFilters({
   facets,
   total,
   sortShown,
+  distanceShown,
   besideMap,
   initialSaved,
   arrivedWith,
@@ -70,6 +72,9 @@ export function SearchFilters({
   facets: Facets | null;
   total: number | null; // null before anything is searched for
   sortShown: boolean;
+  // The distance from the place that the list is cut to, chosen or the page's own, for its select
+  // beside the order (CCARE-342); null without a place.
+  distanceShown: string | null;
   besideMap: boolean; // the results have the map beside the list on a wide screen, and the bar their width
   // What the page read from the account on the server (ADR-0025): whether there is a saved search,
   // and whether one could be read at all. Handed down rather than fetched here, so a visitor with no
@@ -377,12 +382,14 @@ export function SearchFilters({
           {draft.name && <input type="hidden" name="name" value={draft.name} />}
           {draft.place && <input type="hidden" name="place" value={draft.place} />}
           {draft.near && <input type="hidden" name="near" value={draft.near} />}
+          {draft.within && <input type="hidden" name="within" value={draft.within} />}
           <input type="hidden" name="scripts" value="off" />
         </div>
       </form>
 
-      {/* Below md: Filters and the order under the box, kept at the top while the results scroll. */}
-      <div className="sticky top-(--header-offset) z-20 -mx-4 -mt-6 flex gap-2 border-b border-line bg-surface px-4 py-3 md:hidden">
+      {/* Below md: Filters and the order under the box, kept at the top while the results scroll, and
+          the distance under the order, as the bar has no room for a third control beside them. */}
+      <div className="sticky top-(--header-offset) z-20 -mx-4 -mt-6 flex flex-wrap gap-2 border-b border-line bg-surface px-4 py-3 md:hidden">
         <button
           type="button"
           onClick={openSheet}
@@ -401,6 +408,11 @@ export function SearchFilters({
           )}
         </button>
         {sortShown && <SortSelect search={search} compact />}
+        {sortShown && distanceShown && (
+          <div className="flex basis-full justify-end">
+            <DistanceSelect search={search} shown={distanceShown} compact />
+          </div>
+        )}
       </div>
 
       <dialog
@@ -416,10 +428,10 @@ export function SearchFilters({
               <h2 id="sheet-h" className="flex-1 text-xl font-bold">
                 Filters
               </h2>
-              {/* Of what the sheet holds: the box and its text are in the bar. */}
+              {/* Of what the sheet holds, and the distance: the box and its text are in the bar. */}
               <button
                 type="button"
-                onClick={() => setDraft({ ...draft, county: "", selection: NO_FILTERS })}
+                onClick={() => setDraft({ ...draft, county: "", selection: NO_FILTERS, within: "" })}
                 className="min-h-11 px-2.5 text-[15px] text-primary underline"
               >
                 Clear all
@@ -854,6 +866,35 @@ export function SortSelect({ search, compact = false }: { search: FilterState; c
           {SORTS.filter((option) => option.value !== "distance" || search.near).map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
+            </option>
+          ))}
+        </select>
+      </SelectFrame>
+    </div>
+  );
+}
+
+// How far from the place the list goes (CCARE-342), in the order's style and beside it. Choosing a
+// distance keeps the place, the filters and the order, and goes to the first page. shown: the one in
+// use, chosen or the page's own. compact: the phones' bar.
+export function DistanceSelect({ search, shown, compact = false }: { search: FilterState; shown: string; compact?: boolean }) {
+  const router = useRouter();
+  const id = useId();
+  return (
+    <div className="flex items-center gap-2">
+      <label htmlFor={id} className="sr-only">
+        Distance
+      </label>
+      <SelectFrame>
+        <select
+          id={id}
+          value={shown}
+          onChange={(event) => router.push(searchHref({ ...search, within: event.target.value }), { scroll: false })}
+          className={`${textInputClass} ${selectClass} ${compact ? "rounded-full font-semibold" : ""}`}
+        >
+          {WITHIN_CHOICES.map((choice) => (
+            <option key={choice.value} value={choice.value}>
+              {choice.label}
             </option>
           ))}
         </select>

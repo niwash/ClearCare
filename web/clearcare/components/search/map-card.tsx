@@ -15,17 +15,17 @@ export function HomeCard({
   point,
   onClose,
   pointed = false,
-  from,
+  fromLandmark = false,
   ref,
 }: {
   point: CentrePoint;
   onClose: () => void;
   pointed?: boolean; // it stands over its pin, and points down at it
-  from?: string; // the landmark the distance is from, named as the result cards name it
+  fromLandmark?: boolean; // a town's search, measured from its landmark, worded as the result cards word it
   ref?: Ref<HTMLDivElement>;
 }) {
   const heading = useId();
-  const distance = distanceText(point.distance_m, from);
+  const distance = distanceText(point.distance_m, fromLandmark);
 
   return (
     // It takes the keyboard's focus when it opens (results-map.tsx), so it can hold it without being

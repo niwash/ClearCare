@@ -8,6 +8,7 @@
 // (lib/search.ts); before that, the card has the name, place and size.
 import { JudgementIcon } from "@/components/centre/judgement-icon";
 import { SaveButton } from "@/components/compare/save-button";
+import { Icon } from "@/components/ui/icons";
 import { formatDate, formatWeeklyPrice, type Judgement } from "@/lib/centres";
 import { distanceText } from "@/lib/near";
 import type { CentreSummary, InspectionJudgements } from "@/lib/search";
@@ -19,13 +20,14 @@ import { homePath } from "@/lib/home-address";
 interface CardResultProps {
   centre: CentreSummary;
   selection: FilterSelection;
-  // The landmark a town's search measures from, so the distance names it (CCARE-329).
-  from?: string;
+  // A town's search, measured from its landmark's own point: the distance is to a tenth of a
+  // kilometre, by the pin (CCARE-342).
+  fromLandmark?: boolean;
 }
 
-export function CardResult({ centre, selection, from }: CardResultProps) {
+export function CardResult({ centre, selection, fromLandmark = false }: CardResultProps) {
   const href = homePath(centre);
-  const distance = distanceText(centre.distance_m, from);
+  const distance = distanceText(centre.distance_m, fromLandmark);
   const ticks = matchedLabels(selection, centre.amenities);
   const inspection = centre.latest_inspection;
   // The price's column only for a home in the scheme, and the inspection's for one with a report.
@@ -51,7 +53,12 @@ export function CardResult({ centre, selection, from }: CardResultProps) {
               <span className="block">{centre.maximum_occupancy} residents</span>
             )}
           </p>
-          {distance && <p className="mt-1 text-sm font-semibold text-ink">{distance}</p>}
+          {distance && (
+            <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-ink">
+              {fromLandmark && <Icon name="address" />}
+              {distance}
+            </p>
+          )}
         </div>
         <SaveButton
           home={{

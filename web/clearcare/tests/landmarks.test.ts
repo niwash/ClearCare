@@ -7,7 +7,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { LANDMARKS, landmarkNamed, searchLandmark } from "../lib/landmarks.ts";
+import { apiNear, LANDMARKS, landmarkNamed, searchLandmark } from "../lib/landmarks.ts";
+import { nearFrom } from "../lib/near.ts";
 
 // The research's rows: a table under a heading for each county, in a file for each province.
 function research() {
@@ -86,4 +87,20 @@ test("any other search is from no landmark", () => {
   assert.equal(searchLandmark({ place: "Dublin City, County Dublin", near: "53.36,-6.32" }), null);
   // A town's name with no point: text that was searched as an address.
   assert.equal(searchLandmark({ place: "Dublin", near: "" }), null);
+});
+
+test("a town's search goes to the API from the landmark's own point, which GET /centres takes as it is", () => {
+  // At most seven decimals each (SearchNear, api/openapi.yaml).
+  const takes = /^-?\d{1,3}(\.\d{1,7})?,-?\d{1,3}(\.\d{1,7})?$/;
+  for (const landmark of LANDMARKS) {
+    const near = apiNear({ place: landmark.place, near: nearFrom(landmark.latitude, landmark.longitude) });
+    assert.equal(near, `${landmark.latitude},${landmark.longitude}`, landmark.place);
+    assert.match(near, takes, landmark.place);
+  }
+});
+
+test("any other search goes to the API from its point as the page address holds it, rounded", () => {
+  assert.equal(apiNear({ place: "Rathmines, Dublin", near: "53.32,-6.27" }), "53.32,-6.27");
+  assert.equal(apiNear({ place: "", near: "53.35,-6.26" }), "53.35,-6.26");
+  assert.equal(apiNear({ place: "Dublin", near: "" }), "");
 });

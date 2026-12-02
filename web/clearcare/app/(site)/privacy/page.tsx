@@ -103,8 +103,8 @@ export default function PrivacyPage() {
 
             {/* "Use my location" and, before a search on a wide screen, "Homes near me" (askLocation): the browser's Geolocation API, asked only on the click; nearFrom
                 (lib/near.ts) rounds the point to two decimals before it goes into the search, and the
-                API refuses anything finer (api/openapi.yaml, near). It isn't sent to Google, though the
-                map of the results opens around it (the next item but one). */}
+                page address holds only that (readNear). It isn't sent to Google, though the map of the
+                results opens around it (the next item but one). */}
             <li>
               &ldquo;Use my location&rdquo; and &ldquo;Homes near me&rdquo; ask your browser where you are, only when you press
               one of them. The page rounds
@@ -114,12 +114,19 @@ export default function PrivacyPage() {
             {/* place and near are in the page address (lib/page-search.ts), so they are in the history
                 and in shared links, and in the last search (components/search/last-search.tsx), which
                 keeps them on purpose. Only near is rounded (lib/near.ts); place is the box's text as typed
-                or picked. Neither goes into a saved search (lib/preferences.ts). */}
+                or picked. Neither goes into a saved search (lib/preferences.ts), nor does the distance
+                chosen from the place (within, CCARE-342). A town's search is measured from its
+                landmark (lib/landmarks.ts, CCARE-322): the page address still holds the rounded point,
+                and the site's server sends the API the landmark's own point in its place (apiNear,
+                CCARE-342), so the exact point comes from ClearCare's table, never from the visitor.
+                Checked against the code on 2 Dec 2026, after CCARE-342. */}
             <li>
               The place you search from is in the page address, so it stays in your browser&apos;s history and in
               any link you share. It&apos;s also in your last search on this visit, which your browser keeps until
-              you close the tab. Only the point we measure distances from is rounded to about 1 km: the name in the
-              box stays as you typed or picked it, and a full Eircode there is an exact address.
+              you close the tab. A search from a town measures distances from the town&apos;s landmark, which is
+              ClearCare&apos;s own point, not yours. Your location, and the point of a place you type or pick, are
+              still rounded to about 1 km before they leave the page: the name in the box stays as you typed or
+              picked it, and a full Eircode there is an exact address.
             </li>
             {/* The search page's map (CCARE-229, components/search/results-map.tsx). Google's Maps
                 JavaScript loads for it in three cases, the first two without anything being pressed:
