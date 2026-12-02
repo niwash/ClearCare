@@ -9,6 +9,9 @@ import { AlertStrip } from "@/components/alerts/alert-strip";
 import { RecordPrintButton } from "@/components/centre/record-print";
 import { CentreAmenitiesSection } from "@/components/centre/centre-amenities";
 import { CentrePhoto } from "@/components/centre/centre-photo";
+import { HomeMap } from "@/components/centre/home-map";
+import { HomesNearby } from "@/components/centre/homes-nearby";
+import { ListBesideMap } from "@/components/search/list-beside-map";
 import { ExtraConditions } from "@/components/centre/extra-conditions";
 import { RecentChanges } from "@/components/centre/recent-changes";
 import { sectionHeadingClass } from "@/components/centre/section-icon";
@@ -36,6 +39,7 @@ import { followsCentre } from "@/lib/alerts";
 import { authRuntime } from "@/lib/auth";
 import { authConfigured, sessionSubject } from "@/lib/auth-config";
 import { formatEircode } from "@/lib/search";
+import { readHomeMap, type HomeMapPoints } from "@/lib/home-map-api";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -64,6 +68,14 @@ export default async function CentrePage({ params }: CentrePageProps) {
   const followedId = followed?.ok
     ? (followed.subscriptions.find((row) => followsCentre(row, centre.centre_id))?.id ?? null)
     : null;
+
+  // The map above the facts, when this deployment can draw one and has this home's point. Google's
+  // key and map ID are read on each request, as on the search page, so one built image serves every
+  // environment (README).
+  const googleKey = process.env.GOOGLE_MAPS_BROWSER_KEY || null;
+  const mapId = process.env.GOOGLE_MAPS_MAP_ID || null;
+  const mapPoints = googleKey && mapId ? await readHomeMap(centre.centre_id) : null;
+  const map = mapPoints && googleKey && mapId ? { ...mapPoints, apiKey: googleKey, mapId } : null;
 
   // The offer to follow this home (CCARE-271), with the home's other actions under HIQA's link
   // (CCARE-297): first under the tabs, it came before the home itself. On a phone
@@ -100,7 +112,7 @@ export default async function CentrePage({ params }: CentrePageProps) {
               timelineHref={homePath(centre, "inspections")}
             />
           )}
-          <CentreFacts centre={centre} reports={reports} hiqaCheckedAt={hiqaCheckedAt} alerts={alerts} />
+          <CentreFacts centre={centre} reports={reports} hiqaCheckedAt={hiqaCheckedAt} alerts={alerts} map={map} />
         </div>
       </Band>
 
@@ -177,16 +189,19 @@ function CentreActions({ centre, reports, alerts }: { centre: CentreDetail; repo
 
 // The facts in small cards by what a family asks about them, rather than one long box of rows
 // (CCARE-212): how to reach the home beside the photo, then its size, its cost and its inspections.
+// With a map, the map is above them and the homes nearest this one beside them, in the photo's place.
 function CentreFacts({
   centre,
   reports,
   hiqaCheckedAt,
   alerts,
+  map,
 }: {
   centre: CentreDetail;
   reports: CentreReports | null;
   hiqaCheckedAt: string | null;
   alerts: ReactNode;
+  map: (HomeMapPoints & { apiKey: string; mapId: string }) | null;
 }) {
   const latest = reports?.inspections.at(-1);
   const first = reports?.inspections[0];
@@ -204,7 +219,7 @@ function CentreFacts({
     phone?.text
   );
 
-  return (
+  const facts = (
     <section id="about" aria-labelledby="facts-h" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <h2 id="facts-h" className={sectionHeadingClass}>
@@ -212,6 +227,18 @@ function CentreFacts({
         </h2>
         <RecordPrintButton />
       </div>
+
+      {/* Across the whole row, above the facts and the actions. */}
+      {map && (
+        <HomeMap
+          home={map.home}
+          points={map.points}
+          nearby={map.nearby}
+          placeId={centre.place_id ?? null}
+          apiKey={map.apiKey}
+          mapId={map.mapId}
+        />
+      )}
 
       {/* The home's facts as a summary list on the left, three fifths of the row, and the photo with the
           actions under it on the right (CCARE-258). A list of rows, each a label beside its value with a
@@ -225,8 +252,11 @@ function CentreFacts({
           important thing on the page. Placed by grid lines, so the order in the page is the order on
           a phone: the facts, the actions, then the photo, last for the same reason. When the facts are
           the taller side, the extra height goes to the actions' row (auto, then 1fr), so no gap opens
-          under the photo. The key is read here, on the server, and only reaches the browser because the
-          Places UI Kit has to have it (CCARE-209). */}
+          under the photo. The key is read on the server, and only reaches the browser because the
+          Places UI Kit has to have it (CCARE-209).
+
+          With a map, the photo is not in this column: it opens beside the map, from its Photos button
+          (home-map.tsx). The column holds the actions and, under them, the homes nearest this one. */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10">
         {/* The facts, then where they come from, together in the left column, so the small print sits
             right under the list rather than under the taller sidebar beside it (CCARE-258). */}
@@ -359,18 +389,26 @@ function CentreFacts({
             </p>
           </div>
         </div>
-        <CentrePhoto
-          placeId={centre.place_id ?? null}
-          apiKey={process.env.GOOGLE_MAPS_BROWSER_KEY || null}
-          className="max-lg:order-last lg:col-start-2 lg:row-start-1 lg:self-start print:hidden"
-        />
-        <div className="print:hidden lg:col-start-2 lg:row-start-2 lg:self-start">
+        {!map && (
+          <CentrePhoto
+            placeId={centre.place_id ?? null}
+            apiKey={process.env.GOOGLE_MAPS_BROWSER_KEY || null}
+            className="max-lg:order-last lg:col-start-2 lg:row-start-1 lg:self-start print:hidden"
+          />
+        )}
+        <div className="flex flex-col gap-6 print:hidden lg:col-start-2 lg:row-start-2 lg:self-start">
           <CentreActions centre={centre} reports={reports} alerts={alerts} />
+          {map && <HomesNearby homes={map.nearby} />}
         </div>
       </div>
 
     </section>
   );
+
+  // The homes nearby tell the map which of them is pointed at, as the search page's list does.
+  // Keyed by the home: a move to a neighbour keeps the page mounted, and the map would otherwise stay
+  // on the last home.
+  return map ? <ListBesideMap key={centre.centre_id}>{facts}</ListBesideMap> : facts;
 }
 
 // One row of the summary list: its label, with an icon in the record's sage, beside its value from
