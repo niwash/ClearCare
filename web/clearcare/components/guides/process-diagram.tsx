@@ -63,7 +63,7 @@ export function ProcessDiagram({
       <ol className="reveal-stagger flex flex-col gap-8 md:max-w-xl xl:max-w-none xl:flex-row xl:items-center xl:justify-center xl:gap-10">
         {flow.map((item, index) =>
           typeof item === "number" ? (
-            <li key={item} style={stepColour(item)} className={`relative flex flex-col self-center ${ONE_CARD}`}>
+            <li key={item} style={stepColour(item)} className={`relative flex flex-col self-center break-inside-avoid ${ONE_CARD}`}>
               {/* A step after the paths is joined to them by the paths' own lines. */}
               {index > 0 && typeof flow[index - 1] === "number" && <Arrow />}
               {card(item)}
@@ -81,7 +81,7 @@ export function ProcessDiagram({
                         {/* A path with fewer steps than the other has its cards in the middle of its band. */}
                         <ol aria-label={path.label} className="flex flex-1 flex-col justify-center gap-8 xl:flex-row xl:gap-10">
                           {path.steps.map((number, place) => (
-                            <li key={number} style={stepColour(number)} className="relative flex flex-col xl:w-42">
+                            <li key={number} style={stepColour(number)} className="relative flex flex-col break-inside-avoid xl:w-42">
                               {place > 0 && <Arrow />}
                               {card(number)}
                             </li>
@@ -101,7 +101,8 @@ export function ProcessDiagram({
 
 // Every card is the same shape and size, its icon above its words: the width of a card in one of the
 // two paths, side by side when stacked (half the column, less its band's border and padding), and a
-// set width in the row; tall enough for a title of three lines.
+// set width in the row; tall enough for a title of three lines. On paper none is split across two
+// pages (break-inside-avoid on its <li>).
 const ONE_CARD = "w-[calc(50%-1.75rem)] md:w-[calc(50%-1.375rem)] xl:w-42";
 
 function StepCard({ step, number }: { step: ProcessStep; number: number }) {
@@ -113,7 +114,7 @@ function StepCard({ step, number }: { step: ProcessStep; number: number }) {
       aria-label={`Step ${number}: ${step.title}`}
       className="group flex h-full min-h-40 flex-col adult:min-h-44 items-center justify-center gap-1.5 rounded-2xl border border-(--step)/50 bg-linear-to-b from-(--step)/15 to-surface p-3 text-center text-ink no-underline shadow-sm transition duration-200 hover:border-(--step) hover:text-ink hover:shadow-lg focus-visible:border-(--step) motion-safe:hover:-translate-y-1 motion-reduce:transition-none adult:border-2 adult:border-(--step) adult:bg-none adult:shadow-none adult:hover:translate-y-0 adult:hover:shadow-none"
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-(--step) text-on-step shadow-md transition-transform duration-200 motion-safe:group-hover:scale-110 adult:shadow-none adult:group-hover:scale-100">
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-(--step) text-on-step shadow-md [print-color-adjust:exact] transition-transform duration-200 motion-safe:group-hover:scale-110 adult:shadow-none adult:group-hover:scale-100">
         <Icon name={step.icon} className="size-5" />
       </span>
       <span className="flex flex-col gap-0.5">
@@ -138,7 +139,8 @@ function Arrow() {
 // The lines are drawn in the gaps around the paths, half a gap each: the step before the paths
 // leads into the first half, where it splits, and the second half leads into each path; out of the
 // paths it is the other way round. Stacked, the gaps are above and below; in a row, either side.
-const LINE = "absolute bg-current";
+// A line is a filled box, which browsers leave out of print as a background unless told to keep it.
+const LINE = "absolute bg-current [print-color-adjust:exact]";
 
 // The stub from the step before the paths to where they split, and from where they join, with an
 // arrowhead, to the step after.
