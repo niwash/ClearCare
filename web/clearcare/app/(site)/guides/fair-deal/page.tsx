@@ -228,8 +228,7 @@ export default function FairDealGuide() {
 
         <GuideSection id="who-can-apply">
           <p>
-            Anyone who lives in Ireland and needs long-term nursing home care can apply. There is no minimum age, though
-            the scheme is most commonly used by older adults. You must meet two conditions:
+            There is no minimum age, though the scheme is most commonly used by older adults. You must meet two conditions:
           </p>
           <ol className="grid gap-3 md:grid-cols-2">
             <ListCard>
@@ -241,10 +240,6 @@ export default function FairDealGuide() {
               assessment (explained in the application steps below).
             </ListCard>
           </ol>
-          <p>
-            There is no income or savings threshold that stops you from applying. Whether you are well-off or have very
-            little, you can use Fair Deal. The difference is how much you are asked to contribute.
-          </p>
         </GuideSection>
 
         <GuideSection id="what-does-fair-deal-cover">
