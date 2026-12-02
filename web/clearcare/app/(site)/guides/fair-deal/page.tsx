@@ -170,28 +170,65 @@ export default function FairDealGuide() {
     <>
       <GuideHero guide={guide} />
 
-      {/* The calculator in view as the guide opens, not only inside Fair Deal Assessment (CCARE-237). */}
-      <section
-        aria-labelledby="calculator-card-h"
-        className="flex flex-col items-start gap-4 rounded-lg border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between md:p-6"
-      >
-        <div className="flex items-start gap-4">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-tint-blue text-on-tint-blue">
-            <Icon name="cost" className="size-6" />
-          </span>
-          <div className="flex flex-col gap-1">
-            <h2 id="calculator-card-h" className="font-heading text-xl font-semibold tracking-tight md:text-2xl">
-              Fair Deal Calculator
-            </h2>
-            <p className="text-ink-muted">
-              Get a rough weekly figure from income, savings and property. A guide only: the HSE sets the real amount.
-            </p>
+      {/* The booklet and the calculator side by side from desktop width, each with its text above its
+          button there; one above the other, text beside button, on narrower screens (CCARE-336). */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        {/* The booklet the reader applies with, named as the guide opens (CCARE-336), so they know from the
+            start which document Fair Deal is applied for with: a link to it, and to How to Apply. */}
+        <section
+          aria-labelledby="booklet-card-h"
+          className="flex flex-col items-start gap-4 rounded-lg border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between md:p-6 lg:flex-col lg:items-start"
+        >
+          <div className="flex items-start gap-4">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-tint-gold text-on-tint-gold">
+              <Icon name="form" className="size-6" />
+            </span>
+            <div className="flex flex-col gap-1">
+              <h2 id="booklet-card-h" className="font-heading text-xl font-semibold tracking-tight md:text-2xl">
+                The application form
+              </h2>
+              <p className="text-ink-muted">
+                You apply with the HSE&apos;s booklet, <em>Nursing Homes Support Scheme: Application form and support
+                information</em>. It has the form and a checklist of the documents to send.{" "}
+                <a href="#how-to-apply">How to apply</a>
+              </p>
+            </div>
           </div>
-        </div>
-        <Link href="/guides/fair-deal/calculator" className={`${actionLinkClass} shrink-0`}>
-          Estimate your contribution <span aria-hidden>→</span>
-        </Link>
-      </section>
+          <a
+            href={REFS.hseApplicationForm.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${actionLinkClass} shrink-0`}
+          >
+            <Icon name="download" />
+            Download the form (PDF)
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </section>
+
+        {/* The calculator in view as the guide opens, not only inside Fair Deal Assessment (CCARE-237). */}
+        <section
+          aria-labelledby="calculator-card-h"
+          className="flex flex-col items-start gap-4 rounded-lg border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between md:p-6 lg:flex-col lg:items-start"
+        >
+          <div className="flex items-start gap-4">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-tint-blue text-on-tint-blue">
+              <Icon name="cost" className="size-6" />
+            </span>
+            <div className="flex flex-col gap-1">
+              <h2 id="calculator-card-h" className="font-heading text-xl font-semibold tracking-tight md:text-2xl">
+                Fair Deal Calculator
+              </h2>
+              <p className="text-ink-muted">
+                Get a rough weekly figure from income, savings and property. A guide only: the HSE sets the real amount.
+              </p>
+            </div>
+          </div>
+          <Link href="/guides/fair-deal/calculator" className={`${actionLinkClass} shrink-0`}>
+            Estimate your contribution <span aria-hidden>→</span>
+          </Link>
+        </section>
+      </div>
 
       {/* The eight sections as an accordion, closed to begin with and one open at a time: their
           headers are the contents, so the whole guide fits on a screen and each part is one tap
