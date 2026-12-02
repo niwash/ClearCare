@@ -37,11 +37,11 @@ type Stage = {
 // process (CCARE-325).
 const STAGES: Stage[] = [
   {
-    title: "Talk with your loved one about preferences",
-    short: "Talk about preferences",
+    title: "Discuss Nursing Home Preferences",
+    short: "Discuss preferences",
     questions: [
       {
-        question: "Have you accepted that a nursing home is the right next step, rather than home care or another option?",
+        question: "Have you decided whether a nursing home is the right next step, rather than home care or another option?",
         answer: (
           <>
             It&apos;s worth ruling other options in or out first. The HSE&apos;s home support service, day centres and
@@ -122,18 +122,18 @@ const STAGES: Stage[] = [
         question: "Do you know what the application process involves and how long it takes?",
         answer: (
           <>
-            You send a form to your local Nursing Homes Support Office, then the HSE carries out a care needs
-            assessment and a financial assessment. How long it takes varies, so apply early: funding is only paid from
-            the date your application is approved, not from when the person moved in.{" "}
+            You send one form to your local Nursing Homes Support Office, and the HSE then carries out the Care Needs
+            Assessment and the Fair Deal Assessment of your income and assets. It can take some time, so apply early:
+            Fair Deal is only paid from the date your application is approved, not from when the person moves in.{" "}
             <Link href="/guides/fair-deal#how-to-apply">The steps to apply →</Link>
           </>
         ),
       },
       {
-        question: "Has a HSE care needs assessment been done, or do you know how to get one?",
+        question: "Has the HSE's Care Needs Assessment been done, or do you know how to get one?",
         answer: (
           <>
-            A care needs assessment checks whether someone needs long-term nursing home care. If you apply for Fair
+            The Care Needs Assessment checks whether someone needs long-term nursing home care. If you apply for Fair
             Deal, the HSE arranges it for you, with a visit from a healthcare professional such as a public health
             nurse. If the person is in hospital, ask their social worker or care team.{" "}
             <Link href="/guides/fair-deal#how-to-apply">How to apply for Fair Deal →</Link>
@@ -144,7 +144,7 @@ const STAGES: Stage[] = [
         question: "Do you know what level of care is needed, whether that is personal care, nursing care, or specialist dementia care?",
         answer: (
           <>
-            The care needs assessment, the person&apos;s GP and their care team are the best guides. Some people mainly
+            The Care Needs Assessment, the person&apos;s GP and their care team are the best guides. Some people mainly
             need help with washing, dressing and meals; others need nursing care, such as for wounds or medication.
             Someone living with dementia may be best in a home with a dedicated dementia unit, so ask each home what it
             can offer.
@@ -157,12 +157,25 @@ const STAGES: Stage[] = [
     title: "Fair Deal Assessment",
     questions: [
       {
-        question: "Do you know what the HSE will look at to work out what you pay?",
+        question: "Do you know what the HSE will look at to work out what you pay, and what documents to send?",
         answer: (
           <>
             The HSE looks at your income and what you own to work out your weekly contribution, and pays the rest of
-            the nursing home&apos;s fee. You will need things like bank statements, details of any property you own,
-            and your most recent tax notice from Revenue.{" "}
+            the nursing home&apos;s fee. You send documents with your form, such as bank statements for the last 6 months,
+            a valuation of any property from a registered auctioneer or valuer, and your latest Notice of Assessment
+            from Revenue.{" "}
+            <Link href="/guides/fair-deal#how-to-apply">How to apply →</Link>
+          </>
+        ),
+      },
+      {
+        question: "Do you know roughly how your weekly contribution is worked out?",
+        answer: (
+          <>
+            You pay 80% of your assessable income and 7.5% a year of the value of your assets, but the first €36,000
+            of your assets (€72,000 for a couple) isn&apos;t counted. You always keep at least 20% of your income, or
+            20% of the maximum State Pension (Non-Contributory) if that is more, and nobody pays more than the actual
+            cost of their care.{" "}
             <Link href="/guides/fair-deal#fair-deal-assessment">Fair Deal assessment →</Link>
           </>
         ),
@@ -207,7 +220,7 @@ const STAGES: Stage[] = [
     ],
   },
   {
-    title: "Read the contract",
+    title: "Read and sign the contract",
     questions: [
       {
         question: "Do you know what to look for in a contract before signing?",
@@ -248,8 +261,45 @@ const STAGES: Stage[] = [
             {/* The 2013 care and welfare regulations (S.I. 415/2013): a care plan prepared after consultation
                 with the resident and, where appropriate, their family (Individual assessment and care plan). */}
             The home writes a care plan with your loved one, and the family if they wish, based on an assessment of
-            their needs and wishes, and reviews it as their needs change. Ask how you can be involved, and what they
-            can bring from home to make their room their own.
+            their needs and wishes, and reviews it as their needs change. Ask how you can be involved.
+          </>
+        ),
+      },
+      {
+        question: "Have you asked what they can bring from home, such as furniture, photos and keepsakes?",
+        answer: (
+          <>
+            Familiar things can help a room feel like home. Ask how much space there is, whether they can bring a
+            favourite chair or other furniture, and whether anything, such as electrical items, needs to be checked
+            first.
+          </>
+        ),
+      },
+      {
+        question: "Have you asked whether they can decorate their room?",
+        answer: (
+          <>
+            Ask whether they can put up pictures, bring their own bedding or a few plants, and how much they can
+            change if they share a room.
+          </>
+        ),
+      },
+      {
+        question: "Have you planned how and when family and friends will visit?",
+        answer: (
+          <>
+            Ask the home about its visiting arrangements, any times kept free for meals or care, and whether visitors
+            can join them for a meal or take them out. Agreeing who visits when, as a family, can help the first weeks
+            feel less lonely and spreads the visits out.
+          </>
+        ),
+      },
+      {
+        question: "Do you know who to talk to if you have a concern once they have moved in?",
+        answer: (
+          <>
+            Every home must have a complaints procedure. Ask who to speak to day to day, and who deals with
+            complaints if a concern isn&apos;t sorted out.
           </>
         ),
       },
@@ -282,7 +332,7 @@ export default function LongTermCareChecklistGuide() {
           the header above them on smaller screens until they end. One step to a row, so the one
           being read is always clear. */}
       <div className="grid gap-4 lg:grid-cols-[15rem_1fr] lg:gap-8">
-        <div className="print:hidden sticky top-(--header-offset) z-10 -mx-4 border-b border-line bg-page/95 px-4 py-2 backdrop-blur md:-mx-8 md:px-8 lg:top-[calc(var(--header-offset)+1.5rem)] lg:mx-0 lg:self-start lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+        <div className="print:hidden sticky top-(--header-offset) z-10 -mx-4 min-w-0 border-b border-line bg-page/95 px-4 py-2 backdrop-blur md:-mx-8 md:px-8 lg:top-[calc(var(--header-offset)+1.5rem)] lg:mx-0 lg:self-start lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
           <StepTracker
             items={STAGES.map((stage, index) => ({ id: stepId(index + 1), title: stage.short ?? stage.title }))}
             label="Where you are in the steps"

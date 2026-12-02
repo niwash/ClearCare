@@ -2,7 +2,7 @@ import { GeneralGuideNote } from "@/components/guides/general-guide-note";
 import { GuideEnding } from "@/components/guides/guide-ending";
 import { guideMetadata } from "@/components/guides/guide-header";
 import { GuideHero } from "@/components/guides/guide-hero";
-import { ProcessDiagram, stepColour, stepId, type ProcessStep } from "@/components/guides/process-diagram";
+import { ProcessDiagram, stepColour, stepId, type ProcessFlow, type ProcessStep } from "@/components/guides/process-diagram";
 import { StepTracker } from "@/components/guides/step-tracker";
 import { Section } from "@/components/layout/section";
 import { getGuide } from "@/lib/guides";
@@ -12,18 +12,19 @@ const guide = getGuide("getting-long-term-care");
 
 export const metadata = guideMetadata(guide);
 
-// The six steps (CCARE-325), once seven in a flowchart picture (CCARE-97, CCARE-208): deciding
-// what matters is now part of the first talk, the Care Needs Assessment is part of applying for
-// Fair Deal, which starts it, and moving in is a step of its own. The diagram and the cards below
-// it are drawn from these. Links are where ClearCare has a page that helps with the step
+// The six steps (CCARE-325, CCARE-338), once seven in a flowchart picture (CCARE-97, CCARE-208):
+// deciding what matters is part of the first talk, and the Care Needs Assessment is part of applying
+// for Fair Deal, which starts it. After the talk there are two paths at the same time, Fair Deal and
+// finding a home, which meet at the contract (FLOW), and moving in is a step of its own. The diagram
+// and the cards below it are drawn from these. Links are where ClearCare has a page that helps with the step
 // (CCARE-233), each saying where it goes; the cards don't show them for now. The facts match Fair Deal Explained ("How to apply",
 // "Fair Deal assessment", "What does Fair Deal cover?"). The contract and the care plan are
 // separate, each with a regulation of its own: "Contract for the provision of services" and
 // "Individual assessment and care plan" (lib/regulations.ts).
 const STEPS: ProcessStep[] = [
   {
-    title: "Talk with your loved one about preferences",
-    short: "Talk about preferences",
+    title: "Discuss Nursing Home Preferences",
+    short: "Discuss preferences",
     icon: "talk",
     detail: "Talk with your loved one, and as a family, about what they want from a nursing home:",
     points: [
@@ -63,7 +64,7 @@ const STEPS: ProcessStep[] = [
     short: "Search, compare and visit",
     icon: "search",
     detail:
-      "Search for homes based on your preferences and what their inspection reports say. Make a shortlist and call or visit selected homes for any bed availability and/or amenities. You can start as soon as your Fair Deal form is sent.",
+      "Fair Deal can take some time, so look for a home while it goes on: you can start as soon as your Fair Deal form is sent. Search for homes based on your preferences and what their inspection reports say. Make a shortlist and call or visit selected homes for any bed availability and/or amenities.",
     ifNo: "If the home has no bed available, you can join its waiting list or go elsewhere for now and move later.",
     links: [
       { href: "/search", label: "Search for a home" },
@@ -72,7 +73,7 @@ const STEPS: ProcessStep[] = [
     ],
   },
   {
-    title: "Read the contract",
+    title: "Read and sign the contract",
     icon: "form",
     detail:
       "The home's contract sets out the room, the care and services it gives, its fees, and any extra charges Fair Deal doesn't cover, such as hairdressing or outings. Ask for a copy and agree these before you sign.",
@@ -87,6 +88,19 @@ const STEPS: ProcessStep[] = [
     detail:
       "The home writes a care plan with your loved one, and the family if they wish, and reviews it as their needs change. Fair Deal pays from the date your application is approved, not from the day you move in.",
   },
+];
+
+// Steps 2 and 3 (Fair Deal) and 4 (finding a home) side by side, between the talk and the contract:
+// Fair Deal takes a while, and families can look for a home while it goes on. The booklet gives no
+// time, only that processing "can take some time" (p. 12), as Fair Deal Explained says.
+const FLOW: ProcessFlow = [
+  1,
+  [
+    { label: "Fair Deal can take some time", steps: [2, 3] },
+    { label: "Meanwhile, find a home", steps: [4] },
+  ],
+  5,
+  6,
 ];
 
 // A step as a card: its number in a disc and its heading in the step's colour, the same as its card
@@ -158,7 +172,7 @@ export default function LongTermCareGuide() {
       <GeneralGuideNote />
 
       <Section title="The steps at a glance" description="Select a step to read more about it.">
-        <ProcessDiagram steps={STEPS} label="The steps at a glance" />
+        <ProcessDiagram steps={STEPS} flow={FLOW} label="The steps at a glance" />
       </Section>
 
       <Section title="Step by step">
@@ -166,7 +180,7 @@ export default function LongTermCareGuide() {
             them on smaller screens, as a bar that stays under the header until the steps end. One
             step to a row, so the step being read is always clear. */}
         <div className="grid gap-4 lg:grid-cols-[15rem_1fr] lg:gap-8">
-          <div className="sticky top-(--header-offset) z-10 -mx-4 border-b border-line bg-page/95 px-4 py-2 backdrop-blur md:-mx-8 md:px-8 lg:top-[calc(var(--header-offset)+1.5rem)] lg:mx-0 lg:self-start lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+          <div className="sticky top-(--header-offset) z-10 -mx-4 min-w-0 border-b border-line bg-page/95 px-4 py-2 backdrop-blur md:-mx-8 md:px-8 lg:top-[calc(var(--header-offset)+1.5rem)] lg:mx-0 lg:self-start lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
             <StepTracker
               items={STEPS.map((step, index) => ({ id: stepId(index + 1), title: step.short ?? step.title }))}
               label="Where you are in the steps"
