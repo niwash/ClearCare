@@ -48,7 +48,7 @@ const STEPS: Step[] = [
     text: "How the scheme helps pay for care, who can apply and what you will pay.",
     href: "/guides/fair-deal",
     action: "See how it works",
-    picture: <ListPicture items={["Who can apply?", "How much will you pay?", "How to apply: step by step"]} mark="number" />,
+    picture: <ListPicture items={["Who can apply?", "Fair Deal assessment", "How to apply: step by step"]} mark="number" />,
     tint: "bg-tint-gold",
   },
   {

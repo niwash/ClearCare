@@ -17,7 +17,7 @@ export const metadata = guideMetadata(guide);
 // Fair Deal, which starts it, and moving in is a step of its own. The diagram and the cards below
 // it are drawn from these. Links are where ClearCare has a page that helps with the step
 // (CCARE-233), each saying where it goes; the cards don't show them for now. The facts match Fair Deal Explained ("How to apply",
-// "How much will you pay?", "What does Fair Deal cover?"). The contract and the care plan are
+// "Fair Deal assessment", "What does Fair Deal cover?"). The contract and the care plan are
 // separate, each with a regulation of its own: "Contract for the provision of services" and
 // "Individual assessment and care plan" (lib/regulations.ts).
 const STEPS: ProcessStep[] = [
@@ -56,7 +56,7 @@ const STEPS: ProcessStep[] = [
     icon: "cost",
     detail:
       "The HSE looks at your income and what you own, and works out what you will pay each week towards your care. The HSE pays the rest of the nursing home's fee.",
-    links: [{ href: "/guides/fair-deal#how-much-will-you-pay", label: "How much you will pay" }],
+    links: [{ href: "/guides/fair-deal#fair-deal-assessment", label: "Fair Deal assessment" }],
   },
   {
     title: "Search, compare and visit homes",
