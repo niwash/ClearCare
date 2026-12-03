@@ -23,8 +23,7 @@ import { ShowAnotherHome } from "@/components/home/show-another-home";
 import { actionLinkClass } from "@/components/ui/classes";
 import { Icon } from "@/components/ui/icons";
 import { AMENITY_ICON_PATHS } from "@/lib/amenity-icons";
-import { CENTRE_SECTION_TITLES } from "@/lib/centre-record";
-import { homePath } from "@/lib/home-address";
+import { CENTRE_SECTIONS, CENTRE_SECTION_TITLES, homePath } from "@/lib/home-address";
 import { formatDate, type Change } from "@/lib/centres";
 import { getSampleCentre } from "@/lib/sample-centre";
 
@@ -42,9 +41,6 @@ const CHANGE_WORDS: Record<Change, string> = {
   better: "Better than last time",
   same: "Same as last time",
 };
-
-// The record's tabs after the overview, in the order the record has them (centres/[id]/layout.tsx).
-const TABS = ["issues-found", "how-the-home-responded", "inspections", "what-to-ask"] as const;
 
 // updated: when ClearCare last downloaded HIQA's register (register_snapshot.fetched_at), if known.
 export async function SampleCentre({ total, updated }: { total: number | null; updated: string | null }) {
@@ -226,7 +222,7 @@ export async function SampleCentre({ total, updated }: { total: number | null; u
               longest name, not stretched across the column. */}
           <div className="mt-auto border-t border-line-soft pt-4">
             <ul aria-label={`Pages of this home's record`} className="grid w-fit max-w-full gap-2 sm:grid-cols-2">
-              {TABS.map((tab) => (
+              {CENTRE_SECTIONS.map((tab) => (
                 <li key={tab} className="flex">
                   <Link href={homePath(centre, tab)} className={`${actionLinkClass} w-full justify-between`}>
                     {CENTRE_SECTION_TITLES[tab]}

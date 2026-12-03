@@ -65,18 +65,18 @@ const FEATURES: Feature[] = [
     // A home's tabs, captured from a home's page without its name (CCARE-325). Retake it if they change.
     picture: {
       src: "/guides/navigate-home-tabs.png",
-      width: 1701,
-      height: 164,
-      alt: "The row of tabs on a home's page: Overview, Issues found, How the home responded, Inspection history and What to ask, each in its own colour, like folder tabs.",
+      width: 1614,
+      height: 144,
+      alt: "The row of tabs on a home's page: Overview, Inspection History, Repeating Issues, Home Responses and What to Ask, each in its own colour, like folder tabs.",
     },
     wide: true,
     // The record's tabs by their own names (lib/centre-record.ts), so this follows them if they change.
     detail: (
       <>
         Its <strong>Overview</strong> has the home&apos;s details, what it offers and its phone number. Its tabs set out
-        what HIQA&apos;s inspections found: <strong>{CENTRE_SECTION_TITLES["issues-found"]}</strong>,{" "}
-        <strong>{CENTRE_SECTION_TITLES["how-the-home-responded"]}</strong>,{" "}
-        <strong>{CENTRE_SECTION_TITLES.inspections}</strong>, and <strong>{CENTRE_SECTION_TITLES["what-to-ask"]}</strong>{" "}
+        what HIQA&apos;s inspections found: <strong>{CENTRE_SECTION_TITLES.inspections}</strong>,{" "}
+        <strong>{CENTRE_SECTION_TITLES["issues-found"]}</strong>,{" "}
+        <strong>{CENTRE_SECTION_TITLES["how-the-home-responded"]}</strong>, and <strong>{CENTRE_SECTION_TITLES["what-to-ask"]}</strong>{" "}
         for questions to take on a visit. If you log in, you can get an email when a new report is added.
       </>
     ),

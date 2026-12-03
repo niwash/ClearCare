@@ -10,16 +10,18 @@ import { returnQuery, returnToCentre } from "../lib/return-to-centre.ts";
 const back = (query: string) => returnToCentre(new URLSearchParams(query));
 
 describe("the way back to a home from a guide", () => {
-  test("is offered from What to ask, as its link sends it (PR #242 review)", () => {
+  test("is offered from What to Ask, as its link sends it (PR #242 review)", () => {
     assert.deepEqual(back(returnQuery("4447", "what-to-ask")), {
       href: "/centres/4447/what-to-ask",
-      label: "Back to the home: What to ask",
+      label: "Back to the home: What to Ask",
     });
   });
 
-  test("is offered from the overview and Issues found", () => {
+  test("is offered from the other home tabs with their current labels", () => {
     assert.equal(back(returnQuery("4447"))?.href, "/centres/4447");
-    assert.equal(back(returnQuery("4447", "issues-found"))?.label, "Back to the home: Issues found");
+    assert.equal(back(returnQuery("4447", "inspections"))?.label, "Back to the home: Inspection History");
+    assert.equal(back(returnQuery("4447", "issues-found"))?.label, "Back to the home: Repeating Issues");
+    assert.equal(back(returnQuery("4447", "how-the-home-responded"))?.label, "Back to the home: Home Responses");
   });
 
   test("reads a tab's address from before CCARE-297 as its new one", () => {

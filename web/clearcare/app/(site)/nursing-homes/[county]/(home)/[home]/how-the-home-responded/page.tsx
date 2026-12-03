@@ -37,7 +37,7 @@ export default async function NextStepsPage({ params }: NextStepsPageProps) {
         <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <h2 id="trails-h" className={sectionHeadingClass}>
-              How the home responded
+              Home Responses
             </h2>
             <RecordPrintButton />
           </div>

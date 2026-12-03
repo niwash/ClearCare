@@ -78,14 +78,14 @@ test("lists the site's own pages, then each home's overview and its four tabs", 
   assert.ok(paths.includes("/about"));
   assert.deepEqual(paths.slice(-10), [
     "/nursing-homes/wicklow/the-glebe-39",
+    "/nursing-homes/wicklow/the-glebe-39/inspections",
     "/nursing-homes/wicklow/the-glebe-39/issues-found",
     "/nursing-homes/wicklow/the-glebe-39/how-the-home-responded",
-    "/nursing-homes/wicklow/the-glebe-39/inspections",
     "/nursing-homes/wicklow/the-glebe-39/what-to-ask",
     "/nursing-homes/cork/st-josephs-and-marys-187",
+    "/nursing-homes/cork/st-josephs-and-marys-187/inspections",
     "/nursing-homes/cork/st-josephs-and-marys-187/issues-found",
     "/nursing-homes/cork/st-josephs-and-marys-187/how-the-home-responded",
-    "/nursing-homes/cork/st-josephs-and-marys-187/inspections",
     "/nursing-homes/cork/st-josephs-and-marys-187/what-to-ask",
   ]);
   // A search is a question rather than a page; a comparison and a survey answer are a visitor's own.
@@ -97,9 +97,9 @@ test("a home with no stored report is listed by its overview alone", () => {
 
   assert.deepEqual(paths.slice(-6), [
     "/nursing-homes/wicklow/the-glebe-39",
+    "/nursing-homes/wicklow/the-glebe-39/inspections",
     "/nursing-homes/wicklow/the-glebe-39/issues-found",
     "/nursing-homes/wicklow/the-glebe-39/how-the-home-responded",
-    "/nursing-homes/wicklow/the-glebe-39/inspections",
     "/nursing-homes/wicklow/the-glebe-39/what-to-ask",
     "/nursing-homes/kerry/ard-na-greine-9439",
   ]);
