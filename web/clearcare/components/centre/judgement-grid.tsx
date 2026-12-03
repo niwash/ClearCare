@@ -3,7 +3,7 @@
 // for each regulation that was a finding at least once, a column for each inspection, and in each
 // cell the judgment's mark on a light fill of its colour. A reader sees at a glance which
 // regulations keep coming up and which got better. The readers are mostly older, so the grid has
-// the fewest words that say it: none in a cell, and the key at the top of the card explains the
+// the fewest words that say it: none in a cell, and the key above the grid explains the
 // marks. The regulations that were compliant whenever they were judged are a bulleted list under it,
 // the first few in view and the rest behind a "Show more" button. Which rows, in what order: judgementGrid
 // (lib/judgements.ts).
@@ -16,12 +16,13 @@ import {
   type Regulation,
   type RegulationHistory,
 } from "@/lib/centres";
+import { judgementMeaning } from "@/lib/glossary";
 import { judgementGrid, type Cell } from "@/lib/judgements";
 import { regulationQuote } from "@/lib/regulations";
 import { Definition } from "@/components/ui/definition";
 import type { ReactNode } from "react";
 import { HistoryScroller } from "./history-scroller";
-import { JUDGEMENT_LABELS, JudgementIcon } from "./judgement-icon";
+import { JUDGEMENT_LABELS, JUDGEMENT_ORDER, JudgementIcon } from "./judgement-icon";
 import { MoreRegulations } from "./more-regulations";
 import { RegulationThemeIcon } from "./regulation-theme-icon";
 import { partHeaderClass, partHeadingClass } from "./section-icon";
@@ -36,13 +37,9 @@ const CELL_CLASSES: Record<Judgement, string> = {
   "not-assessed": "border border-dashed border-line adult:border-line-soft",
 };
 
-// A cell's box. Its width is its column's (cellClass); it is 44px tall in the adult-centred design,
-// where a cell that links is a target (WCAG 2.5.5).
-// Every box the same size, and every row the same height (CCARE-258): 40px, as tall as a title of two
-// lines, the most a title takes (see the title below), so the gap between boxes is the same everywhere,
-// across a row and down a column. 44px in the adult-centred design, where a cell that links is a target
-// (WCAG 2.5.5).
-const cellBoxClass = "flex h-10 items-center justify-center rounded-md adult:h-11";
+// Every cell has the same height, enough for a two-line title (CCARE-258).
+// The button fills the cell and reaches 44px tall in the adult-centred design.
+const cellBoxClass = "flex h-10 w-full items-center justify-center rounded-md adult:h-11";
 
 // A column is as narrow as the date over it allows, since on a phone each one saved brings another
 // inspection into view. The gap between cells is padding, not the table's border-spacing: the
@@ -50,8 +47,6 @@ const cellBoxClass = "flex h-10 items-center justify-center rounded-md adult:h-1
 // show between its rows.
 const cellClass = "min-w-12 p-[1.5px]";
 
-// A cell is a mark, not a link (CCARE-258): it pointed to the finding's trail on How the home responded,
-// but the record's words lead to their place on this page instead, and the grid does the same.
 function GridCell({ cell, regulation, inspection }: { cell: Cell; regulation: Regulation; inspection: Inspection }) {
   const label = JUDGEMENT_LABELS[cell.judgement];
   const boxClass = `${cellBoxClass} ${CELL_CLASSES[cell.judgement]}`;
@@ -59,17 +54,27 @@ function GridCell({ cell, regulation, inspection }: { cell: Cell; regulation: Re
 
   return (
     <td data-col={inspection.id} data-reg={regulation.number} data-judgement={cell.judgement} className={cellClass}>
-      {/* What the mark means and when, on hover (CCARE-278): in user testing (P2_4) the participant
-          wasn't sure what the marks meant. A screen reader already hears the judgement and the
-          column's date. */}
-      <span className={boxClass} title={`${label}, ${formatDate(inspection.date)}`}>
+      <Definition className={boxClass} title={`${label}, ${formatDate(inspection.date)}`}>
         {mark}
-        <span className="sr-only">{label}</span>
-      </span>
+      </Definition>
     </td>
   );
 }
 
+function JudgementKey() {
+  return (
+    <ul aria-label="Key" className="flex flex-wrap gap-x-4 gap-y-1 rounded-lg border border-section-line bg-section px-3 py-2 text-base text-ink">
+      {JUDGEMENT_ORDER.map((judgement) => (
+        <li key={judgement} className="flex items-center gap-1.5">
+          <JudgementIcon judgement={judgement} size={12} />
+          <Definition title={JUDGEMENT_LABELS[judgement]} meaning={judgementMeaning(judgement)}>
+            {JUDGEMENT_LABELS[judgement]}
+          </Definition>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 // A regulation's title, with HIQA's words for it a hover or tap away (CCARE-278): in user testing (P2_4)
 // the participant didn't know what "Premises" meant. A regulation ClearCare has no quote for is its
@@ -154,6 +159,8 @@ export function JudgementGrid({ inspections, history, trails }: JudgementGridPro
         </div>
       )}
 
+      <JudgementKey />
+
       {rows.length > 0 && (
         <HistoryScroller>
           <table id="judgement-grid" aria-labelledby="grid-h" className="border-collapse">
@@ -182,8 +189,8 @@ export function JudgementGrid({ inspections, history, trails }: JudgementGridPro
                   <th scope="row" className={`${stickyClass} py-0.5 pr-3 text-left text-sm leading-snug font-normal`}>
                     {/* As narrow as two lines of most titles on a phone, where the room the titles
                         give up is judgments in view; no wider than a long title needs on a wide
-                        screen. The scroll box keeps a focused cell clear of this column by its
-                        narrowest width (history-scroller.tsx). */}
+                        screen. The scroll box keeps a focused cell clear of this column
+                        (history-scroller.tsx). */}
                     {/* The words in a span of their own, with a little padding, so the pill a marked title
                         gets (grid-title, globals.css) hugs each line of them, inside the column, without
                         moving them (CCARE-258). */}
@@ -196,7 +203,8 @@ export function JudgementGrid({ inspections, history, trails }: JudgementGridPro
                         sees which areas the findings fall into, such as several about safety. */}
                     <span className="flex items-center gap-1.5">
                       <RegulationThemeIcon number={regulation.number} />
-                      <RegulationTitle regulation={regulation} className="line-clamp-2 block max-w-72 min-w-44">
+                      {/* Leave enough room for a full judgement cell on the narrowest screens. */}
+                      <RegulationTitle regulation={regulation} className="line-clamp-2 block max-w-72 min-w-44 max-[360px]:w-36 max-[360px]:min-w-36">
                         <span className="grid-title rounded-md px-1.5 py-0.5 box-decoration-clone">{regulation.title}</span>
                       </RegulationTitle>
                     </span>
