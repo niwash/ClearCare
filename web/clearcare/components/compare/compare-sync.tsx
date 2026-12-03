@@ -8,10 +8,8 @@
 // "Back to How to navigate ClearCare" (ReturnLink, CCARE-325), which a page opened from the guide
 // would otherwise lose.
 //
-// The redraw takes a moment, so it runs as a transition. While a home is being added, the place its
-// column will take shows that it is coming (AddingColumn; a badge on the strip on smaller screens,
-// AddingBadge), never above the table, so nothing jumps; screen readers hear it here. data-compare-ready,
-// set after the first drawing, lets a home that joins fade in (globals.css).
+// The redraw runs as a transition. While a home is being added, SavedHomes shows which one is
+// coming and screen readers hear it here. data-compare-ready lets a home that joins fade in (globals.css).
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useTransition } from "react";
 import { compareHref, type ComparedHome } from "@/lib/compare";
@@ -94,7 +92,7 @@ export function CompareSync({
     const ids = homes.map((home) => home.id);
     if (ids.join(",") !== shownIds.join(",")) {
       const onlyRemoved = ids.every((id) => shownIds.includes(id));
-      // The newest home not yet in the table, named on the panel while it comes.
+      // The newest home not yet in the table, named above the saved list while it comes.
       if (!onlyRemoved) setAddingHome(homes.findLast((home) => !shownIds.includes(home.id))?.name ?? "");
       const href = keepingTheRest(compareHref(ids));
       holdScroll(href);
@@ -132,7 +130,7 @@ export function CompareSync({
     };
   }, []);
 
-  // Once the table has the home, the panel goes back to offering more.
+  // Once the table has the home, the saved list shows its instructions again.
   useEffect(() => {
     if (!pending) setAddingHome("");
   }, [pending]);
@@ -145,7 +143,7 @@ export function CompareSync({
   );
 
   return (
-    // For screen readers only: on screen the new column's place shows it (adding-overlay.tsx).
+    // For screen readers. SavedHomes shows the visual status.
     <p role="status" className="sr-only">
       {pending ? "Adding a home to the comparison…" : ""}
     </p>
