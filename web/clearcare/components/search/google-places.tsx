@@ -22,10 +22,15 @@ import { readSuggestion, type PlaceSuggestion } from "@/lib/search-box";
 
 // Towns (Cavan, Swords), city areas (Rathmines, Tallaght, Dublin 6), counties and full Eircodes, and
 // no streets or businesses; five is Google's limit. "(regions)" misses Rathmines and Dublin 6.
-const PLACE_TYPES = ["locality", "neighborhood", "postal_town", "postal_code", "administrative_area_level_2"];
+// Streets are asked for on their own, as the last resort (asksStreets, lib/search-box.ts, CCARE-334):
+// both types are in Google's Table B, which includedPrimaryTypes takes in Autocomplete (New).
+const TYPES = {
+  places: ["locality", "neighborhood", "postal_town", "postal_code", "administrative_area_level_2"],
+  streets: ["route", "street_address"],
+};
 
 export interface PlaceFinder {
-  suggest: (text: string) => Promise<PlaceSuggestion[]>;
+  suggest: (text: string, kind?: keyof typeof TYPES) => Promise<PlaceSuggestion[]>;
 }
 
 export interface GooglePlaces {
@@ -35,6 +40,8 @@ export interface GooglePlaces {
   // (settleBox); it answers null when there is none. Without a key, or once Google has failed to
   // load, there is nothing to ask.
   findFirst: ((text: string) => Promise<PlaceSuggestion | null>) | null;
+  // The same for Google's first street, which Search asks for only after that (asksStreets).
+  findStreet: ((text: string) => Promise<PlaceSuggestion | null>) | null;
 }
 
 // What the loader needs: the key, and whether a search box has asked for suggestions yet.
@@ -94,11 +101,21 @@ function useGoogle(apiKey: string | null): GooglePlaces & { loading: Loading | n
     },
     [ready],
   );
+  // Asked after findFirst, which has started the library loading.
+  const findStreet = useCallback(
+    async (text: string) => {
+      const loaded = await ready.promise;
+      return loaded ? ((await loaded.suggest(text, "streets"))[0] ?? null) : null;
+    },
+    [ready],
+  );
 
+  const asking = apiKey && !failed;
   return {
     finder,
     request,
-    findFirst: apiKey && !failed ? findFirst : null,
+    findFirst: asking ? findFirst : null,
+    findStreet: asking ? findStreet : null,
     loading: apiKey ? { apiKey, placesWanted: requested, onPlaces: onLoad, onError } : null,
   };
 }
@@ -134,15 +151,16 @@ function PlacesLibrary({ onLoad }: { onLoad: (finder: PlaceFinder) => void }) {
 
 // One autocomplete session for each place looked for, as Google bills them: the requests share a
 // token until a suggestion is located, which ends the session, and the next request starts another.
+// A request for streets is one more in the same session.
 function placeFinder(places: google.maps.PlacesLibrary): PlaceFinder {
   let session = new places.AutocompleteSessionToken();
 
   return {
-    async suggest(text) {
+    async suggest(text, kind = "places") {
       const { suggestions } = await places.AutocompleteSuggestion.fetchAutocompleteSuggestions({
         input: text,
         includedRegionCodes: ["ie"],
-        includedPrimaryTypes: PLACE_TYPES,
+        includedPrimaryTypes: TYPES[kind],
         sessionToken: session,
       });
       return suggestions.flatMap(({ placePrediction: prediction }) => {
@@ -162,8 +180,10 @@ function placeFinder(places: google.maps.PlacesLibrary): PlaceFinder {
               if (!place.location) return "";
               const at = { latitude: place.location.lat(), longitude: place.location.lng() };
               // A town with a landmark is measured from it, whichever of Google's suggestions for
-              // the town this is: Google has them at different points (CCARE-322).
-              const from = landmarkNamed(read.main, at.latitude, at.longitude) ?? at;
+              // the town this is: Google has them at different points (CCARE-322). A street is
+              // never a town, so it is measured from where Google puts it.
+              const landmark = kind === "places" ? landmarkNamed(read.main, at.latitude, at.longitude) : null;
+              const from = landmark ?? at;
               return nearFrom(from.latitude, from.longitude);
             },
           },
