@@ -161,18 +161,12 @@ export function Quotes({ quotes, bare = false }: { quotes: string[]; bare?: bool
   );
 }
 
-// What to ask the home, by how the story ended (How the home responded, and What to ask). The reports stop
-// at the last inspection, so only the home can say what has happened since.
-// several: the question asked once about more than one topic (What to ask), so "this" is "these".
-export function askTheHome({ kind }: Pick<Outcome, "kind">, findingDate?: string, several = false) {
-  if (kind === "not-compliant")
-    return several
-      ? "“What are you doing about these now, and when will they be fixed?”"
-      : "“What are you doing about this now, and when will it be fixed?”";
-  if (kind === "substantially-compliant")
-    return several ? "“What is left to do on these, and when will it be done?”" : "“What is left to do on this, and when will it be done?”";
+// What to ask the home, by how the story ended (How the home responded). The reports stop at the
+// last inspection, so only the home can say what has happened since.
+export function askTheHome({ kind }: Pick<Outcome, "kind">, findingDate?: string) {
+  if (kind === "not-compliant") return "“What are you doing about this now, and when will it be fixed?”";
+  if (kind === "substantially-compliant") return "“What is left to do on this, and when will it be done?”";
   if (kind === "to-check") return `“What has changed since the inspection${findingDate ? ` in ${findingDate.replace(/^\d+ /, "")}` : ""}?”`;
-  if (kind === "not-checked")
-    return several ? "“Were these put right? No inspection has checked since.”" : "“Was this put right? No inspection has checked since.”";
-  return several ? "“What has happened with these since the last inspection?”" : "“What has happened with this since the last inspection?”";
+  if (kind === "not-checked") return "“Was this put right? No inspection has checked since.”";
+  return "“What has happened with this since the last inspection?”";
 }

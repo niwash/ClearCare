@@ -40,6 +40,26 @@ describe("the map's first view", () => {
     assert.ok(view.south > cork.latitude, "Cork is out of view");
   });
 
+  // CCARE-342: the list then has only the homes within the distance, and the map every pin.
+  test("with a distance, is centred on the place and holds the homes within it, not the others", () => {
+    const rathmines = { lat: 53.32, lng: -6.27 };
+    const within = [pin(53.33, -6.26, 1300), pin(53.45, -6.27, 14500)];
+    const beyond = pin(53.6, -6.27, 31000);
+
+    const view = firstView([beyond, ...within], rathmines, null, 15);
+
+    const middle = centre(view);
+    assert.ok(Math.abs(middle.lat - rathmines.lat) < 1e-9 && Math.abs(middle.lng - rathmines.lng) < 1e-9);
+    for (const home of within) assert.ok(home.latitude <= view.north && home.latitude >= view.south, "within is in view");
+    assert.ok(view.north < beyond.latitude, "beyond is out of view");
+  });
+
+  test("with a distance that holds no home, shows the place at a town's size", () => {
+    const rathmines = { lat: 53.32, lng: -6.27 };
+
+    assert.deepEqual(firstView([pin(53.6, -6.27, 31000)], rathmines, null, 5), firstView([], rathmines));
+  });
+
   // Laois, whose five homes are in a few kilometres of its north-east corner.
   const laois = { north: 53.214, south: 52.781, east: -6.931, west: -7.735 };
 

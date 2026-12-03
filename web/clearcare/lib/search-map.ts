@@ -41,16 +41,20 @@ export function nearPoint(near: string): LatLng | null {
   return { lat, lng };
 }
 
-// What the map shows first. With a place: centred on it, out to the nearest few homes, since a
-// place only orders the homes and the far ones would shrink the view to the whole country. Without
+// What the map shows first. With a place: centred on it, out to the nearest few homes, since the far
+// ones would shrink the view to the whole country; or, when the list is cut to a distance from it
+// (withinKm, CCARE-342), out to the homes within that distance, while the map keeps every pin. Without
 // one: every pin, and the county's box when the map gives one, so the whole of the county's line
 // is in view (CCARE-319, boundary-line.tsx). A county's homes can sit in one corner of it, as
 // Laois's do, and the pins alone would leave most of the line out. Both, as a home can be
 // registered in a county and stand just outside its line. The map gives the box only on a wide
 // screen (results-map.tsx).
-export function firstView(points: CentrePoint[], near: LatLng | null, countyBox: MapBounds | null = null): MapBounds {
+export function firstView(points: CentrePoint[], near: LatLng | null, countyBox: MapBounds | null = null, withinKm: number | null = null): MapBounds {
   if (near) {
-    const nearest = [...points].sort((a, b) => (a.distance_m ?? Infinity) - (b.distance_m ?? Infinity)).slice(0, NEAREST);
+    const nearest =
+      withinKm === null
+        ? [...points].sort((a, b) => (a.distance_m ?? Infinity) - (b.distance_m ?? Infinity)).slice(0, NEAREST)
+        : points.filter((point) => point.distance_m !== null && point.distance_m <= withinKm * 1000);
     const lat = Math.max(LEAST.lat, ...nearest.map((point) => Math.abs(point.latitude - near.lat)));
     const lng = Math.max(LEAST.lng, ...nearest.map((point) => Math.abs(point.longitude - near.lng)));
     return { north: near.lat + lat, south: near.lat - lat, east: near.lng + lng, west: near.lng - lng };

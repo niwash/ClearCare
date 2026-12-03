@@ -38,7 +38,7 @@ type PromiseTrailProps = {
   inspections: Inspection[];
   // Issues found, where the regulation's highlight is (CCARE-212).
   highlightsHref: string;
-  // What to ask, where this story's question is listed with the others.
+  // What to ask, the questions to take on a visit.
   questionsHref: string;
 };
 

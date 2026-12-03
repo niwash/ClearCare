@@ -85,6 +85,17 @@ export const REFERENCES = {
     detail: "Version 4.1. Dublin: HIQA.",
     url: "https://hiqa.ie/sites/default/files/2025-03/AJF-DCOP-Guidance.pdf",
   }),
+  // What inspectors look for under each regulation, which What to ask's questions are written from
+  // (CCARE-343). The 2018 address holds Version 3.1, May 2025.
+  hiqaAssessmentGuidance: ref({
+    id: "ref-hiqa-assessment-guidance",
+    short: "HIQA",
+    author: "Health Information and Quality Authority",
+    year: "2025",
+    title: "Guidance for the assessment of designated centres for older people",
+    detail: "Version 3.1. Dublin: HIQA.",
+    url: "https://www.hiqa.ie/sites/default/files/2018-02/Assessment-of-centres-DCOP_Guidance.pdf",
+  }),
   hiqaStandards: ref({
     id: "ref-hiqa-standards",
     short: "HIQA",
@@ -124,6 +135,16 @@ export const REFERENCES = {
     title: "Nursing Homes Support Scheme (Fair Deal)",
     detail: "Web page. Dublin: HSE.",
     url: "https://www.hse.ie/nhss/",
+  }),
+  // Quoted word for word in Fair Deal Explained's What is Fair Deal? (CCARE-336), checked 2 Dec 2026.
+  hseAboutFairDeal: ref({
+    id: "ref-hse-about-fair-deal",
+    short: "HSE",
+    author: "Health Service Executive",
+    year: "n.d.",
+    title: "About the Fair Deal scheme",
+    detail: "Web page. Dublin: HSE.",
+    url: "https://www2.hse.ie/services/schemes-allowances/fair-deal-scheme/about/",
   }),
   hseApplicationForm: ref({
     id: "ref-hse-application-form",

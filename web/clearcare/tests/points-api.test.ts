@@ -64,7 +64,8 @@ describe("the points of a search", () => {
       ["care_type", "Respite care"],
       ["county", "Kildare"],
       ["name", "elm"],
-      ["near", "53.34,-6.54"],
+      // Celbridge's landmark, whose own point a town's search measures from (CCARE-342).
+      ["near", "53.3404797,-6.5378127"],
     ]);
   });
 

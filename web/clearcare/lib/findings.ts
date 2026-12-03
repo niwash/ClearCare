@@ -222,7 +222,7 @@ function linkTo(reportId: number | null, url: string | null, inspections: Inspec
 
 // --- Highlights and trails -------------------------------------------------------------------
 
-const regulationNumber = (regulation: string) => Number(regulation.match(/\d+/)?.[0]) || undefined;
+export const regulationNumber = (regulation: string) => Number(regulation.match(/\d+/)?.[0]) || undefined;
 
 // Adds the highlights and promise trails to what the reports already say. Only findings of
 // reports on the timeline are used, so every date and link on the page agrees.

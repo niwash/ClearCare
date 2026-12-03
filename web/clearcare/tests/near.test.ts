@@ -36,10 +36,15 @@ test("under 1 km reads as less than 1 km", () => {
 
 test("a home with no distance says nothing", () => {
   assert.equal(distanceText(null), null);
-  // From a town's landmark, it names it (CCARE-329).
-  assert.equal(distanceText(400, "Kilkenny Castle"), "Less than 1 km from Kilkenny Castle");
-  assert.equal(distanceText(6300, "Kilkenny Castle"), "About 6 km from Kilkenny Castle");
-  assert.equal(distanceText(6300, null), "About 6 km away (straight line)");
+  assert.equal(distanceText(null, true), null);
   // An API from before CCARE-226 leaves the field out.
   assert.equal(distanceText(undefined), null);
+});
+
+// The landmark's own point is exact, so the distance is good to 100 m (CCARE-342).
+test("a distance from a town's landmark reads to one decimal", () => {
+  assert.equal(distanceText(8900, true), "8.9 km");
+  assert.equal(distanceText(10_449, true), "10.4 km");
+  assert.equal(distanceText(650, true), "0.7 km");
+  assert.equal(distanceText(6300, false), "About 6 km away (straight line)");
 });

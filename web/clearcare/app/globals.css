@@ -446,7 +446,7 @@ th.grid-marked .grid-title {
 }
 
 /* Compare Homes (CCARE-329): ticking a saved home redraws the table on the server, which takes a
-   moment. Meanwhile the place its column will take says which is coming (AddingColumn); then the home
+   moment. Meanwhile the saved homes section shows which home is being added; then the home
    fades in, its column only, as the cells of the homes already there are kept. Not on the page's first drawing (data-compare-ready is set after it),
    or every column would. A home that leaves fades out first. Still with reduced motion and in the
    adult-centred design: the table simply updates. */
@@ -708,9 +708,9 @@ th.grid-marked .grid-title {
   box-shadow: none;
 }
 
-/* A pin or a cluster on the search page's map (map-pins.tsx) shows the keyboard's focus as an
-   outline round its disc. The element Google wraps it in would get the outlines above as a square
-   round that, so it gets none. */
+/* A pin or a cluster on the search page's map, or on a home's (map-pins.tsx), shows the keyboard's
+   focus as an outline round its disc. The element Google wraps it in would get the outlines above as
+   a square round that, so it gets none. */
 gmp-advanced-marker:focus-visible,
 :root[data-design="adult-centred"] gmp-advanced-marker:focus-visible {
   outline: none;
@@ -1043,6 +1043,23 @@ gmp-advanced-marker:focus-visible,
   height: 100%;
   border: 0;
   margin: 0;
+}
+
+/* The same card beside a home's map (home-map.tsx), in the site's surface, ink and line colours in
+   either theme. Only through the properties Google documents for its card: they are inherited into
+   it. Google's logo and attribution are left as Google draws them. */
+.home-photos {
+  --gmp-mat-color-surface: var(--surface);
+  --gmp-mat-color-on-surface: var(--ink);
+  --gmp-mat-color-on-surface-variant: var(--ink-muted);
+  --gmp-mat-color-outline-decorative: var(--line);
+  --gmp-mat-color-primary: var(--primary);
+  /* "Open in Maps", as the page's outlined buttons rather than Google's cyan. */
+  --gmp-mat-color-secondary-container: var(--surface);
+  --gmp-mat-color-on-secondary-container: var(--primary);
+  --gmp-button-border-color: var(--line);
+  --gmp-button-border-width: 1px;
+  --gmp-collage-border-radius-outer: 0.75rem;
 }
 
 @media (prefers-reduced-motion: no-preference) {
