@@ -4,8 +4,8 @@ import { Suspense } from "react";
 // ticked in that list, side by side, laid out as in the comparison
 // grid wireframe: rows grouped into Cost, The home, What the home offers (amenities v2, CCARE-163),
 // Inspections and Results by regulation, then a next step for each home. Each group folds away
-// (CCARE-189). A grid from md up; on phones, one card per row. With room for more homes, a strip
-// above the grid says how to add them. The homes are saved in this browser (components/compare);
+// (CCARE-189). A grid from md up; on phones, one card per row.
+// The homes are saved in this browser (components/compare);
 // their IDs come in the address, ?homes=101,34, so the page is drawn on the server like a centre
 // page, and CompareSync keeps the address in step with the saved list. Framed for a family deciding
 // together (CCARE-179): the steps to start when nothing is saved, a soft icon by each group, and
@@ -13,13 +13,12 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { JUDGEMENT_LABELS, JudgementIcon } from "@/components/centre/judgement-icon";
 import { CollapsibleGroup } from "@/components/compare/collapsible-group";
 import { RemoveFromCompareButton } from "@/components/compare/compare-button";
 import { CompareSync } from "@/components/compare/compare-sync";
 import { NoneCompared, SavedHomes } from "@/components/compare/saved-homes";
-import { AddingBadge, AddingColumn, PanelBesideTable } from "@/components/compare/adding-overlay";
 import { StickyHomeNames } from "@/components/compare/sticky-home-names";
 import { AmenityIcon } from "@/components/centre/amenity-icon";
 import { GuidesBand } from "@/components/guides/guide-ending";
@@ -262,9 +261,9 @@ function NothingSaved() {
         ))}
       </ol>
       <div className="flex flex-wrap gap-3">
-        <Link href="/search" className={actionLinkClass}>
+        <LastSearchLink className={actionLinkClass}>
           Search Homes <span aria-hidden>→</span>
-        </Link>
+        </LastSearchLink>
       </div>
     </section>
   );
@@ -282,7 +281,6 @@ type Group = { title: string; icon: string; tint: Tint; intro?: ReactNode; rows:
 
 function Comparison({ columns, showAllRegulations }: { columns: Column[]; showAllRegulations: boolean }) {
   const groups = buildGroups(columns, showAllRegulations);
-  const room = MAX_COMPARED - columns.length;
 
   return (
     // A home's column (compare-col) fades in when it joins, and out when it leaves (globals.css,
@@ -292,49 +290,18 @@ function Comparison({ columns, showAllRegulations }: { columns: Column[]; showAl
         Your homes side by side
       </h2>
 
-      {/* From lg up: the grid, with a slim panel for more homes on its right, as tall as the grid,
-          marking the free places. On tablets (md to lg) the panel is the strip above the grid, as on
-          phones: beside it, it took a quarter of the width and squeezed the homes' columns until
-          words broke in the middle (CCARE-214). On phones: the cards, with the strip above them. */}
-      <div className="hidden flex-col gap-3 md:flex lg:flex-row">
-        {room > 0 && (
-          <div className="lg:hidden">
-            <AddMore room={room} />
-          </div>
-        )}
-        {/* From lg up, with room for more, each home's column keeps a fifth of the width after the
-            labels (12rem) and the panel takes the rest (CCARE-258): removing a home widened the other
-            columns and left the panel as narrow as before, so the free places looked like nothing.
-            The panel is never narrower than 14rem; with four homes the table gives way to it. */}
-        <div
-          style={{ "--homes": columns.length } as CSSProperties}
-          className={`min-w-0 flex-1 ${room > 0 ? "lg:flex-[0_1_calc(12rem_+_(100%_-_12rem)_*_var(--homes)_/_5)]" : ""}`}
-        >
-          <ComparisonTable columns={columns} groups={groups} />
-        </div>
-        {/* While a home is being added, the place its column will take (CCARE-329). */}
-        {room > 0 && <AddingColumn />}
-        {room > 0 && (
-          <PanelBesideTable last={room === 1}>
-            <AddMore room={room} side />
-          </PanelBesideTable>
-        )}
+      <div className="hidden md:block">
+        <ComparisonTable columns={columns} groups={groups} />
       </div>
       <div className="flex flex-col gap-4 md:hidden">
         <PhoneHomes columns={columns} />
-        {room > 0 && <AddMore room={room} />}
         <PhoneComparison columns={columns} groups={groups} />
       </div>
 
-      <div className="flex flex-wrap justify-between gap-x-10 gap-y-2 text-small leading-relaxed text-ink-muted">
-        <p className="max-w-3xl">
-          Uses HIQA inspection reports and register data under the Irish PSI licence (CC BY 4.0), and the HSE&apos;s Fair
-          Deal price lists.
-        </p>
-        {room > 0 && (
-          <LastSearchLink className="font-semibold tap-target">Add another home in Search</LastSearchLink>
-        )}
-      </div>
+      <p className="max-w-3xl text-small leading-relaxed text-ink-muted">
+        Uses HIQA inspection reports and register data under the Irish PSI licence (CC BY 4.0), and the HSE&apos;s Fair
+        Deal price lists.
+      </p>
     </section>
   );
 }
@@ -808,42 +775,6 @@ function NextStep({ centre }: { centre: CentreDetail }) {
       <a href={centre.hiqa_url} className={`${nextStepClass} border border-line text-ink hover:border-primary hover:text-ink`}>
         View on the HIQA website
       </a>
-    </div>
-  );
-}
-
-// The space for more homes: a slim panel on the grid's right (side), or a strip above the cards on
-// phones.
-function AddMore({ room, side = false }: { room: number; side?: boolean }) {
-  return (
-    // A dashed outline marks the free place on the list, in the soft blue; the adult-centred design
-    // keeps its 3:1 field colour and plain fill.
-    // relative: as a strip, a home being added shows in its corner (AddingBadge).
-    <div
-      className={`relative flex w-full flex-col gap-3 rounded-2xl border-2 border-dashed border-primary/40 bg-tint-blue adult:rounded-lg adult:border-field adult:bg-surface-muted ${
-        side ? "items-center p-4 pt-8 text-center" : "px-4 py-3"
-      }`}
-    >
-      <div className={side ? "flex flex-col items-center gap-2" : "flex items-center gap-3"}>
-        <IconCircle path={ICON_PATHS.home} tint="band" size={side ? "large" : "small"} />
-        <div>
-          <h3 className="font-heading text-base font-semibold">
-            Compare {room === 1 ? "1 more home" : `up to ${room} more homes`}
-          </h3>
-          <p className="text-sm text-ink-muted">
-            Tick another of your <a href="#saved-h">saved homes</a>, or find more in Search and choose{" "}
-            <strong className="text-ink">Save</strong>.
-          </p>
-        </div>
-      </div>
-      {/* Back to the visitor's last search on this visit, with its filters (CCARE-214), or to an
-          empty search when there is none. */}
-      <div className={side ? "flex w-full flex-col" : "flex"}>
-        <LastSearchLink className={`${actionLinkClass} ${side ? "justify-center text-center" : ""}`}>
-          Search for other homes
-        </LastSearchLink>
-      </div>
-      {!side && <AddingBadge />}
     </div>
   );
 }

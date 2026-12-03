@@ -116,7 +116,8 @@ export function StageProgress({ questions, list = DEFAULT_LIST }: { questions: r
 
 // What the boxes are for, and a button to clear every tick once there are any. The button is
 // always there, only unseen (and out of reach of the keyboard and screen readers) with nothing
-// ticked, so the first tick doesn't make the row taller and move the page.
+// ticked, so the first tick doesn't make the row taller and move the page. It comes after the print
+// button, so the unseen space it keeps is at the end of the row, not in front of the print button.
 // printLabel: a button to print the page, with what it prints said on it (CCARE-325). The row
 // itself is left off paper; the printed boxes show what is ticked.
 export function ChecklistIntro({
@@ -135,17 +136,6 @@ export function ChecklistIntro({
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 print:hidden">
       <p className="text-ink-muted">{children}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => write(list, new Set())}
-          disabled={!any}
-          aria-hidden={!any}
-          className={`inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink hover:border-primary adult:rounded-md ${
-            any ? "" : "invisible"
-          }`}
-        >
-          {clearLabel}
-        </button>
         {printLabel && (
           <button
             type="button"
@@ -158,6 +148,17 @@ export function ChecklistIntro({
             {printLabel}
           </button>
         )}
+        <button
+          type="button"
+          onClick={() => write(list, new Set())}
+          disabled={!any}
+          aria-hidden={!any}
+          className={`inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink hover:border-primary adult:rounded-md ${
+            any ? "" : "invisible"
+          }`}
+        >
+          {clearLabel}
+        </button>
       </div>
     </div>
   );

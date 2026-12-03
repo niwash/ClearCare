@@ -35,7 +35,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type Dispatch, type 
 import { GoogleMapsLogo } from "./google-maps-logo";
 import type { GooglePlaces } from "./google-places";
 
-type Draft = Pick<PageSearch, "name" | "place" | "near" | "county" | "selection" | "sort" | "view">;
+type Draft = Pick<PageSearch, "name" | "place" | "near" | "within" | "county" | "selection" | "sort" | "view">;
 
 // How long after the last character the suggestions are asked for, so a word typed at speed is one
 // request.

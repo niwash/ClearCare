@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 const RESEARCH_RETENTION =
   "Research copies of the AI service's answers are kept for the duration of the project and deleted when it ends.";
 const SURVEY_RETENTION = "We keep the answers for the duration of the project and delete them when it ends.";
-const LAST_UPDATED = "20 November 2026";
+const LAST_UPDATED = "2 December 2026";
 
 export default function PrivacyPage() {
   return (
@@ -77,24 +77,34 @@ export default function PrivacyPage() {
               <a href="https://policies.google.com/privacy">Google&apos;s privacy policy</a> covers what it does
               with these requests.
             </li>
-            {/* A home's photo (CCARE-209, components/centre/centre-photo.tsx): the Places UI Kit is
-                not loaded until the visitor presses "Show photos", and the agreement lasts the visit
-                (sessionStorage, key "photos-agreed"). The request carries their IP address as any
-                request does, and the photo comes from Google into their browser; nothing of Google's
-                is stored on our servers (ADR-0030). Measured on 11 Nov 2026. */}
+            {/* A home's page (CCARE-337, components/centre/home-map.tsx): Google's Maps JavaScript loads with the
+                overview, for the map above the facts, with nothing pressed, and asks Google for the
+                map's pictures as it is moved. The homes' positions come from ClearCare's API through the
+                site's server (ADR-0029) and are drawn in the browser. The home's photo (CCARE-209,
+                components/centre/centre-photo.tsx) is Google's Places UI Kit, whose library is not loaded
+                until the visitor presses "Photos" on the map. Where there is no map (the start page's
+                example home, and a home's page on a deployment that can't draw one), the frame waits
+                for "Show photos" instead, and that agreement lasts the visit (sessionStorage, key
+                "photos-agreed"). The photo comes from Google into the visitor's browser; nothing of
+                Google's is stored on our servers (ADR-0030).
+                Measured on 2 Dec 2026 in headless Chrome with an empty profile, on a local run of a
+                home's overview opened 1440px and 390px wide with nothing pressed: requests went to
+                maps.googleapis.com, maps.gstatic.com, fonts.googleapis.com and fonts.gstatic.com, and
+                Google's scripts set nothing in cookies, localStorage or sessionStorage. */}
             <li>
-              A home&apos;s page can show photos of it from Google. They load only when you press
-              &ldquo;Show photos&rdquo;: that request carries your IP address, like any request your browser
-              makes, and the photos come from Google straight to your browser rather than through our servers.
-              If you don&apos;t press it, nothing goes to Google.{" "}
+              A home&apos;s page shows a map from Google, which loads when you open the page. Like any request
+              your browser makes, this carries your IP address. The nursing homes&apos; positions on the map come
+              from ClearCare, not from you. The page can also show photos of the home from Google. They load only
+              when you press &ldquo;Photos&rdquo; on the map, or &ldquo;Show photos&rdquo; where there is no map,
+              and come from Google straight to your browser rather than through our servers.{" "}
               <a href="https://policies.google.com/privacy">Google&apos;s privacy policy</a> covers what it
               does with these requests.
             </li>
 
             {/* "Use my location" and, before a search on a wide screen, "Homes near me" (askLocation): the browser's Geolocation API, asked only on the click; nearFrom
                 (lib/near.ts) rounds the point to two decimals before it goes into the search, and the
-                API refuses anything finer (api/openapi.yaml, near). It isn't sent to Google, though the
-                map of the results opens around it (the next item but one). */}
+                page address holds only that (readNear). It isn't sent to Google, though the map of the
+                results opens around it (the next item but one). */}
             <li>
               &ldquo;Use my location&rdquo; and &ldquo;Homes near me&rdquo; ask your browser where you are, only when you press
               one of them. The page rounds
@@ -104,12 +114,19 @@ export default function PrivacyPage() {
             {/* place and near are in the page address (lib/page-search.ts), so they are in the history
                 and in shared links, and in the last search (components/search/last-search.tsx), which
                 keeps them on purpose. Only near is rounded (lib/near.ts); place is the box's text as typed
-                or picked. Neither goes into a saved search (lib/preferences.ts). */}
+                or picked. Neither goes into a saved search (lib/preferences.ts), nor does the distance
+                chosen from the place (within, CCARE-342). A town's search is measured from its
+                landmark (lib/landmarks.ts, CCARE-322): the page address still holds the rounded point,
+                and the site's server sends the API the landmark's own point in its place (apiNear,
+                CCARE-342), so the exact point comes from ClearCare's table, never from the visitor.
+                Checked against the code on 2 Dec 2026, after CCARE-342. */}
             <li>
               The place you search from is in the page address, so it stays in your browser&apos;s history and in
               any link you share. It&apos;s also in your last search on this visit, which your browser keeps until
-              you close the tab. Only the point we measure distances from is rounded to about 1 km: the name in the
-              box stays as you typed or picked it, and a full Eircode there is an exact address.
+              you close the tab. A search from a town measures distances from the town&apos;s landmark, which is
+              ClearCare&apos;s own point, not yours. Your location, and the point of a place you type or pick, are
+              still rounded to about 1 km before they leave the page: the name in the box stays as you typed or
+              picked it, and a full Eircode there is an exact address.
             </li>
             {/* The search page's map (CCARE-229, components/search/results-map.tsx). Google's Maps
                 JavaScript loads for it in three cases, the first two without anything being pressed:
@@ -294,7 +311,8 @@ export default function PrivacyPage() {
               pipeline/src/clearcare_pipeline/outcome_pilot.py) and OpenAI (extractor.py with --provider
               openai, and the amenities loaded before CCARE-198), the last three in the US, and Google (the
               search box's place suggestions, components/search/google-places.tsx, since CCARE-229 the search
-              page's map, components/search/results-map.tsx, and the photos on a home's page,
+              page's map, components/search/results-map.tsx, the map on a home's page,
+              components/centre/home-map.tsx, and the photos on a home's page,
               components/centre/centre-photo.tsx), which may handle these requests
               outside the EU. The pipeline's geocoding (ADR-0027) sends Google only the centres' register
               addresses, which name no visitor. Cloudflare only holds DNS records, so it sees no visits.
@@ -302,8 +320,8 @@ export default function PrivacyPage() {
           <PrivacySubheading>Who handles it</PrivacySubheading>
           <p>
             Service providers handle data for us: hosting providers run the site and store its data in the EU, AI
-            services read the reports, a maps service suggests places as you type in the search, draws the map on
-            the search page and shows the photos on a home&apos;s page, and an email service delivers the alerts,
+            services read the reports, a maps service suggests places as you type in the search, draws the maps on
+            the search page and on a home&apos;s page and shows the home&apos;s photos, and an email service delivers the alerts,
             from the same EU region. Some of these providers are in the United States, where data is protected by
             the safeguards EU law requires, such as the EU&ndash;US Data Privacy Framework or the European
             Commission&apos;s standard contractual clauses. Email us for a copy of these safeguards.

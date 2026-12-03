@@ -1,8 +1,10 @@
 // lib/near.ts
 // The point a search measures distances from (CCARE-228): near=<lat>,<lng> in the page address and
 // in GET /centres, and how far a home is from it. A point is rounded to two decimals, about 1 km,
-// before it goes anywhere: the API refuses more (api/openapi.yaml), and the privacy notice promises
-// that nothing finer leaves the page. No imports, so the tests load this file as it is.
+// before it goes anywhere, and the page address holds only that: the privacy notice promises that
+// nothing finer leaves the page. The one point sent finer is a town's landmark, which is ClearCare's
+// own: the server swaps it in for the rounded one (apiNear, lib/landmarks.ts, CCARE-342). No imports,
+// so the tests load this file as it is.
 
 // Degrees with an optional fraction: no exponents, hex or Infinity, which Number() would also read.
 const DEGREES = /^-?\d{1,3}(\.\d+)?$/;
@@ -28,11 +30,12 @@ export function readNear(text: string) {
 
 // How far a home is, for its card: whole kilometres only, because the point is only good to about
 // 1 km. null when there is no distance: no point was given, ClearCare has no location for the home,
-// or the API is older than CCARE-226 and leaves the field out. from: the landmark a town's search
-// measures from (lib/landmarks.ts), named so the distance says what it is from, "Less than 1 km from
-// Kilkenny Castle" (CCARE-329); the page says once that distances are in a straight line.
-export function distanceText(metres: number | null | undefined, from?: string | null) {
+// or the API is older than CCARE-226 and leaves the field out. fromLandmark: a town's search, which
+// is measured from its landmark's own point (CCARE-342), so the distance is good to a tenth of a
+// kilometre; the page names the landmark once, over the cards.
+export function distanceText(metres: number | null | undefined, fromLandmark = false) {
   if (typeof metres !== "number") return null;
+  if (fromLandmark) return `${(metres / 1000).toFixed(1)} km`;
   const near = metres < 1000 ? "Less than 1 km" : `About ${Math.round(metres / 1000)} km`;
-  return from ? `${near} from ${from}` : `${near} away (straight line)`;
+  return `${near} away (straight line)`;
 }

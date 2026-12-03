@@ -10,7 +10,7 @@
 //
 // In the steps' own colours (The Process for Getting Long-Term Care), or else all in the site's
 // brand colour.
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { stepColour } from "@/components/guides/process-diagram";
 
 // mark: what its disc shows in place of its place in the list, such as an optional step's "?" in How
@@ -26,6 +26,7 @@ export function StepTracker({
   noun = "Step",
   coloured = true,
   counted = true,
+  readFrom = "third",
 }: {
   items: readonly TrackerItem[];
   label: string;
@@ -34,8 +35,14 @@ export function StepTracker({
   coloured?: boolean;
   // Whether the bar on smaller screens says "Step 3 of 6": not where the items' own numbers differ.
   counted?: boolean;
+  // Where the reading line is: a third of the way down the window, for long cards; or "top", just
+  // under the top of the tracker itself, level with the top of the item jumped to, for items that
+  // are short when closed, such as Fair Deal Explained's sections (CCARE-336), so that several closed
+  // headers above a third of the way down don't mark one further on than the one at the top.
+  readFrom?: "third" | "top";
 }) {
   const [current, setCurrent] = useState(1);
+  const nav = useRef<HTMLElement>(null);
   const colour = (number: number): CSSProperties =>
     coloured ? stepColour(number) : ({ "--step": "var(--primary)" } as CSSProperties);
   const titles = items.map((item) => item.title);
@@ -45,10 +52,15 @@ export function StepTracker({
     const update = () => {
       frame = 0;
       const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      // 1.5rem under the tracker's top: the scroll margin the items are jumped to with.
+      const line =
+        readFrom === "top" && nav.current
+          ? nav.current.getBoundingClientRect().top + 24
+          : window.innerHeight * READING_LINE;
       let reading = 1;
       items.forEach((item, index) => {
         const card = document.getElementById(item.id);
-        if (card && card.getBoundingClientRect().top <= window.innerHeight * READING_LINE) reading = index + 1;
+        if (card && card.getBoundingClientRect().top <= line) reading = index + 1;
       });
       setCurrent(atEnd && reading > 1 ? items.length : reading);
     };
@@ -63,10 +75,10 @@ export function StepTracker({
       window.removeEventListener("resize", schedule);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [items]);
+  }, [items, readFrom]);
 
   return (
-    <nav aria-label={label}>
+    <nav ref={nav} aria-label={label}>
       {/* Phones and tablets: numbered discs joined by a line, and the step being read named under them. */}
       <div className="flex flex-col gap-1.5 lg:hidden">
         <ol className="flex items-center">
