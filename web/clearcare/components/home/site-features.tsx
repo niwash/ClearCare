@@ -20,7 +20,7 @@ import { JudgementIcon } from "@/components/centre/judgement-icon";
 import { StepNumber } from "@/components/guides/step-number";
 import { linkCardClass, stretchedActionClass } from "@/components/ui/classes";
 import { Icon } from "@/components/ui/icons";
-import { CENTRE_SECTION_TITLES } from "@/lib/centre-record";
+import { CENTRE_SECTIONS, CENTRE_SECTION_TITLES } from "@/lib/home-address";
 
 type Step = {
   title: string;
@@ -211,7 +211,7 @@ function SearchPicture() {
 
 // A home's record: its tabs by their own names, then results with the site's judgement marks.
 function RecordPicture() {
-  const tabs = ["Overview", CENTRE_SECTION_TITLES["issues-found"], CENTRE_SECTION_TITLES["how-the-home-responded"], CENTRE_SECTION_TITLES["what-to-ask"]];
+  const tabs = ["Overview", ...CENTRE_SECTIONS.map((section) => CENTRE_SECTION_TITLES[section])];
   return (
     <div className="flex h-full min-w-0 flex-col">
       {/* shrink-0: the rows below are cut off at the picture's foot, not the tabs squeezed. */}

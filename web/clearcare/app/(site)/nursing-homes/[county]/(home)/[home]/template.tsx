@@ -9,10 +9,10 @@
 // the record from elsewhere, nothing moves.
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { homeInPath } from "@/lib/home-address";
+import { CENTRE_SECTIONS, homeInPath } from "@/lib/home-address";
 
 // The tabs' order, by the end of the path, as in the layout.
-const ORDER = ["", "issues-found", "how-the-home-responded", "inspections", "what-to-ask"];
+const ORDER: readonly string[] = ["", ...CENTRE_SECTIONS];
 
 function place(pathname: string) {
   const at = homeInPath(pathname);

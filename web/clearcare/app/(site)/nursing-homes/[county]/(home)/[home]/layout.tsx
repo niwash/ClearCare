@@ -17,7 +17,6 @@ import { centrePhone, type CentreDetail } from "@/lib/centres";
 import { centreTabs, getCentreRecord, type HomeParams } from "@/lib/centre-record";
 import { countyPath, homeIdFrom } from "@/lib/home-address";
 import { getGuide } from "@/lib/guides";
-import { returnQuery } from "@/lib/return-to-centre";
 import { unavailableMessage } from "@/lib/search";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -62,7 +61,7 @@ export default async function CentreLayout({ children, params }: { children: Rea
         title="Making sense of this home's reports"
         intro="Inspection reports use a lot of HIQA’s own language. Our guides explain it, and what to ask next."
         guides={RECORD_GUIDES}
-        linkQuery={returnQuery(id)}
+        centreId={id}
         className="-mt-6 -mb-6 md:-mt-8 md:-mb-8 print:hidden"
       />
 

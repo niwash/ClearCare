@@ -4,6 +4,7 @@
 // in three technical columns. Closed, it says the whole story in a line, with how it ended; open, each
 // step has the report's own words and where they are.
 import { formatDate, highlightAnchor, trailAnchor, type Inspection, type PromiseTrail as Trail } from "@/lib/centres";
+import { CENTRE_SECTION_TITLES } from "@/lib/home-address";
 import { ShowHide } from "@/components/ui/chevron";
 import { ShowLess } from "@/components/ui/show-less";
 import type { ReactNode } from "react";
@@ -171,7 +172,7 @@ export function PromiseTrail({ trail, inspections, highlightsHref, questionsHref
             href={`${highlightsHref}#${highlightAnchor(regulation)}`}
             className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold tap-target"
           >
-            <span aria-hidden>←</span> Back to Issues found
+            <span aria-hidden>←</span> Back to {CENTRE_SECTION_TITLES["issues-found"]}
           </a>
           {/* Closes the story from its end, as it can be long. */}
           <ShowLess className="print:hidden" />

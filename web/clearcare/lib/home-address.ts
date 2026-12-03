@@ -8,8 +8,15 @@
 import { COUNTIES } from "./counties.ts";
 
 // A home's pages after its overview, by the end of their address, in the order the tabs show them.
-export const CENTRE_SECTIONS = ["issues-found", "how-the-home-responded", "inspections", "what-to-ask"] as const;
+export const CENTRE_SECTIONS = ["inspections", "issues-found", "how-the-home-responded", "what-to-ask"] as const;
 export type CentreSection = (typeof CENTRE_SECTIONS)[number];
+
+export const CENTRE_SECTION_TITLES: Record<CentreSection, string> = {
+  inspections: "Inspection History",
+  "issues-found": "Repeating Issues",
+  "how-the-home-responded": "Nursing Home Responses",
+  "what-to-ask": "What to Ask",
+};
 
 // The tabs' addresses before CCARE-297, for old links, bookmarks and alert emails.
 const OLD_SECTIONS: Record<string, CentreSection> = {

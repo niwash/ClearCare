@@ -7,14 +7,12 @@
 // the guides and the footer are left out (print: classes and @media print in globals.css).
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { homeInPath } from "@/lib/home-address";
+import { CENTRE_SECTION_TITLES, homeInPath } from "@/lib/home-address";
 
 // Each tab's printed title, by the end of the path.
 const TITLES: Record<string, string> = {
   "": "Overview",
-  "issues-found": "Issues found",
-  "how-the-home-responded": "How the home responded",
-  inspections: "Inspection history",
+  ...CENTRE_SECTION_TITLES,
   "what-to-ask": "Questions to ask",
 };
 

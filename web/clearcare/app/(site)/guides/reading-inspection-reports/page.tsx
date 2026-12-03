@@ -124,7 +124,7 @@ const COMPARE = {
       src: `${PICTURES}/step3-clearcare-finding.png`,
       width: 1576,
       height: 771,
-      alt: "The same finding on ClearCare's Issues found tab: Residents' rights, Regulation 9, Substantially compliant, with the inspector's words quoted and the page of the report they are on. The judgement from that inspection, Substantially compliant, is outlined.",
+      alt: "The same finding on ClearCare's Repeating Issues tab: Residents' rights, Regulation 9, Substantially compliant, with the inspector's words quoted and the page of the report they are on. The judgement from that inspection, Substantially compliant, is outlined.",
     },
     clearcareNote: (
       <>
@@ -164,7 +164,7 @@ const COMPARE = {
       src: `${PICTURES}/step5-clearcare-response.png`,
       width: 1572,
       height: 1574,
-      alt: "The same plan on ClearCare's How the home responded tab: Premises, Regulation 17, found 3 October 2025, Not compliant again, and under it what the home said it would do. The name of a part of the building is blacked out.",
+      alt: "The same plan on ClearCare's Nursing Home Responses tab: Premises, Regulation 17, found 3 October 2025, Not compliant again, and under it what the home said it would do. The name of a part of the building is blacked out.",
     },
     clearcareNote: (
       <>
@@ -229,6 +229,11 @@ const TABS: { label: string; band: string; shows: string }[] = [
     shows: "The home at a glance: what has changed lately, about the home, and what it offers, such as its types of care, rooms, activities and facilities.",
   },
   {
+    label: CENTRE_SECTION_TITLES.inspections,
+    band: "bg-band",
+    shows: "What has happened at the home over time, such as each inspection and changes to its registration, and how each regulation it has fallen short on was judged at every inspection.",
+  },
+  {
     label: CENTRE_SECTION_TITLES["issues-found"],
     band: "bg-tint-gold",
     shows: "The findings from the home's reports most worth reading first, in the inspector's or the home's own words.",
@@ -237,11 +242,6 @@ const TABS: { label: string; band: string; shows: string }[] = [
     label: CENTRE_SECTION_TITLES["how-the-home-responded"],
     band: "bg-tint-sage",
     shows: "For each issue found: what the inspector found, what the home said it would do, and how it was judged the next time it was inspected.",
-  },
-  {
-    label: CENTRE_SECTION_TITLES.inspections,
-    band: "bg-band",
-    shows: "What has happened at the home over time, such as each inspection and changes to its registration, and how each regulation it has fallen short on was judged at every inspection.",
   },
   {
     label: CENTRE_SECTION_TITLES["what-to-ask"],

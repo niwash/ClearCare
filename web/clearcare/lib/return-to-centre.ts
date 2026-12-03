@@ -4,19 +4,10 @@
 // (ReturnLink, components/guides/return-link.tsx), as families opening a guide from a record
 // otherwise found no way back but the browser's Back button. Only a centre ID of digits and the
 // record's own tabs are accepted, so the address can't point the link anywhere else.
-import { sectionFrom } from "./home-address.ts";
-
-// The record's tabs, by the end of their path (CCARE-297), with how the way back names them.
-const TABS: Record<string, string> = {
-  overview: "Overview",
-  "issues-found": "Issues found",
-  "how-the-home-responded": "How the home responded",
-  inspections: "Inspection history",
-  "what-to-ask": "What to ask",
-};
+import { CENTRE_SECTION_TITLES, sectionFrom, type CentreSection } from "./home-address.ts";
 
 // The query a link from the record to a guide carries; tab is the record's tab it's on.
-export function returnQuery(centreId: string, tab: keyof typeof TABS = "overview") {
+export function returnQuery(centreId: string, tab: "overview" | CentreSection = "overview") {
   return new URLSearchParams({ from: "centre", centre: centreId, tab }).toString();
 }
 
@@ -33,6 +24,6 @@ export function returnToCentre(params: URLSearchParams): { href: string; label: 
   // sends it on to its page (app/(site)/centres/[...path]/route.ts, CCARE-297).
   return {
     href: tab === "overview" ? `/centres/${centre}` : `/centres/${centre}/${tab}`,
-    label: `Back to the home: ${TABS[tab]}`,
+    label: `Back to the home: ${tab === "overview" ? "Overview" : CENTRE_SECTION_TITLES[tab]}`,
   };
 }

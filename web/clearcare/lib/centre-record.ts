@@ -22,10 +22,10 @@ import {
 } from "@/lib/centres";
 import { getCentreEvents, markNoLongerOnline, type CentreEvent } from "@/lib/events";
 import { addFindings } from "@/lib/findings";
-import { homeIdFrom, homePath, type CentreSection, type HomeNaming } from "@/lib/home-address";
+import { CENTRE_SECTIONS, CENTRE_SECTION_TITLES, homeIdFrom, homePath, type CentreSection, type HomeNaming } from "@/lib/home-address";
 import { townAndCounty } from "@/lib/town";
 
-export type { CentreSection } from "@/lib/home-address";
+export { CENTRE_SECTION_TITLES, type CentreSection } from "@/lib/home-address";
 
 // The address a home's page was asked for, as the route's params give it.
 export type HomeParams = Promise<{ county: string; home: string }>;
@@ -98,26 +98,24 @@ export const getCentreRecord = cache(async (id: string): Promise<CentreRecord> =
 
 // All four tabs on every home, so a family finds the same ones each time; a page with nothing on it
 // says why (NothingToFlag, and the inspections page's own message when there are no reports). Each
-// tab is coloured like the band its page starts with, so the current one runs into it. How the home
-// responded follows Issues found, as it follows up the same regulations; the full inspection
-// history after them, and What to ask last, as what the family can do with it all. Read by the
-// record's layout and by the Overview, which places its own pager (CCARE-258).
+// tab is coloured like the band its page starts with, so the current one runs into it. The
+// record's layout and the Overview both use this list for their pagers (CCARE-258).
+const SECTION_BANDS: Record<CentreSection, string> = {
+  inspections: "bg-band",
+  "issues-found": "bg-tint-gold",
+  "how-the-home-responded": "bg-tint-sage",
+  "what-to-ask": "bg-tint-blue",
+};
 export function centreTabs(home: HomeNaming): CentreTab[] {
   return [
     { href: homePath(home), label: "Overview", band: "bg-page" },
-    { href: homePath(home, "issues-found"), label: CENTRE_SECTION_TITLES["issues-found"], band: "bg-tint-gold" },
-    { href: homePath(home, "how-the-home-responded"), label: CENTRE_SECTION_TITLES["how-the-home-responded"], band: "bg-tint-sage" },
-    { href: homePath(home, "inspections"), label: CENTRE_SECTION_TITLES.inspections, band: "bg-band" },
-    { href: homePath(home, "what-to-ask"), label: CENTRE_SECTION_TITLES["what-to-ask"], band: "bg-tint-blue" },
+    ...CENTRE_SECTIONS.map((section) => ({
+      href: homePath(home, section),
+      label: CENTRE_SECTION_TITLES[section],
+      band: SECTION_BANDS[section],
+    })),
   ];
 }
-
-export const CENTRE_SECTION_TITLES: Record<CentreSection, string> = {
-  "issues-found": "Issues found",
-  inspections: "Inspection history",
-  "how-the-home-responded": "How the home responded",
-  "what-to-ask": "What to ask",
-};
 
 // A home page's title and description, from its address.
 export async function homeMetadata(params: HomeParams, section?: CentreSection) {
