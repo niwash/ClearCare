@@ -46,7 +46,10 @@ export function SavedPanel() {
       }}
       className="saved-panel fixed inset-y-0 left-auto right-0 m-0 h-dvh max-h-none w-full max-w-sm border-l border-line bg-surface p-0 text-ink shadow-xl"
     >
-      <div className="flex h-full flex-col gap-4 overflow-y-auto p-5">
+      {/* relative: the Remove buttons' sr-only words are placed against this scroll box, not the
+          dialog. Without it they sat below the dialog's edge, past the list, and the dialog scrolled
+          too: a second scrollbar beside the list's that did nothing useful (issue #276). */}
+      <div className="relative flex h-full flex-col gap-4 overflow-y-auto p-5">
         <div className="flex justify-end">
           <button
             type="button"
