@@ -446,7 +446,7 @@ th.grid-marked .grid-title {
 }
 
 /* Compare Homes (CCARE-329): ticking a saved home redraws the table on the server, which takes a
-   moment. Meanwhile the place its column will take says which is coming (AddingColumn); then the home
+   moment. Meanwhile the saved homes section shows which home is being added; then the home
    fades in, its column only, as the cells of the homes already there are kept. Not on the page's first drawing (data-compare-ready is set after it),
    or every column would. A home that leaves fades out first. Still with reduced motion and in the
    adult-centred design: the table simply updates. */
