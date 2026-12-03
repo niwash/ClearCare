@@ -8,15 +8,10 @@
 //
 // The box is put on the page's top layer, at the word's place in the window, rather than inside the
 // word's parent: the inspection grid scrolls sideways, and a box inside it would be cut off by its
-// edges. So it closes when the page or the grid scrolls. Once drawn it is measured, and opens above
-// the word when it doesn't fit under it and there's more room above: a long meaning in Easier to read
-// is taller than a guess would allow, and near the bottom of a phone screen its last lines were cut
-// off (PR #220 review).
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+// edges. Once drawn it is measured, and opens above the trigger when it doesn't fit under it and
+// there's more room above.
+import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-
-// Where the word is in the window, and the box's width and left edge, fixed when it opens.
-type Place = { word: DOMRect; left: number; width: number };
 
 // The box's width, how far it keeps from the window's edges, and the gap between it and the word.
 const WIDTH = 320;
@@ -32,63 +27,90 @@ export function Definition({
 }: {
   // The word, as shown.
   children: ReactNode;
-  // The box's heading: the word in full, as a clamped title may be cut short.
+  // The word in full, as a clamped title may be cut short, or the label for an icon.
   title: string;
-  meaning: ReactNode;
+  // Omit for an icon that only needs a compact label.
+  meaning?: ReactNode;
   // Where the meaning's words come from, in small print under them.
   source?: ReactNode;
   className?: string;
 }) {
-  const [place, setPlace] = useState<Place | null>(null);
+  const [word, setWord] = useState<DOMRect | null>(null);
   const button = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const boxId = useId();
+  const compact = meaning === undefined;
+  const isOpen = word !== null;
 
   function open() {
-    const word = button.current?.getBoundingClientRect();
-    if (!word) return;
-    const width = Math.min(WIDTH, window.innerWidth - EDGE * 2);
-    const left = Math.min(Math.max(word.left, EDGE), window.innerWidth - width - EDGE);
-    setPlace({ word, left, width });
+    setWord(button.current?.getBoundingClientRect() ?? null);
   }
 
   // Before it's painted: under the word if it fits there, otherwise on the side with more room, kept
   // inside the window. It's drawn hidden until then, so it never shows in the wrong place.
   useLayoutEffect(() => {
     const el = box.current;
-    if (!place || !el) return;
-    const { word } = place;
+    if (!word || !el) return;
+    const left = Math.min(Math.max(word.left, EDGE), window.innerWidth - el.offsetWidth - EDGE);
     const below = window.innerHeight - word.bottom - GAP - EDGE;
     const above = word.top - GAP - EDGE;
+    el.style.maxHeight = "";
     const under = el.offsetHeight <= below || below >= above;
+    el.style.left = `${left}px`;
     el.style.top = under ? `${word.bottom + GAP}px` : "";
     el.style.bottom = under ? "" : `${window.innerHeight - word.top + GAP}px`;
     el.style.maxHeight = `${Math.max(under ? below : above, 0)}px`;
+    el.dataset.placement = under ? "below" : "above";
     el.style.visibility = "visible";
-  }, [place]);
+  }, [word]);
 
-  // Closed by scrolling anything (it would no longer be under its word), by a tap elsewhere (phones
-  // don't move focus on a tap) and by Escape.
+  function leave(event: MouseEvent) {
+    if (compact) {
+      const next = event.relatedTarget;
+      if (next instanceof Node && (button.current?.contains(next) || box.current?.contains(next))) return;
+      if (button.current?.matches(":focus-visible")) return;
+    }
+    setWord(null);
+  }
+
+  // A tap elsewhere or Escape dismisses the label. Scrolling dismisses it unless it is tracking a
+  // focused cell that is still visible.
   useEffect(() => {
-    if (!place) return;
-    const close = () => setPlace(null);
+    if (!isOpen) return;
+    const close = () => setWord(null);
+    const onScroll = () => {
+      // Focusing a cell can scroll the grid or page. Keep the label with a visible focused cell.
+      const trigger = button.current;
+      if (compact && trigger && trigger === document.activeElement) {
+        const bounds = trigger.getBoundingClientRect();
+        const x = bounds.left + bounds.width / 2;
+        const top = Math.max(bounds.top, 0);
+        const bottom = Math.min(bounds.bottom, window.innerHeight);
+        const y = (top + bottom) / 2;
+        if (trigger.contains(document.elementFromPoint(x, y))) {
+          setWord(bounds);
+          return;
+        }
+      }
+      close();
+    };
     const closeOutside = (event: PointerEvent) => {
-      if (!button.current?.contains(event.target as Node)) setPlace(null);
+      if (!button.current?.contains(event.target as Node)) close();
     };
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setPlace(null);
+      if (event.key === "Escape") close();
     };
-    window.addEventListener("scroll", close, true);
+    window.addEventListener("scroll", onScroll, true);
     window.addEventListener("resize", close);
     document.addEventListener("pointerdown", closeOutside);
     document.addEventListener("keydown", closeOnEscape);
     return () => {
-      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", close);
       document.removeEventListener("pointerdown", closeOutside);
       document.removeEventListener("keydown", closeOnEscape);
     };
-  }, [place]);
+  }, [compact, isOpen]);
 
   return (
     <>
@@ -97,28 +119,43 @@ export function Definition({
       <button
         ref={button}
         type="button"
-        aria-expanded={place !== null}
-        aria-describedby={place ? boxId : undefined}
+        aria-label={compact ? title : undefined}
+        aria-expanded={compact ? undefined : isOpen}
+        aria-describedby={!compact && word ? boxId : undefined}
         onMouseEnter={open}
-        onMouseLeave={() => setPlace(null)}
+        onMouseLeave={leave}
         onFocus={open}
-        onBlur={() => setPlace(null)}
+        onBlur={() => setWord(null)}
         onClick={open}
-        className={`cursor-help text-left underline decoration-dotted decoration-1 underline-offset-4 outline-offset-2 hover:decoration-solid focus-visible:outline-2 focus-visible:outline-ink aria-expanded:decoration-solid print:no-underline ${className}`}
+        className={`cursor-help focus-visible:outline-2 focus-visible:outline-ink ${
+          compact
+            ? "-outline-offset-2"
+            : "text-left underline decoration-dotted decoration-1 underline-offset-4 outline-offset-2 hover:decoration-solid aria-expanded:decoration-solid print:no-underline"
+        } ${className}`}
       >
         {children}
       </button>
-      {place &&
+      {word &&
         createPortal(
           <div
             ref={box}
             id={boxId}
             role="tooltip"
-            style={{ left: place.left, width: place.width, visibility: "hidden" }}
-            className="pointer-events-none fixed z-50 flex overflow-hidden flex-col gap-1 rounded-xl border border-line bg-surface p-3 text-sm text-ink shadow-lg adult:rounded-md print:hidden"
+            onMouseLeave={compact ? leave : undefined}
+            style={{
+              left: EDGE,
+              maxWidth: `calc(100vw - ${EDGE * 2}px)`,
+              width: compact ? "max-content" : WIDTH,
+              visibility: "hidden",
+            }}
+            className={`fixed z-50 flex flex-col rounded-xl border border-line bg-surface text-sm text-ink shadow-lg adult:rounded-md print:hidden ${
+              compact
+                ? "px-2.5 py-1.5 before:absolute before:inset-x-0 before:h-[6px] data-[placement=above]:before:-bottom-[7px] data-[placement=below]:before:-top-[7px]"
+                : "pointer-events-none gap-1 overflow-hidden p-3"
+            }`}
           >
             <span className="font-semibold">{title}</span>
-            <span className="text-ink-muted">{meaning}</span>
+            {!compact && <span className="text-ink-muted">{meaning}</span>}
             {source && <span className="mt-1 text-xs text-ink-muted">{source}</span>}
           </div>,
           document.body,

@@ -3,9 +3,6 @@ import { RecordPrintButton } from "@/components/centre/record-print";
 import type { Inspection, PromiseTrail, RegulationHistory } from "@/lib/centres";
 import type { CentreEvent } from "@/lib/events";
 import { JudgementGrid } from "./judgement-grid";
-import { judgementMeaning } from "@/lib/glossary";
-import { JUDGEMENT_LABELS, JUDGEMENT_ORDER, JudgementIcon } from "./judgement-icon";
-import { Definition } from "@/components/ui/definition";
 import { sectionCardClass, sectionHeadingClass, sectionScrollMargin } from "./section-icon";
 import { Timeline, TimelineNotes } from "./timeline";
 
@@ -44,35 +41,12 @@ export function InspectionHistory({ inspections, history, trails, events, trails
         <RecordPrintButton />
       </div>
       <div className={sectionCardClass}>
-        {/* On the band the compare page's group headings have (CCARE-278), so the key reads as the
-            card's header, apart from the timeline and the grid under it it is the key to. Its top
-            corners rounded as the card's are. Its own edge, in the band's line colour, laid over the
-            card's (-m-px): the card's light edge disappeared against the band. */}
-        <div className="-mx-px -mt-px rounded-t-2xl border border-b-0 border-section-line bg-section px-4 py-3 md:px-7 adult:rounded-t-lg">
-          {/* Each judgement's meaning on hover or tap (CCARE-278), in the glossary's plain words
-              (CCARE-283), so the key and /resources/glossary say the same thing. */}
-          <ul aria-label="Key" className="flex flex-wrap gap-x-5 gap-y-1 text-base text-ink">
-            {JUDGEMENT_ORDER.map((judgement) => (
-              <li key={judgement} className="flex items-center gap-1.5">
-                <JudgementIcon judgement={judgement} size={12} />
-                <Definition
-                  title={JUDGEMENT_LABELS[judgement]}
-                  meaning={judgementMeaning(judgement)}
-                >
-                  {JUDGEMENT_LABELS[judgement]}
-                </Definition>
-              </li>
-            ))}
-          </ul>
-        </div>
-
         {/* The timeline and the grid side by side from desktop width, a line between them (CCARE-258):
             one over the other, the timeline's rows left most of the card's width empty once its report
             links moved under the findings. One over the other on smaller screens, in one column no
             wider than the card (grid-cols-1, minmax(0, 1fr)): without it the column grew to the grid's
             whole table and the page scrolled sideways on a phone. */}
-        <div className={`grid grid-cols-1 border-t border-section-line ${beside ? "lg:grid-cols-[minmax(0,11fr)_minmax(0,9fr)]" : ""}`}>
-          {/* Inside this section so it shares the key above: its inspection rows use the same marks. */}
+        <div className={`grid grid-cols-1 ${beside ? "lg:grid-cols-[minmax(0,11fr)_minmax(0,9fr)]" : ""}`}>
           {events && events.length > 0 && (
             <div className="px-4 py-5 md:px-7">
               <Timeline events={events} reports={{ inspections, history, trails, trailsHref }} />
