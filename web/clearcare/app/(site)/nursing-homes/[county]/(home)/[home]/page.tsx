@@ -9,6 +9,7 @@ import { AlertStrip } from "@/components/alerts/alert-strip";
 import { RecordPrintButton } from "@/components/centre/record-print";
 import { CentreAmenitiesSection } from "@/components/centre/centre-amenities";
 import { CentrePhoto } from "@/components/centre/centre-photo";
+import { DirectionsLink } from "@/components/centre/directions-link";
 import { HomeMap } from "@/components/centre/home-map";
 import { HomesNearby } from "@/components/centre/homes-nearby";
 import { ListBesideMap } from "@/components/search/list-beside-map";
@@ -227,16 +228,23 @@ function CentreFacts({
         <RecordPrintButton />
       </div>
 
-      {/* Across the whole row, above the facts and the actions. */}
+      {/* Across the whole row, above the facts and the actions. Directions under it (CCARE-349):
+          the map shows where the home is, and Google works out the way there. A home with neither a
+          Google listing nor an Eircode has no link, and the line is left out. */}
       {map && (
-        <HomeMap
-          home={map.home}
-          points={map.points}
-          nearby={map.nearby}
-          placeId={centre.place_id ?? null}
-          apiKey={map.apiKey}
-          mapId={map.mapId}
-        />
+        <>
+          <HomeMap
+            home={map.home}
+            points={map.points}
+            nearby={map.nearby}
+            placeId={centre.place_id ?? null}
+            apiKey={map.apiKey}
+            mapId={map.mapId}
+          />
+          <p className="-mt-1 empty:hidden print:hidden">
+            <DirectionsLink home={centre} placeId={centre.place_id ?? null} />
+          </p>
+        </>
       )}
 
       {/* The home's facts as a summary list on the left, three fifths of the row, and the photo with the

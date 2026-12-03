@@ -1,11 +1,13 @@
 // components/search/card-result.tsx
 // One search result (CCARE-189), laid out as in CCARE-329's sketch: the home's name, where it is and
-// its size, how far it is from the place or landmark searched from (CCARE-228), and the heart to save
-// it in the top-right corner. Under a line, two columns: its weekly Fair Deal price (CCARE-277) and
+// its size, how far it is from the place or landmark searched from (CCARE-228) and a link to
+// directions in Google Maps (CCARE-349), and the heart to save it in the top-right corner. Under a
+// line, two columns: its weekly Fair Deal price (CCARE-277) and
 // its latest inspection, with a bar and the number of regulations it found each way once the API
 // gives them (InspectionJudgements, lib/search.ts). A tick for each chosen filter it meets sits
 // between. The filter ticks, Fair Deal and the inspection come from an API with the filters
 // (lib/search.ts); before that, the card has the name, place and size.
+import { DirectionsLink } from "@/components/centre/directions-link";
 import { JudgementIcon } from "@/components/centre/judgement-icon";
 import { SaveButton } from "@/components/compare/save-button";
 import { Icon } from "@/components/ui/icons";
@@ -53,12 +55,19 @@ export function CardResult({ centre, selection, fromLandmark = false }: CardResu
               <span className="block">{centre.maximum_occupancy} residents</span>
             )}
           </p>
-          {distance && (
-            <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-ink">
-              {fromLandmark && <Icon name="address" />}
-              {distance}
-            </p>
-          )}
+          {/* Directions on the distance's line, where it fits beside it (CCARE-349). The site's
+              distances are in a straight line; Google works out the route. The search results
+              carry no place id, so the link goes to the Eircode, and a home without one has none
+              (lib/directions.ts). With neither a distance nor a link, the line is left out. */}
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-ink empty:hidden">
+            {distance && (
+              <span className="flex items-center gap-1.5">
+                {fromLandmark && <Icon name="address" />}
+                {distance}
+              </span>
+            )}
+            <DirectionsLink home={centre} />
+          </p>
         </div>
         <SaveButton
           home={{
