@@ -1,9 +1,9 @@
 // lib/search-box.ts
-// What the search box does to a search (CCARE-230): one box for a home's name, a town, an area or an
-// Eircode. Text typed there is held as the place until Search settles what it is (settleBox), the
-// same rule for the search page's box and the home page's. Google and the homes' names are behind
-// the functions passed in, so the tests load this file as it is, with its imports named with their
-// extension.
+// What the search box does to a search (CCARE-230): one box for a home's name, a town, an area, a
+// street or an Eircode. Text typed there is held as the place until Search settles what it is
+// (settleBox), the same rule for the search page's box and the home page's. Google and the homes'
+// names are behind the functions passed in, so the tests load this file as it is, with its imports
+// named with their extension.
 import { countyNamed } from "./counties.ts";
 import { asEircode } from "./eircode.ts";
 import type { PageSearch } from "./page-search.ts";
@@ -48,6 +48,14 @@ function isRoutingKey(text: string) {
 export function asksGoogle(text: string) {
   const trimmed = text.trim();
   return trimmed.length >= 2 && !isRoutingKey(trimmed);
+}
+
+// Whether Google is asked again for text, for streets (CCARE-334): as the last resort, for text that
+// is no county and no Eircode, that no home's name matches (named) and that Google had no town, area,
+// county or Eircode for (placed). So a street never takes a search from a home's name or from a town.
+export function asksStreets(text: string, found: { named: boolean; placed: boolean }) {
+  const trimmed = text.trim();
+  return asksGoogle(trimmed) && !found.named && !found.placed && countyNamed(trimmed) === null && asEircode(trimmed) === null;
 }
 
 // What the box shows: the name searched for, or the place. A search made in the box never has
@@ -110,6 +118,13 @@ function before<V>(deadline: Promise<unknown>, answer: Promise<V>): Promise<V | 
   return Promise.race([answer.catch(() => null), deadline.then(() => null)]);
 }
 
+// The draft searched nearest a suggestion, as if it had been picked, or null when Google can't say
+// in time where it is.
+async function searchedFrom<T extends BoxFields>(draft: T, suggestion: PlaceSuggestion, deadline: Promise<unknown>) {
+  const near = await before(deadline, suggestion.locate());
+  return near ? pickedPlace(draft, suggestion.label, near) : null;
+}
+
 // What Search can ask while it settles the box's text.
 interface Lookup {
   searched: Pick<PageSearch, "name" | "place" | "near">; // the search the page shows
@@ -118,6 +133,8 @@ interface Lookup {
   // Google's first suggestion; null when Google isn't in use (no key, nothing typed in the box, or
   // it failed to load).
   findFirst: ((text: string) => Promise<PlaceSuggestion | null>) | null;
+  // Google's first street, asked only when asksStreets says so; null when Google isn't in use.
+  findStreet: ((text: string) => Promise<PlaceSuggestion | null>) | null;
   deadline: Promise<unknown>;
 }
 
@@ -129,6 +146,7 @@ export const NOBODY_TO_ASK: Omit<Lookup, "searched"> = {
   pick: null,
   hasName: async () => false,
   findFirst: null,
+  findStreet: null,
   deadline: Promise.resolve(),
 };
 
@@ -139,10 +157,12 @@ export const NOBODY_TO_ASK: Omit<Lookup, "searched"> = {
 //    "Swords" is the town, though two homes have it in their name.
 // 3. Text that a home's name matches is a name search: "elm" is Elm Hall, not Elm Park.
 // 4. Anything else is replaced by Google's first suggestion, exactly as if that had been picked.
-// 5. Text Google can't place (no suggestion, too late, failing or not in use) is searched as a name,
+// 5. Text Google has no town or area for, that no home's name matches, is asked again as a street,
+//    and replaced by Google's first street the same way (asksStreets, CCARE-334): "Finglas Road".
+// 6. Text Google can't place (no suggestion, too late, failing or not in use) is searched as a name,
 //    so the page can say nothing was found for it; an Eircode stays the Eircode it is.
 export async function settleBox<T extends BoxFields>(draft: T, lookup: Lookup): Promise<T> {
-  const { pick, hasName, findFirst, deadline } = lookup;
+  const { pick, hasName, findFirst, findStreet, deadline } = lookup;
   if (pick && pick.label === draft.place && !draft.near) {
     const near = await before(deadline, pick.near);
     return near ? pickedPlace(draft, pick.label, near) : draft;
@@ -162,7 +182,12 @@ export async function settleBox<T extends BoxFields>(draft: T, lookup: Lookup): 
   if (named && !wholeName) return pickedName(draft, text);
 
   if (suggestion?.county) return pickedCounty(draft, suggestion.county);
-  const near = suggestion ? await before(deadline, suggestion.locate()) : null;
-  if (suggestion && near) return pickedPlace(draft, suggestion.label, near);
+  const fromPlace = suggestion ? await searchedFrom(draft, suggestion, deadline) : null;
+  if (fromPlace) return fromPlace;
+
+  const streets = findStreet && asksStreets(text, { named: Boolean(named), placed: suggestion !== null });
+  const street = streets ? await before(deadline, findStreet(text)) : null;
+  const fromStreet = street ? await searchedFrom(draft, street, deadline) : null;
+  if (fromStreet) return fromStreet;
   return eircode ? draft : pickedName(draft, text);
 }

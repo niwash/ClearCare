@@ -4,10 +4,10 @@
 // The search box in the search page's bar (CCARE-230): one box for a home's name, a town, an area or
 // an Eircode, with "Use my location" under it. As the visitor types, a list under the box suggests the
 // nursing homes whose name matches, from ClearCare's own data (/search/names), then places in
-// Ireland, from Google: a combobox by the ARIA pattern
-// (https://www.w3.org/WAI/ARIA/apg/patterns/combobox/), its list in two groups. What a pick, the
-// typing and the location button do to the search is in lib/search-box.ts; like every field in the
-// bar, it changes the draft, which applies on Search.
+// Ireland, from Google, or Google's streets when there is nothing else to suggest (CCARE-334): a
+// combobox by the ARIA pattern (https://www.w3.org/WAI/ARIA/apg/patterns/combobox/), its list in two
+// groups. What a pick, the typing and the location button do to the search is in lib/search-box.ts;
+// like every field in the bar, it changes the draft, which applies on Search.
 //
 // Without a key, or once Google has failed to load, the list suggests homes only. Before scripts run
 // the box is a plain text box sent as q, which the search page settles without Google
@@ -19,6 +19,7 @@ import type { PageSearch } from "@/lib/page-search";
 import { MAX_TEXT_LENGTH } from "@/lib/search";
 import {
   asksGoogle,
+  asksStreets,
   boxText,
   editedText,
   pickedCounty,
@@ -172,9 +173,15 @@ export function SearchBox({
         finder ? finder.suggest(text).catch(() => []) : [],
       ]);
       if (!current) return;
-      setSuggestions({ homes, places });
+      // Then streets, as the last resort, in the same session with Google. They join the places.
+      const streets =
+        finder && asksStreets(text, { named: homes.length > 0, placed: places.length > 0 })
+          ? await finder.suggest(text, "streets").catch(() => [])
+          : [];
+      if (!current) return;
+      setSuggestions({ homes, places: [...places, ...streets] });
       setActive(-1);
-      setOpen(homes.length + places.length > 0 && document.activeElement === input.current && dismissed.current !== typed);
+      setOpen(homes.length + places.length + streets.length > 0 && document.activeElement === input.current && dismissed.current !== typed);
     }, PAUSE);
     return () => {
       current = false;

@@ -195,6 +195,7 @@ export function SearchFilters({
       pick: pick.current,
       hasName: async (text) => (await homeNames(text)).length > 0,
       findFirst: google.findFirst,
+      findStreet: google.findStreet,
       deadline: new Promise((resolve) => setTimeout(resolve, LOOKUP_LIMIT)),
     });
     return thisSearch === searches.current ? settled : null;

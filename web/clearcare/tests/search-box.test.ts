@@ -1,12 +1,14 @@
 // tests/search-box.test.ts
 // What the search box does to a search (CCARE-228, CCARE-230): a suggestion read as a county or as a
-// place, what picking, typing and "Use my location" change, and the rule Search follows for text that
-// wasn't picked. Google and the homes' names are functions each test replaces.
+// place, what picking, typing and "Use my location" change, when Google is asked for streets
+// (CCARE-334), and the rule Search follows for text that wasn't picked. Google and the homes' names
+// are functions each test replaces.
 // Run with: npm test
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import {
+  asksStreets,
   editedText,
   needsLookup,
   NOBODY_TO_ASK,
@@ -36,7 +38,7 @@ const NOW = Promise.resolve();
 // What Search asks while settling text. By default no home has the name, Google isn't in use and
 // nothing is too late; neither may be asked unless the test says what it answers.
 function asking(answers: Partial<Parameters<typeof settleBox>[1]> = {}) {
-  return { searched: DRAFT, pick: null, hasName: async () => false, findFirst: null, deadline: NEVER, ...answers };
+  return { searched: DRAFT, pick: null, hasName: async () => false, findFirst: null, findStreet: null, deadline: NEVER, ...answers };
 }
 const notAsked = (who: string) => async () => assert.fail(`${who} was asked`);
 
@@ -75,6 +77,26 @@ describe("a suggestion", () => {
 
   test("keeps the place's own name, which Search compares with text that wasn't picked", () => {
     assert.equal(readSuggestion({ mainText: "Swords", secondaryText: "County Dublin, Ireland" }).main, "Swords");
+  });
+});
+
+// Streets are the last resort, so a street never takes a search from a home's name or from a town.
+describe("Google is asked for streets", () => {
+  const NOTHING_FOUND = { named: false, placed: false };
+
+  test("for text that no home's name matches and Google has no town or area for", () => {
+    assert.equal(asksStreets("Finglas Road", NOTHING_FOUND), true);
+  });
+
+  test("not when a home's name matches the text, or Google has a town or an area for it", () => {
+    assert.equal(asksStreets("Sonas", { named: true, placed: false }), false);
+    assert.equal(asksStreets("Swords", { named: false, placed: true }), false);
+  });
+
+  test("not for a county, an Eircode, a routing key or a single character", () => {
+    for (const text of ["Cavan", "co cavan", "D11 X4YP", "D6W", "F"]) {
+      assert.equal(asksStreets(text, NOTHING_FOUND), false, text);
+    }
   });
 });
 
@@ -146,7 +168,10 @@ describe("text that wasn't picked, when Search is pressed", () => {
 
   test("1. is the county filter when it is a county's name, and nobody is asked", async () => {
     for (const place of ["Cavan", "co cavan"]) {
-      const settled = await settleBox({ ...DRAFT, place }, asking({ hasName: notAsked("the names"), findFirst: notAsked("Google") }));
+      const settled = await settleBox(
+        { ...DRAFT, place },
+        asking({ hasName: notAsked("the names"), findFirst: notAsked("Google"), findStreet: notAsked("Google, for streets") }),
+      );
 
       assert.deepEqual(settled, { ...DRAFT, county: "Cavan" }, place);
     }
@@ -161,10 +186,10 @@ describe("text that wasn't picked, when Search is pressed", () => {
     assert.deepEqual(settled, { ...DRAFT, place: "W23 P6EX", near: "53.34,-6.54", sort: "distance" });
   });
 
-  test("1. stays an Eircode when it is one Google can't place", async () => {
+  test("1. stays an Eircode when it is one Google can't place, and is never asked as a street", async () => {
     const draft = { ...DRAFT, place: "W23 P6EX" };
 
-    assert.deepEqual(await settleBox(draft, asking({ findFirst: async () => null })), draft);
+    assert.deepEqual(await settleBox(draft, asking({ findFirst: async () => null, findStreet: notAsked("Google, for streets") })), draft);
   });
 
   // A routing key keeps the Eircode filter it has always had rather than becoming one point.
@@ -179,7 +204,10 @@ describe("text that wasn't picked, when Search is pressed", () => {
 
   test("2. is searched nearest the place it names in full, even when a home's name matches it", async () => {
     for (const place of ["Swords", " swords "]) {
-      const settled = await settleBox({ ...DRAFT, place }, asking({ hasName: async () => true, findFirst: swords }));
+      const settled = await settleBox(
+        { ...DRAFT, place },
+        asking({ hasName: async () => true, findFirst: swords, findStreet: notAsked("Google, for streets") }),
+      );
 
       assert.deepEqual(settled, SWORDS, place);
     }
@@ -192,8 +220,20 @@ describe("text that wasn't picked, when Search is pressed", () => {
     assert.deepEqual(settled, { ...DRAFT, name: "elm" });
   });
 
+  test("3. is a name search when a home's name matches it and Google has no place for it, with no street asked", async () => {
+    const settled = await settleBox(
+      { ...DRAFT, place: "Sonas" },
+      asking({ hasName: async () => true, findFirst: async () => null, findStreet: notAsked("Google, for streets") }),
+    );
+
+    assert.deepEqual(settled, { ...DRAFT, name: "Sonas" });
+  });
+
   test("4. takes Google's first suggestion, as if it had been picked, when no home's name matches it", async () => {
-    const settled = await settleBox({ ...DRAFT, place: "rathm" }, asking({ findFirst: async () => suggestion("Rathmines, Dublin", "53.32,-6.27") }));
+    const settled = await settleBox(
+      { ...DRAFT, place: "rathm" },
+      asking({ findFirst: async () => suggestion("Rathmines, Dublin", "53.32,-6.27"), findStreet: notAsked("Google, for streets") }),
+    );
 
     assert.deepEqual(settled, RATHMINES);
   });
@@ -214,17 +254,28 @@ describe("text that wasn't picked, when Search is pressed", () => {
     assert.deepEqual(settled, RATHMINES);
   });
 
+  test("5. is searched nearest Google's first street, as if it had been picked, when it has no town or area and no home's name matches it", async () => {
+    const settled = await settleBox(
+      { ...DRAFT, place: "Finglas Road" },
+      asking({ findFirst: async () => null, findStreet: async (text) => (text === "Finglas Road" ? suggestion("Finglas Road, Dublin", "53.38,-6.29") : null) }),
+    );
+
+    assert.deepEqual(settled, { ...DRAFT, place: "Finglas Road, Dublin", near: "53.38,-6.29", sort: "distance" });
+  });
+
   // So the page can say that nothing was found for it.
-  test("5. is searched as a name when Google can't place it: no suggestion, too late, or failing", async () => {
+  test("6. is searched as a name when Google can't place it, as a town or a street: no suggestion, too late, or failing", async () => {
     const draft = { ...DRAFT, place: "Elm Hall Road" };
     const searchedAsName = { ...DRAFT, name: "Elm Hall Road" };
     const late = () => new Promise<PlaceSuggestion>(() => {});
     const failing = async () => Promise.reject(new Error("offline"));
+    const none = async () => null;
 
-    assert.deepEqual(await settleBox(draft, asking({ findFirst: async () => null })), searchedAsName);
-    assert.deepEqual(await settleBox(draft, asking({ findFirst: late, deadline: NOW })), searchedAsName);
-    assert.deepEqual(await settleBox(draft, asking({ findFirst: failing })), searchedAsName);
-    assert.deepEqual(await settleBox(draft, asking({ findFirst: async () => suggestion("Elm Hall Road", "") })), searchedAsName);
+    assert.deepEqual(await settleBox(draft, asking({ findFirst: none, findStreet: none })), searchedAsName);
+    assert.deepEqual(await settleBox(draft, asking({ findFirst: late, findStreet: late, deadline: NOW })), searchedAsName);
+    assert.deepEqual(await settleBox(draft, asking({ findFirst: failing, findStreet: failing })), searchedAsName);
+    assert.deepEqual(await settleBox(draft, asking({ findFirst: none, findStreet: async () => suggestion("Elm Hall Road", "") })), searchedAsName);
+    assert.deepEqual(await settleBox(draft, asking({ findFirst: async () => suggestion("Elm Hall Road", ""), findStreet: none })), searchedAsName);
   });
 
   test("without Google (no key, or it failed to load) is searched as a name, whether or not a home has it", async () => {
@@ -236,7 +287,9 @@ describe("text that wasn't picked, when Search is pressed", () => {
   });
 
   test("is never sent to Google when it is a single character", async () => {
-    assert.deepEqual(await settleBox({ ...DRAFT, place: "C" }, asking({ findFirst: notAsked("Google") })), { ...DRAFT, name: "C" });
+    const google = { findFirst: notAsked("Google"), findStreet: notAsked("Google, for streets") };
+
+    assert.deepEqual(await settleBox({ ...DRAFT, place: "C" }, asking(google)), { ...DRAFT, name: "C" });
   });
 
   test("isn't settled again once the page has searched it as it is", async () => {

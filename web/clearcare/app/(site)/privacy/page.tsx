@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 const RESEARCH_RETENTION =
   "Research copies of the AI service's answers are kept for the duration of the project and deleted when it ends.";
 const SURVEY_RETENTION = "We keep the answers for the duration of the project and delete them when it ends.";
-const LAST_UPDATED = "2 December 2026";
+const LAST_UPDATED = "3 December 2026";
 
 export default function PrivacyPage() {
   return (
@@ -53,13 +53,15 @@ export default function PrivacyPage() {
                 google-places.tsx): one box takes a home's name and a place, so Google's Places library,
                 which loads only once something is typed in it, is sent a home's name as it is typed
                 too. The site's own server is sent the same text, to suggest homes by name
-                (app/(site)/search/names). Google is asked for the location of a picked town, area or
-                Eircode. When Search is pressed with text that wasn't picked and isn't a county, Google
-                is asked for its first suggestion, and for that place's location when the search is
-                made from it (settleBox, lib/search-box.ts). Text searched from the home page box that
-                is no county and no Eircode is settled the same way as the search page opens
-                (settleArrival, components/search/search-filters.tsx), so it goes to Google with
-                nothing typed in the search page's box.
+                (app/(site)/search/names). When Google has no town or area for the text and no home's
+                name matches it, Google is asked again, for streets (asksStreets, CCARE-334). Google is
+                asked for the location of a picked town, area, street or Eircode. When Search is pressed
+                with text that wasn't picked and isn't a county, Google is asked for its first
+                suggestion, or its first street by the same rule, and for that place's location when the
+                search is made from it (settleBox, lib/search-box.ts). Text searched from the home page
+                box that is no county and no Eircode is settled the same way as the search page opens
+                (settleArrival, components/search/search-filters.tsx), so it goes to Google with nothing
+                typed in the search page's box.
 
                 Measured on 11 Nov 2026 in headless Chrome with an empty profile, typing a town into
                 the box: the suggestions asked places.googleapis.com, and nothing was stored in the
@@ -67,13 +69,13 @@ export default function PrivacyPage() {
             <li>
               When you type in the search box on the search page, what you type goes to our own server, which
               suggests nursing homes by name, and to Google, which suggests places. Google gets it whether you
-              are typing a nursing home&apos;s name, a town, an area or an Eircode. Like any request your browser
-              makes, it carries your IP address. When you pick a town, an area or an Eircode, Google is also
-              asked where that place is. When you search for what you typed without picking, Google is asked
-              which place it could be, unless it is a county, and where that place is if we search from it.
-              The same happens when you search from the box on the home page, unless what you typed is a
-              county or an Eircode. Nothing goes to Google for this until you type in the search box or
-              search from the home page.{" "}
+              are typing a nursing home&apos;s name, a town, an area, a street or an Eircode. Like any request
+              your browser makes, it carries your IP address. When you pick a town, an area, a street or an
+              Eircode, Google is also asked where that place is. When you search for what you typed without
+              picking, Google is asked which place it could be, unless it is a county, and where that place is if
+              we search from it. The same happens when you search from the box on the home page, unless what you
+              typed is a county or an Eircode. Nothing goes to Google for this until you type in the search box
+              or search from the home page.{" "}
               <a href="https://policies.google.com/privacy">Google&apos;s privacy policy</a> covers what it does
               with these requests.
             </li>
