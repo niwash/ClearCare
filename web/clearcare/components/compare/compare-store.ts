@@ -173,7 +173,7 @@ export function restoreCleared({ saved, compared }: Cleared) {
 }
 
 // The home on its way into the comparison table, by name, while the page redraws with it
-// (CompareSync sets it; adding-overlay.tsx shows it), or "" when none is.
+// (CompareSync sets it; SavedHomes shows it), or "" when none is.
 const addingListeners = new Set<() => void>();
 let addingHome = "";
 
