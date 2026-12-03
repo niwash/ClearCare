@@ -10,7 +10,7 @@ import { emptyReason, NothingToFlag } from "@/components/centre/nothing-to-flag"
 import { sectionHeadingClass } from "@/components/centre/section-icon";
 import { SectionAccordion } from "@/components/guides/section-accordion";
 import { getCentreRecord, homeFromParams, homeMetadata, type HomeParams } from "@/lib/centre-record";
-import { homePath } from "@/lib/home-address";
+import { CENTRE_SECTION_TITLES, homePath } from "@/lib/home-address";
 import { notFound } from "next/navigation";
 
 interface NextStepsPageProps {
@@ -37,7 +37,7 @@ export default async function NextStepsPage({ params }: NextStepsPageProps) {
         <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <h2 id="trails-h" className={sectionHeadingClass}>
-              Home Responses
+              {CENTRE_SECTION_TITLES["how-the-home-responded"]}
             </h2>
             <RecordPrintButton />
           </div>

@@ -65,9 +65,9 @@ const FEATURES: Feature[] = [
     // A home's tabs, captured from a home's page without its name (CCARE-325). Retake it if they change.
     picture: {
       src: "/guides/navigate-home-tabs.png",
-      width: 1614,
+      width: 1678,
       height: 144,
-      alt: "The row of tabs on a home's page: Overview, Inspection History, Repeating Issues, Home Responses and What to Ask, each in its own colour, like folder tabs.",
+      alt: "The row of tabs on a home's page: Overview, Inspection History, Repeating Issues, Nursing Home Responses and What to Ask, each in its own colour, like folder tabs.",
     },
     wide: true,
     // The record's tabs by their own names (lib/centre-record.ts), so this follows them if they change.

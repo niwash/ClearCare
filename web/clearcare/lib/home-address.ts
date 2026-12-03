@@ -14,7 +14,7 @@ export type CentreSection = (typeof CENTRE_SECTIONS)[number];
 export const CENTRE_SECTION_TITLES: Record<CentreSection, string> = {
   inspections: "Inspection History",
   "issues-found": "Repeating Issues",
-  "how-the-home-responded": "Home Responses",
+  "how-the-home-responded": "Nursing Home Responses",
   "what-to-ask": "What to Ask",
 };
 

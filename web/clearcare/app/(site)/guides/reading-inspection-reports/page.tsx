@@ -164,7 +164,7 @@ const COMPARE = {
       src: `${PICTURES}/step5-clearcare-response.png`,
       width: 1572,
       height: 1574,
-      alt: "The same plan on ClearCare's Home Responses tab: Premises, Regulation 17, found 3 October 2025, Not compliant again, and under it what the home said it would do. The name of a part of the building is blacked out.",
+      alt: "The same plan on ClearCare's Nursing Home Responses tab: Premises, Regulation 17, found 3 October 2025, Not compliant again, and under it what the home said it would do. The name of a part of the building is blacked out.",
     },
     clearcareNote: (
       <>

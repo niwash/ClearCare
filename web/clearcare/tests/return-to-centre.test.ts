@@ -21,7 +21,7 @@ describe("the way back to a home from a guide", () => {
     assert.equal(back(returnQuery("4447"))?.href, "/centres/4447");
     assert.equal(back(returnQuery("4447", "inspections"))?.label, "Back to the home: Inspection History");
     assert.equal(back(returnQuery("4447", "issues-found"))?.label, "Back to the home: Repeating Issues");
-    assert.equal(back(returnQuery("4447", "how-the-home-responded"))?.label, "Back to the home: Home Responses");
+    assert.equal(back(returnQuery("4447", "how-the-home-responded"))?.label, "Back to the home: Nursing Home Responses");
   });
 
   test("reads a tab's address from before CCARE-297 as its new one", () => {
