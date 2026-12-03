@@ -28,12 +28,13 @@ import { getCountyFiguresCopy } from "@/lib/county-figures-api";
 import { distanceInUse, queryWithin, type DistanceInUse } from "@/lib/distance-in-use";
 import { countyFromSlug } from "@/lib/home-address";
 import { searchLandmark } from "@/lib/landmarks";
+import { namedLikePlace } from "@/lib/named-like-place";
 import { hasSavedChoices, savedSearchHref, type SavedSearch } from "@/lib/preferences";
 import { countyAlone, countyAloneHref, filtersClearedHref, hasSearch, leavesHomesOut, readSearch, resultsLabel, searchHref, type PageSearch } from "@/lib/page-search";
 import { pointsConfigured, readPoints } from "@/lib/points-api";
 import { preferencesConfigured, readSavedSearch } from "@/lib/preferences-api";
 import { formatEircode, searchCentres, unavailableMessage, type RegisterSnapshot, type SearchResponse } from "@/lib/search";
-import { editedText, NOBODY_TO_ASK, settleBox } from "@/lib/search-box";
+import { editedText, NOBODY_TO_ASK, settleBox, withoutPlace } from "@/lib/search-box";
 import { activeFilters, apiFilterParams, filterCount, NO_FILTERS } from "@/lib/search-filters";
 import type { CentrePoint } from "@/lib/search-map";
 import Link from "next/link";
@@ -236,6 +237,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   // distance was counted from, if it was.
   const points = mapOffered || mapOfEveryHome ? (distance.points ?? (await readPoints(search))) : null;
   const pins = points?.ok && points.points.length > 0 ? points.points : null;
+  // The homes named like the place, from the points read for the distance or the map (CCARE-351).
+  const pointsRead = points ?? distance.points;
+  const named = namedLikePlace(search, distance.km, pointsRead?.ok ? pointsRead.points : []);
   // The list with the map beside it, from xl up (CCARE-230): the list in two fifths of the width,
   // and no less than its cards need, and the map in the rest, kept in view while the list scrolls.
   // The page is then wider than the site's column, the heading and the bar with it. Before anything
@@ -357,7 +361,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                 )}
               </>
             ) : result.ok ? (
-              <ResultsHeading search={search} total={result.data.total} distance={distance} />
+              <ResultsHeading search={search} total={result.data.total} distance={distance} named={named} />
             ) : (
               <SearchError status={result.status} detail={result.detail} />
             )}
@@ -496,8 +500,9 @@ function WaysToStart({ search, total, points, empty }: { search: PageSearch; tot
   );
 }
 
-// What was found and the filters in use, over the list and over the map alike.
-function ResultsHeading({ search, total, distance }: { search: PageSearch; total: number; distance: DistanceInUse }) {
+// What was found and the filters in use, over the list and over the map alike. named: the homes
+// named like the place, when the list leaves some out (lib/named-like-place.ts).
+function ResultsHeading({ search, total, distance, named }: { search: PageSearch; total: number; distance: DistanceInUse; named: { name: string; count: number } | null }) {
   const filters = activeFilters(search.selection);
   const landmark = searchLandmark(search);
   const where = describe(search);
@@ -521,6 +526,14 @@ function ResultsHeading({ search, total, distance }: { search: PageSearch; total
           fromPointAlone(search)
         )}
       </h2>
+      {/* "12 named Sonas": the search for the place's name, with the same filters (CCARE-351). */}
+      {named && (
+        <p className="text-sm">
+          <Link href={searchHref({ ...withoutPlace(search), name: named.name })} className="tap-target">
+            {named.count} named {named.name}
+          </Link>
+        </p>
+      )}
       {/* When the page had to go past 25 km to find enough homes, how few were nearer (CCARE-342). */}
       {distance.note && <p className="text-sm text-ink-muted">{distance.note}</p>}
       {/* A town is a wide place to measure from, so the page says which point of it the distances
