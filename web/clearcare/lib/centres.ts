@@ -394,6 +394,7 @@ export const getCentreAmenities = cache(async (id: string): Promise<CentreAmenit
 });
 
 const DAY = new Intl.DateTimeFormat("en-IE", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const LONG_DAY = new Intl.DateTimeFormat("en-IE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const MONTH = new Intl.DateTimeFormat("en-IE", { month: "short", year: "numeric", timeZone: "UTC" });
 const DAY_OF_YEAR = new Intl.DateTimeFormat("en-IE", { day: "numeric", month: "short", timeZone: "UTC" });
 const SHORT_MONTH = new Intl.DateTimeFormat("en-IE", { month: "short", year: "2-digit", timeZone: "UTC" });
@@ -401,6 +402,11 @@ const SHORT_MONTH = new Intl.DateTimeFormat("en-IE", { month: "short", year: "2-
 // "10 Apr 2026". en-IE writes "Sept", so trim it to match the other months.
 export function formatDate(date: ISODate) {
   return DAY.format(new Date(date)).replace("Sept", "Sep");
+}
+
+// "26 June 2026": the month in full, for a date in a line of text rather than a table (What to ask).
+export function formatLongDate(date: ISODate) {
+  return LONG_DAY.format(new Date(date));
 }
 
 export function formatMonth(date: ISODate) {

@@ -120,7 +120,7 @@ export default function FairDealCalculatorPage() {
           , or talk to a solicitor.
         </p>
         <p>
-          <Link href="/guides/fair-deal#how-much-will-you-pay">Read how the contribution is worked out</Link>, with worked
+          <Link href="/guides/fair-deal#fair-deal-assessment">Read how the contribution is worked out</Link>, with worked
           examples, in Fair Deal Explained.
         </p>
       </section>

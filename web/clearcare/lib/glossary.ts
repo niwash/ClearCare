@@ -361,7 +361,7 @@ export const GLOSSARY: GlossaryGroup[] = [
           // "Agreed for Fair Deal" rather than "the HSE agreed": the NTPF agrees the price with private
           // and voluntary homes, and the HSE sets it only for its own (PR #232 review).
           "The weekly price of a resident's care agreed for Fair Deal, from the HSE's price list. It is the whole price, not what your family pays. Fair Deal works out your share of it. Extra charges aren't included.",
-        more: fairDeal("how-much-will-you-pay"),
+        more: fairDeal("fair-deal-assessment"),
       },
       {
         id: "extra-charges",
@@ -386,14 +386,14 @@ export const GLOSSARY: GlossaryGroup[] = [
           // A couple's rates as well as a single person's, as the Fair Deal guide gives them (PR #232
           // review): with the single rates alone, a reader in a couple would work out twice their share.
           "How the HSE works out what you pay towards your care under Fair Deal. A single person pays 80% of their income, and 7.5% a year of what they own above the disregard. For a couple it is 40% of their combined income and 3.75% a year of their combined assets above it. It decides your share, not whether you can have Fair Deal.",
-        more: fairDeal("how-much-will-you-pay"),
+        more: fairDeal("fair-deal-assessment"),
       },
       {
         id: "disregard",
         sources: ["hseApplicationForm", "hseFinancialAssessment"],
         term: "Disregard",
         meaning: "The part of what you own that the financial assessment doesn't count. This is the first €36,000 for a single person, or €72,000 for a couple.",
-        more: fairDeal("how-much-will-you-pay"),
+        more: fairDeal("fair-deal-assessment"),
       },
       {
         id: "three-year-cap",

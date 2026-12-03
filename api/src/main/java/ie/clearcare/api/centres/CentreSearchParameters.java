@@ -13,9 +13,9 @@ import org.springframework.web.server.ResponseStatusException;
 /**
  * The checked parameters of GET /centres. A null field is a parameter that was not given, and an
  * empty list an amenity filter that was not given. GET /centres/points takes the same ones without
- * sort, page and page_size.
+ * within_km, sort, page and page_size.
  *
- * <p>near is where distances are measured from; sort=distance needs it.
+ * <p>near is where distances are measured from; within_km and sort=distance need it.
  *
  * <p>name and address are not folded here: the query passes them to clearcare.search_key, so the
  * folding rule is written once, in db/V1.
@@ -30,6 +30,7 @@ record CentreSearchParameters(
     List<String> facilities,
     List<String> activities,
     Coordinates near,
+    Integer withinKm,
     String sort,
     int page,
     int pageSize) {
@@ -49,8 +50,10 @@ record CentreSearchParameters(
           "facility",
           "activity",
           "near");
+  // The map shows every centre the others match, so within_km is for the list only (CCARE-342).
   private static final List<String> PARAMETERS =
-      Stream.concat(POINTS_PARAMETERS.stream(), Stream.of("sort", "page", "page_size")).toList();
+      Stream.concat(POINTS_PARAMETERS.stream(), Stream.of("within_km", "sort", "page", "page_size"))
+          .toList();
   // The amenity filters take one item name per value, so they may be repeated.
   private static final List<String> REPEATABLE =
       List.of("care_type", "room_type", "facility", "activity");
@@ -58,6 +61,8 @@ record CentreSearchParameters(
   private static final int MAX_TEXT_LENGTH = 100;
   private static final int DEFAULT_PAGE_SIZE = 20;
   private static final int MAX_PAGE_SIZE = 50;
+  // Further apart than any two places in Ireland.
+  private static final int MAX_WITHIN_KM = 500;
 
   // A routing key (W23, or D6W for Dublin 6W), optionally followed by the four characters that
   // make it a full Eircode. The letters are the ones Eircodes use, as in the CHECK on
@@ -66,11 +71,13 @@ record CentreSearchParameters(
   private static final Pattern EIRCODE =
       Pattern.compile("([AC-FHKNPRTV-Y][0-9]{2}|D6W)([0-9AC-FHKNPRTV-Y]{4})?");
 
-  // Latitude,longitude, each with at most two decimal places. Two places are about 1 km, which is
-  // as exact as ordering centres by distance needs. More are refused, so that no client is built
-  // to send a visitor's exact location, which would stay in page addresses and logs.
+  // Latitude,longitude, each with at most seven decimal places, as the site's town landmarks have
+  // them (web/clearcare/lib/landmarks.ts). The site measures a town's search from its landmark's
+  // own point, which is ClearCare's and no visitor's (CCARE-342). Any other point, such as a
+  // visitor's location, it rounds to two places, about 1 km, before it leaves the page
+  // (web/clearcare/lib/near.ts), so no visitor's exact location reaches this API or its logs.
   private static final Pattern NEAR =
-      Pattern.compile("(-?[0-9]{1,3}(?:\\.[0-9]{1,2})?),(-?[0-9]{1,3}(?:\\.[0-9]{1,2})?)");
+      Pattern.compile("(-?[0-9]{1,3}(?:\\.[0-9]{1,7})?),(-?[0-9]{1,3}(?:\\.[0-9]{1,7})?)");
 
   // As spelt in the County column of the register.
   private static final Set<String> COUNTIES =
@@ -136,6 +143,7 @@ record CentreSearchParameters(
             amenityFilter(query, "facility", itemNames.facilities()),
             amenityFilter(query, "activity", itemNames.activities()),
             near(query.getFirst("near")),
+            withinKm(query.getFirst("within_km")),
             sort(query.getFirst("sort")),
             positiveInteger(
                 query.getFirst("page"),
@@ -149,6 +157,9 @@ record CentreSearchParameters(
                 "page_size must be between 1 and " + MAX_PAGE_SIZE));
     if (parameters.sort().equals("distance") && parameters.near() == null) {
       throw badRequest("sort=distance needs near, such as near=53.35,-6.26");
+    }
+    if (parameters.withinKm() != null && parameters.near() == null) {
+      throw badRequest("within_km needs near, such as near=53.35,-6.26");
     }
     return parameters;
   }
@@ -205,7 +216,15 @@ record CentreSearchParameters(
     }
     throw badRequest(
         "near must be a latitude from -90 to 90 and a longitude from -180 to 180 in degrees, with"
-            + " at most two decimal places, such as 53.35,-6.26");
+            + " at most seven decimal places, such as 53.35,-6.26");
+  }
+
+  private static Integer withinKm(String value) {
+    if (value == null) {
+      return null;
+    }
+    return positiveInteger(
+        value, 1, MAX_WITHIN_KM, "within_km must be a whole number from 1 to " + MAX_WITHIN_KM);
   }
 
   private static String county(String value) {

@@ -1,20 +1,19 @@
 // app/(site)/nursing-homes/[county]/(home)/[home]/what-to-ask/page.tsx
-// What to ask (CCARE-212): the questions to take on a visit, in one list a family can print or keep
-// on a phone. First those about this home, from how each story on How the home responded ended
-// (askTheHome): one question for the stories that ended the same way, with their topics under it,
-// each with its latest judgement so it keeps its context, and the regulations page's question for it
-// where it has one (CCARE-298); then a few that are good to ask any home, with
-// the guide for more. The record otherwise ends on judgements; this page
-// ends it on what the family can do.
+// What to ask (CCARE-212, CCARE-343): the questions to take on a visit, in one short list a family can
+// print or keep on a phone. First what the latest inspection found: one question about all of it,
+// then a row for each regulation it found not compliant or substantially compliant, with the date the
+// home gave to put it right and the regulations page's question for it. Then those good to ask any
+// home, less any a finding has already asked.
 import { Band } from "@/components/centre/centre-band";
 import { RecordPrintButton } from "@/components/centre/record-print";
-import { askTheHome, inspectionDate, OutcomePill, trailOutcome, type Outcome } from "@/components/centre/finding-bits";
-import { JUDGEMENT_LABELS, JudgementIcon } from "@/components/centre/judgement-icon";
+import { JudgementChip } from "@/components/centre/finding-bits";
 import { sectionCardClass, sectionHeadingClass } from "@/components/centre/section-icon";
 import { getCentreRecord, homeFromParams, homeMetadata, type HomeParams } from "@/lib/centre-record";
-import { type Judgement, type PromiseTrail } from "@/lib/centres";
+import { formatLongDate, getCentreFindings, highlightAnchor } from "@/lib/centres";
+import { homePath } from "@/lib/home-address";
+import { latestFindings } from "@/lib/latest-findings";
+import { REFERENCES } from "@/lib/references";
 import { REGULATION_GUIDE } from "@/lib/regulation-guide";
-import { returnQuery } from "@/lib/return-to-centre";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -26,148 +25,125 @@ export async function generateMetadata({ params }: QuestionsPageProps) {
   return homeMetadata(params, "what-to-ask");
 }
 
-// Worth asking any home, whatever its reports say: staffing, care plans, daily life, visiting, cost
-// and complaints, the things families most often wish they had asked. The guide has more.
+// Worth asking any home, whatever its reports say. Four are the regulation guide's questions for
+// staffing (15), visits (11), charges (24) and complaints (34), taken from it so a finding's question
+// and this list can't word the same thing two ways.
 const ANY_HOME = [
-  "How many staff are on duty during the day and at night, and is a nurse always there?",
-  "How are residents and their families involved in planning their care?",
-  "What does a typical day look like, and can residents choose how they spend it?",
-  "When can family visit, and can they join in meals or activities?",
-  "What do you charge on top of the weekly fee?",
-  "How do you handle complaints, and what changed after the last one?",
+  REGULATION_GUIDE[15].ask!,
+  "How do residents spend a typical day?",
+  REGULATION_GUIDE[11].ask!,
+  REGULATION_GUIDE[24].ask!,
+  REGULATION_GUIDE[34].ask!,
+  "How long is the waiting list for a place?",
 ];
 
-// How the regulation was last judged, as its story tells it: at the next inspection that judged it,
-// or else when it was found. A reminder beside each topic of how serious it was.
-function latestJudgement({ finding, followUp }: PromiseTrail): Judgement {
-  return followUp && followUp.judgement !== "not-assessed" && !followUp.printedJudgement ? followUp.judgement : finding.judgement;
-}
+const cardHeadingClass = "font-heading text-xl font-semibold text-ink break-after-avoid";
 
 export default async function QuestionsPage({ params }: QuestionsPageProps) {
   const id = await homeFromParams(params, "what-to-ask");
   // The layout has already answered a home that isn't found or can't be read.
   const record = await getCentreRecord(id);
   if (record.status !== "found") notFound();
-  const { centre, reports, findingsRead } = record;
-
-  // One question for each story. Stories that end the same way share one question, asked once with
-  // their topics under it, rather than the same words repeated for each. Grouped by the question for
-  // one topic, which carries the outcome and, for one still to be checked, the month of its inspection.
-  const groups = new Map<string, { outcome: Outcome; date?: string; trails: PromiseTrail[] }>();
-  for (const trail of reports?.trails ?? []) {
-    const outcome = trailOutcome(trail);
-    const date = inspectionDate(reports!.inspections, trail.finding.inspectionId);
-    const key = askTheHome(outcome, date);
-    const group = groups.get(key) ?? { outcome, date, trails: [] };
-    group.trails.push(trail);
-    groups.set(key, group);
-  }
-  const about = [...groups.values()].map((group) => ({
-    ...group,
-    question: askTheHome(group.outcome, group.date, group.trails.length > 1),
-  }));
+  const { centre, reports } = record;
+  // The dates the home gave are in the findings, which the record has already read for this request.
+  const latest = latestFindings(reports, await getCentreFindings(id));
+  const onIssuesFound = (number: number) => reports?.highlights.some((highlight) => highlight.regulation.number === number);
+  // A question a finding has already asked isn't asked again under Good to ask any home.
+  const askedAbove = new Set(latest?.findings.map(({ regulation }) => REGULATION_GUIDE[regulation.number]?.ask));
+  const anyHome = ANY_HOME.filter((question) => !askedAbove.has(question));
 
   return (
     <Band tint="blue">
       <section aria-labelledby="questions-h" className="flex flex-col gap-6">
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <div className="flex max-w-3xl flex-col gap-1.5">
-            <h2 id="questions-h" className={sectionHeadingClass}>
-              What to ask
-            </h2>
-            <p className="text-ink print:hidden">
-              Questions to take with you when you visit or call {centre.centre_name}. Print them, with room for notes, or
-              keep this page open on your phone.
-            </p>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <h2 id="questions-h" className={sectionHeadingClass}>
+            What to ask
+          </h2>
           <RecordPrintButton />
         </div>
 
-        {about.length > 0 && (
-          <div className={`${sectionCardClass} flex flex-col gap-1 p-5 md:p-7`}>
-            <h3 className="font-heading text-xl font-semibold text-ink">About what the inspectors found</h3>
-            <ol className="mt-3 flex flex-col divide-y divide-line-soft">
-              {about.map(({ outcome, question, trails }, index) => (
-                <li key={question} className="flex gap-4 py-5 break-inside-avoid first:pt-1 last:pb-0">
-                  <span aria-hidden className="w-6 shrink-0 pt-0.5 font-heading text-lg font-semibold text-ink-muted">
-                    {index + 1}
-                  </span>
-                  <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-                    <p className="text-lg leading-relaxed text-ink">{question}</p>
-                    {/* How they ended, then the topics it's about in a grid, one card each with its
-                        latest judgement. */}
-                    <div className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
-                      <OutcomePill outcome={outcome} />
-                      {trails.length > 1 ? `${trails.length} topics` : "1 topic"}
+        {latest && (
+          <div className={`${sectionCardClass} p-5 md:p-7`}>
+            <h3 className={cardHeadingClass}>Found at the inspection on {formatLongDate(latest.date)}</h3>
+            <ul className="mt-3 flex flex-col divide-y divide-line-soft">
+              <QuestionRow question="Which of these have been put right?" />
+              {latest.findings.map(({ regulation, judgement, dueBy }) => {
+                const ask = REGULATION_GUIDE[regulation.number]?.ask;
+                return (
+                  <li key={regulation.number} className="flex gap-3 py-4 break-inside-avoid first:pt-1 last:pb-0">
+                    {ask && <TickBox />}
+                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                      <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm">
+                        {/* To the regulation's block on Issues found, which has one only for a regulation
+                            it picks out (addFindings). Any other is not on that tab, so the link goes to
+                            Inspection history, which lists the latest inspection's judgements. */}
+                        <Link
+                          href={
+                            onIssuesFound(regulation.number)
+                              ? `${homePath(centre, "issues-found")}#${highlightAnchor(regulation)}`
+                              : homePath(centre, "inspections")
+                          }
+                          className="tap-target"
+                        >
+                          {regulation.title}
+                        </Link>
+                        <JudgementChip judgement={judgement} />
+                        {dueBy && <span className="text-ink-muted">to be done by {formatLongDate(dueBy)}</span>}
+                      </p>
+                      {ask && (
+                        <>
+                          <p className="text-lg leading-relaxed text-ink">{ask}</p>
+                          <NotesLine />
+                        </>
+                      )}
                     </div>
-                    <ul className="grid gap-2 sm:grid-cols-2">
-                      {trails.map((trail) => {
-                        const judgement = latestJudgement(trail);
-                        // The regulations page's "Ask on your visit" question for this topic, where it
-                        // has one (CCARE-298): a question about the topic itself, beside the one above
-                        // about how the home answered the finding.
-                        const ask = REGULATION_GUIDE[trail.regulation.number]?.ask;
-                        return (
-                          <li
-                            key={trail.regulation.number}
-                            className="flex h-full items-start gap-3 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-ink adult:rounded-md print:rounded-none print:border-0 print:border-b print:px-0"
-                          >
-                            {/* Level with the title's first line, as a card can run to a question under it. */}
-                            <span className="flex h-6 shrink-0 items-center">
-                              <JudgementIcon judgement={judgement} size={14} />
-                            </span>
-                            <span className="flex min-w-0 flex-1 flex-col">
-                              <span className="font-semibold">{trail.regulation.title}</span>
-                              <span className="text-sm text-ink-muted">{JUDGEMENT_LABELS[judgement]}</span>
-                              {ask && (
-                                <span className="mt-1.5 text-sm text-ink">
-                                  <span className="font-semibold">You could also ask:</span> {ask}
-                                </span>
-                              )}
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    {/* On paper, room to write the answer. */}
-                    <div aria-hidden className="hidden h-14 border-b border-dotted border-black print:block" />
-                  </div>
-                </li>
-              ))}
-            </ol>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         )}
 
-        <div className={`${sectionCardClass} flex flex-col gap-1 p-5 md:p-7`}>
-          <h3 className="font-heading text-xl font-semibold text-ink">
-            {about.length > 0 ? "Good to ask any home" : "Good questions to ask"}
-          </h3>
-          <p className="text-sm text-ink-muted">
-            {/* Only a home whose reports were read can be said to need no question of its own, as on
-                the other tabs (emptyReason). */}
-            {about.length > 0
-              ? "Whatever its reports say."
-              : !reports?.inspections.length
-                ? "ClearCare has no inspection reports for this home yet, so there are no questions about them. These are worth asking any home."
-                : !findingsRead
-                  ? "We can't show questions about this home's reports right now. These are worth asking any home."
-                  : "Nothing in this home's reports needs a question of its own, but these are worth asking any home."}
-          </p>
-          <ul className="mt-3 flex flex-col gap-3">
-            {ANY_HOME.map((question) => (
-              <li key={question} className="flex items-start gap-3 leading-relaxed text-ink">
-                <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-ink-muted print:hidden" />
-                {/* On paper, a box to tick once it's asked. */}
-                <span aria-hidden className="mt-1 hidden size-4 shrink-0 border border-black print:block" />
-                {question}
-              </li>
+        <div className={`${sectionCardClass} p-5 md:p-7`}>
+          <h3 className={cardHeadingClass}>Good to ask any home</h3>
+          <ul className="mt-3 flex flex-col divide-y divide-line-soft">
+            {anyHome.map((question) => (
+              <QuestionRow key={question} question={question} />
             ))}
           </ul>
-          <Link href={`/guides/long-term-care-checklist?${returnQuery(id, "what-to-ask")}`} className="mt-4 self-start text-sm font-semibold tap-target print:hidden">
-            More questions in our guide <span aria-hidden>→</span>
-          </Link>
         </div>
+
+        <p className="text-sm text-ink-muted">
+          Written from{" "}
+          <a href={REFERENCES.hiqaAssessmentGuidance.url} target="_blank" rel="noopener noreferrer">
+            HIQA&apos;s guidance<span className="sr-only"> (opens in a new tab)</span>
+          </a>{" "}
+          for inspectors.
+        </p>
       </section>
     </Band>
   );
+}
+
+// A question on its own line, with no topic over it.
+function QuestionRow({ question }: { question: string }) {
+  return (
+    <li className="flex gap-3 py-3 break-inside-avoid first:pt-1 last:pb-0">
+      <TickBox />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <p className="text-lg leading-relaxed text-ink">{question}</p>
+        <NotesLine />
+      </div>
+    </li>
+  );
+}
+
+// On paper, a box to tick once the question is asked.
+function TickBox() {
+  return <span aria-hidden className="mt-1 hidden size-4 shrink-0 border border-black print:block" />;
+}
+
+// On paper, room to write the answer.
+function NotesLine() {
+  return <div aria-hidden className="hidden h-12 border-b border-dotted border-black print:block" />;
 }

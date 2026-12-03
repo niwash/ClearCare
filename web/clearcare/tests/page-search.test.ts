@@ -35,7 +35,8 @@ describe("a search from a place", () => {
     const search = readSearch({ place: "Swords, Dublin", near: "53.46,-6.22", sort: "latest_inspection" });
 
     assert.equal(search.sort, "latest_inspection");
-    assert.deepEqual(search.query, { near: "53.46,-6.22", sort: "latest_inspection" });
+    // Swords is a town with a landmark, whose own point the API is sent (CCARE-342).
+    assert.deepEqual(search.query, { near: "53.4598651,-6.2200121", sort: "latest_inspection" });
   });
 
   test("drops a near that isn't a point, as it drops an unknown order, and searches the place as text", () => {
@@ -66,6 +67,43 @@ describe("a search from a place", () => {
 
   test("a point with no name for it is still a search", () => {
     assert.equal(hasSearch(readSearch({ near: "53.35,-6.26", sort: "distance" })), true);
+  });
+});
+
+describe("a search from a town's landmark (CCARE-342)", () => {
+  const blessington = { place: "Blessington, County Wicklow", near: "53.17,-6.53" };
+
+  test("measures from the landmark's own point, which is ClearCare's", () => {
+    assert.equal(readSearch(blessington).query.near, "53.1711,-6.532424");
+  });
+
+  test("keeps the page address to the rounded point, as for any other place", () => {
+    const search = readSearch(blessington);
+
+    assert.equal(search.near, "53.17,-6.53");
+    assert.equal(searchHref(search), "/search?place=Blessington%2C+County+Wicklow&near=53.17%2C-6.53");
+  });
+});
+
+describe("the distance a search from a place lists homes within (CCARE-342)", () => {
+  const fromRathmines = { place: "Rathmines, Dublin", near: "53.32,-6.27", sort: "distance" };
+
+  test("is the one chosen, kept in the page address after near and onto the other pages", () => {
+    const search = readSearch({ ...fromRathmines, within: "15" });
+
+    assert.equal(search.within, "15");
+    assert.equal(searchHref(search), "/search?place=Rathmines%2C+Dublin&near=53.32%2C-6.27&within=15&sort=distance");
+    assert.equal(searchHref(search, 2), "/search?place=Rathmines%2C+Dublin&near=53.32%2C-6.27&within=15&sort=distance&page=2");
+    assert.equal(readSearch({ ...fromRathmines, within: "all" }).within, "all");
+  });
+
+  test("is left to the page when none is chosen, or one it doesn't offer", () => {
+    assert.equal(readSearch(fromRathmines).within, "");
+    assert.equal(readSearch({ ...fromRathmines, within: "20" }).within, "");
+  });
+
+  test("means nothing without a point", () => {
+    assert.equal(readSearch({ place: "Cavan", within: "15" }).within, "");
   });
 });
 

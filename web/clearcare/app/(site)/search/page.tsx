@@ -13,7 +13,7 @@ import { RememberSearch } from "@/components/search/last-search";
 import { RememberResults } from "@/components/search/back-to-results";
 import { ListBesideMap, MapWhereShown, ResultOnMap } from "@/components/search/list-beside-map";
 import { ResultsMap } from "@/components/search/results-map";
-import { SearchFilters, SortSelect } from "@/components/search/search-filters";
+import { DistanceSelect, SearchFilters, SortSelect } from "@/components/search/search-filters";
 import { MapUnavailable, ViewSwitch } from "@/components/search/view-switch";
 import { actionLinkClass, fullWidthClass, primaryButtonClass, widePageColumnClass, widerThanPageClass } from "@/components/ui/classes";
 import { IconCircle } from "@/components/ui/icon-circle";
@@ -25,6 +25,7 @@ import { countyId, followsCounty } from "@/lib/alerts";
 import { formatDate } from "@/lib/centres";
 import { centresByCounty } from "@/lib/counties";
 import { getCountyFiguresCopy } from "@/lib/county-figures-api";
+import { distanceInUse, queryWithin, type DistanceInUse } from "@/lib/distance-in-use";
 import { countyFromSlug } from "@/lib/home-address";
 import { searchLandmark } from "@/lib/landmarks";
 import { hasSavedChoices, savedSearchHref, type SavedSearch } from "@/lib/preferences";
@@ -191,10 +192,18 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   // the order is the only thing saved, since that is exactly the address it redirects to.
   if (Object.keys(params).length === 0 && saved && hasSavedChoices(saved)) redirect(savedSearchHref(saved));
   const isCountyAlone = countyAlone(search);
+  // How far from the place the list goes (CCARE-342). Read before the homes, as without a distance
+  // chosen it is counted from the points of the same search.
+  const distance = await distanceInUse(search);
+  // The distance's select shows the one in use, chosen or counted. A search without a place has none.
+  const distanceShown = search.near ? search.within || (distance.km === null ? "all" : String(distance.km)) : null;
   // page_size isn't added to the query itself, so it stays out of the page links.
   const [result, figures] = await Promise.all([
     searched
-      ? searchCentres({ ...search.query, page_size: search.query.page_size ?? RESULTS_PER_PAGE }, apiFilterParams(search.selection))
+      ? searchCentres(
+          { ...queryWithin(search.query, distance.km), page_size: search.query.page_size ?? RESULTS_PER_PAGE },
+          apiFilterParams(search.selection),
+        )
       : null,
     isCountyAlone ? getCountyFiguresCopy(search.county) : null,
   ]);
@@ -209,9 +218,13 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   // The page's map (CCARE-229), when this deployment can draw one: Google's key and map ID for the
   // map, and the token the API gives the points for (ADR-0029).
   const mapPossible = Boolean(googleKey && mapId && pointsConfigured());
-  // The results as a map, offered once there are results to show. Only then does view=map in the
-  // address mean anything, and only on a screen too narrow for the list and the map together.
-  const mapOffered = mapPossible && Boolean(data && data.total > 0);
+  // A distance from a place that holds no home (CCARE-342): the place was found, and the distance is
+  // only too small, so the page keeps the map of the homes around it, and the list says nothing.
+  const nothingWithin = Boolean(data && data.total === 0 && distance.km !== null);
+  // The results as a map, offered once there are results to show, or homes around a place. Only then
+  // does view=map in the address mean anything, and only on a screen too narrow for the list and the
+  // map together.
+  const mapOffered = mapPossible && Boolean(data && (data.total > 0 || nothingWithin));
   const mapView = mapOffered && search.view === "map";
   // Before anything is searched, every home on a map, with no switch: there is no list to switch
   // to. It is under the prompt, or from xl up beside the ways to start (WaysToStart).
@@ -219,8 +232,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   // The points are every matching home's, not this page of the list's, and every home's when nothing
   // is searched. They are read on the server and handed to the map as props. That is for every
   // search with results, whatever the view: a wide screen has the map beside the list, and the
-  // server can't know the screen's width.
-  const points = mapOffered || mapOfEveryHome ? await readPoints(search) : null;
+  // server can't know the screen's width. The map keeps every pin, whatever the distance: those the
+  // distance was counted from, if it was.
+  const points = mapOffered || mapOfEveryHome ? (distance.points ?? (await readPoints(search))) : null;
   const pins = points?.ok && points.points.length > 0 ? points.points : null;
   // The list with the map beside it, from xl up (CCARE-230): the list in two fifths of the width,
   // and no less than its cards need, and the map in the rest, kept in view while the list scrolls.
@@ -258,6 +272,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         facets={facets}
         total={data ? data.total : null}
         sortShown={data !== null && !mapView}
+        distanceShown={distanceShown}
         besideMap={besideMap}
         initialSaved={initialSaved}
         arrivedWith={arrivedWith}
@@ -296,9 +311,10 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                   </div>
                 )}
                 {/* The order, once there is a list to order; pins have none. On phones it's in the
-                    bar with Filters. */}
+                    bar with Filters. The distance from a place before it (CCARE-342). */}
                 {data && (!mapView || besideMap) && (
-                  <div className={mapView ? "hidden xl:block" : "hidden md:block"}>
+                  <div className={`flex-wrap items-center gap-3 ${mapView ? "hidden xl:flex" : "hidden md:flex"}`}>
+                    {distanceShown && <DistanceSelect search={search} shown={distanceShown} />}
                     <SortSelect search={search} />
                   </div>
                 )}
@@ -341,7 +357,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                 )}
               </>
             ) : result.ok ? (
-              <ResultsHeading search={search} total={result.data.total} />
+              <ResultsHeading search={search} total={result.data.total} distance={distance} />
             ) : (
               <SearchError status={result.status} detail={result.detail} />
             )}
@@ -351,7 +367,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               screen too narrow for both shows the map alone. */}
           {data && (!mapView || besideMap) && (
             <div className={`min-w-0 flex-col gap-4 xl:col-start-1 ${mapView ? "hidden xl:flex" : "flex"}`}>
-              <ResultsList search={search} data={data} />
+              <ResultsList search={search} data={data} nothingWithin={nothingWithin} />
             </div>
           )}
 
@@ -363,7 +379,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           <div className={`empty:hidden ${besideMap ? "xl:sticky xl:top-[calc(var(--header-offset)+1rem)] xl:col-start-2 xl:row-span-3 xl:row-start-1 xl:h-[calc(100dvh_-_var(--header-offset)_-_2rem)]" : ""}`}>
             <MapWhereShown everywhere={mapView || mapOfEveryHome}>
               {pins && mapId && (
-                <ResultsMap key={mapKey} points={pins} county={search.county} near={search.near} place={search.place} landmark={searchLandmark(search)} mapId={mapId} listHref={searched ? listHref : undefined} />
+                <ResultsMap key={mapKey} points={pins} county={search.county} near={search.near} place={search.place} landmark={searchLandmark(search)} withinKm={distance.km} mapId={mapId} listHref={searched ? listHref : undefined} />
               )}
             </MapWhereShown>
           </div>
@@ -481,15 +497,22 @@ function WaysToStart({ search, total, points, empty }: { search: PageSearch; tot
 }
 
 // What was found and the filters in use, over the list and over the map alike.
-function ResultsHeading({ search, total }: { search: PageSearch; total: number }) {
+function ResultsHeading({ search, total, distance }: { search: PageSearch; total: number; distance: DistanceInUse }) {
   const filters = activeFilters(search.selection);
   const landmark = searchLandmark(search);
+  const where = describe(search);
 
   return (
     <>
       <h2 aria-live="polite" className="font-heading text-2xl font-semibold leading-tight md:text-[1.625rem]">
-        {/* With only filters, no name, place or county: "12 nursing homes found". */}
-        {leavesHomesOut(search) ? (
+        {/* Within a distance of a place: "6 nursing homes within 15 km of Blessington" (CCARE-342).
+            With only filters, no name, place or county: "12 nursing homes found". */}
+        {distance.km !== null ? (
+          <>
+            {total} {noun(total)}
+            {where && ` ${where}`} within {distance.km} km of {pointName(search.place)}
+          </>
+        ) : leavesHomesOut(search) ? (
           <>
             {total} {noun(total)}
             {described(search) || " found"}
@@ -498,8 +521,10 @@ function ResultsHeading({ search, total }: { search: PageSearch; total: number }
           fromPointAlone(search)
         )}
       </h2>
+      {/* When the page had to go past 25 km to find enough homes, how few were nearer (CCARE-342). */}
+      {distance.note && <p className="text-sm text-ink-muted">{distance.note}</p>}
       {/* A town is a wide place to measure from, so the page says which point of it the distances
-          are from (CCARE-322). The cards say that each is a straight line. */}
+          are from (CCARE-322). */}
       {landmark && <p className="text-sm text-ink-muted">Distances are measured from this landmark: {landmark.landmark}.</p>}
 
       {/* The filters in use, each removable, as links so they work without scripts. On phones they
@@ -520,7 +545,8 @@ function ResultsHeading({ search, total }: { search: PageSearch; total: number }
               </svg>
             </Link>
           ))}
-          <Link href={filtersClearedHref({ ...search, selection: NO_FILTERS })} scroll={false} className="inline-flex min-h-8 shrink-0 items-center px-1.5 text-[0.8125rem]">
+          {/* The distance too (CCARE-342), so the page's own is used again. */}
+          <Link href={filtersClearedHref({ ...search, selection: NO_FILTERS, within: "" })} scroll={false} className="inline-flex min-h-8 shrink-0 items-center px-1.5 text-[0.8125rem]">
             Clear all
           </Link>
         </div>
@@ -530,8 +556,9 @@ function ResultsHeading({ search, total }: { search: PageSearch; total: number }
 }
 
 // The results as cards, a page at a time. Each card and its pin on the map beside the list mark one
-// another (ResultOnMap).
-function ResultsList({ search, data }: { search: PageSearch; data: SearchResponse }) {
+// another (ResultOnMap). nothingWithin: no home is within the distance from the place, and the
+// heading and the distance's select say all there is to say (CCARE-342).
+function ResultsList({ search, data, nothingWithin }: { search: PageSearch; data: SearchResponse; nothingWithin: boolean }) {
   const { centres, page, page_size, total } = data;
   const lastPage = Math.max(1, Math.ceil(total / page_size));
   const where = describe(search);
@@ -541,7 +568,7 @@ function ResultsList({ search, data }: { search: PageSearch; data: SearchRespons
       {total === 0 ? (
         filterCount(search.selection) > 0 ? (
           <NoMatches search={search} />
-        ) : (
+        ) : nothingWithin ? null : (
           // In a tinted panel like the resources page's official information, with a way back to every
           // home, so a search that finds nothing isn't a dead end.
           <div className="flex flex-col items-start gap-3 rounded-2xl bg-band p-6 md:p-8 adult:rounded-lg">
@@ -570,7 +597,7 @@ function ResultsList({ search, data }: { search: PageSearch; data: SearchRespons
         <div className="flex flex-col gap-4">
           {centres.map((centre) => (
             <ResultOnMap key={centre.centre_id} centreId={centre.centre_id}>
-              <CardResult centre={centre} selection={search.selection} from={searchLandmark(search)?.landmark} />
+              <CardResult centre={centre} selection={search.selection} fromLandmark={searchLandmark(search) !== null} />
             </ResultOnMap>
           ))}
         </div>
@@ -612,7 +639,7 @@ function NoMatches({ search }: { search: PageSearch }) {
         No homes match all {count} {count === 1 ? "filter" : "filters"}
       </h3>
       <p className="text-ink-muted">Remove the filter that is ruling out the most homes, or clear them and start again.</p>
-      <Link href={filtersClearedHref({ ...search, selection: NO_FILTERS })} scroll={false} className={`${primaryButtonClass} inline-flex h-auto min-h-11 items-center py-2 no-underline`}>
+      <Link href={filtersClearedHref({ ...search, selection: NO_FILTERS, within: "" })} scroll={false} className={`${primaryButtonClass} inline-flex h-auto min-h-11 items-center py-2 no-underline`}>
         Clear all filters
       </Link>
     </div>

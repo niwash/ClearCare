@@ -280,7 +280,10 @@ class CentreSearchTest {
   // What a 400 says of any near that is not a valid one.
   private static final String NEAR_RULE =
       "near must be a latitude from -90 to 90 and a longitude from -180 to 180 in degrees, with at"
-          + " most two decimal places, such as 53.35,-6.26";
+          + " most seven decimal places, such as 53.35,-6.26";
+
+  // What a 400 says of any within_km that is not a valid one.
+  private static final String WITHIN_KM_RULE = "within_km must be a whole number from 1 to 500";
 
   // The points the geocoder stores (db/V16), longitude first. Áras is 0.01° of latitude north of
   // NEAR, which is 1,113 m. St Joseph's in Cork's point is 60 days old, long past the 30 the view
@@ -648,6 +651,66 @@ class CentreSearchTest {
     assertThat(withNear.get("facets")).isEqualTo(withoutNear.get("facets"));
   }
 
+  // within_km leaves out the centres further than that from near (CCARE-342): Áras is 1.1 km from
+  // NEAR, St Joseph's in Dublin about 5 km and Elm Hall about 19 km. St Joseph's in Cork, whose
+  // only point is too old, and Stella Maris, which has none, are never within any distance.
+  @ParameterizedTest
+  @MethodSource
+  void findsOnlyTheCentresWithinTheDistance(String query, List<String> centreIds) throws Exception {
+    search("near=" + NEAR + "&" + query)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.centres[*].centre_id", is(centreIds)))
+        .andExpect(jsonPath("$.total").value(centreIds.size()));
+  }
+
+  static Stream<Arguments> findsOnlyTheCentresWithinTheDistance() {
+    return Stream.of(
+        arguments("within_km=1", List.of()),
+        arguments("within_km=2", List.of(ARAS)),
+        arguments("within_km=10", List.of(ARAS, ST_JOSEPHS_DUBLIN)),
+        arguments("within_km=500", List.of(ARAS, ELM_HALL, ST_JOSEPHS_DUBLIN)),
+        arguments("within_km=500&sort=distance", List.of(ARAS, ST_JOSEPHS_DUBLIN, ELM_HALL)),
+        arguments("within_km=10&county=Kildare", List.of()));
+  }
+
+  @Test
+  void pagesThroughTheCentresWithinTheDistance() throws Exception {
+    search("near=" + NEAR + "&within_km=500&page=2&page_size=2")
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.centres[*].centre_id", is(List.of(ST_JOSEPHS_DUBLIN))))
+        .andExpect(jsonPath("$.total").value(3));
+  }
+
+  // The facets count the centres that match, so only those within the distance: Áras alone, which
+  // mentions a garden and has a contract price, where Elm Hall also mentions one.
+  @Test
+  void countsOnlyTheCentresWithinTheDistance() throws Exception {
+    JsonNode facets = searchResult("near=" + NEAR + "&within_km=2").get("facets");
+    assertThat(facets.get("facility").get("Garden").asLong()).isEqualTo(1);
+    assertThat(facets.get("fair_deal").asLong()).isEqualTo(1);
+  }
+
+  // The site measures a town's search from its landmark's own point (lib/landmarks.ts), which has
+  // up to seven decimal places.
+  @Test
+  void measuresFromAPointWithSevenDecimalPlaces() throws Exception {
+    search("name=aras&near=53.3500000,-6.2600000")
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.centres[0].distance_m").value(1113));
+  }
+
+  // The map shows every centre the other parameters match, so the points take no distance.
+  @Test
+  void refusesADistanceForThePoints() throws Exception {
+    points("near=" + NEAR + "&within_km=10")
+        .andExpect(status().isBadRequest())
+        .andExpect(
+            jsonPath("$.detail")
+                .value(
+                    "within_km is not a parameter; use one of name, address, eircode, county,"
+                        + " care_type, room_type, facility, activity, near"));
+  }
+
   // With no parameters every centre matches. Every item of every list is a key, with 0 for those
   // that no report mentions.
   @Test
@@ -748,7 +811,7 @@ class CentreSearchTest {
         arguments(
             "colour=red",
             "colour is not a parameter; use one of name, address, eircode, county, care_type,"
-                + " room_type, facility, activity, near, sort, page, page_size"),
+                + " room_type, facility, activity, near, within_km, sort, page, page_size"),
         arguments("name=a&name=b", "name must be given only once"),
         arguments("sort=name&sort=name", "sort must be given only once"),
         arguments("sort=newest", "sort must be name, latest_inspection, distance or price"),
@@ -756,9 +819,15 @@ class CentreSearchTest {
         arguments("near=53.35", NEAR_RULE),
         arguments("near=90.01,-6.26", NEAR_RULE),
         arguments("near=53.35,-180.01", NEAR_RULE),
-        // A third decimal place is about 100 m, more exact than the API accepts.
-        arguments("near=53.35,-6.261", NEAR_RULE),
+        arguments("near=53.35,-6.26100001", NEAR_RULE),
         arguments("near=53.35,-6.26&near=53.35,-6.26", "near must be given only once"),
+        arguments("within_km=10", "within_km needs near, such as near=53.35,-6.26"),
+        arguments("near=53.35,-6.26&within_km=0", WITHIN_KM_RULE),
+        arguments("near=53.35,-6.26&within_km=501", WITHIN_KM_RULE),
+        arguments("near=53.35,-6.26&within_km=2.5", WITHIN_KM_RULE),
+        arguments("near=53.35,-6.26&within_km=ten", WITHIN_KM_RULE),
+        arguments(
+            "near=53.35,-6.26&within_km=10&within_km=10", "within_km must be given only once"),
         // Item names are exact, and each list has its own.
         arguments(
             "facility=garden",
