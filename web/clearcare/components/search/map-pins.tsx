@@ -103,16 +103,14 @@ export function ClusterPin({ cluster, marked, onChoose }: { cluster: Cluster; ma
 }
 
 // Where the search measures from: smaller than a home, in the surface colour with the crosshairs of
-// "Use my location", always named, behind the pins and not a button. A landmark's name is shown
-// whole, on the lines it takes (CCARE-322): it says which point of the town the distances are from,
-// and most are longer than the one line a place's label is cut to.
-export function PlacePin({ position, name, wholeName = false }: { position: LatLng; name: string; wholeName?: boolean }) {
+// "Use my location", always named, behind the pins and not a button.
+export function PlacePin({ position, name }: { position: LatLng; name: string }) {
   return (
     <AdvancedMarker position={position} title={name} {...MIDDLE} zIndex={-1} className="relative flex size-6 flex-col items-center justify-center">
       <span className="flex size-6 items-center justify-center rounded-full border border-ink bg-surface text-ink shadow-sm">
         <Icon name="location" className="size-4" />
       </span>
-      <span className={`${NAME} mt-1 ${wholeName ? "w-max text-center" : "truncate"}`}>{name}</span>
+      <span className={`${NAME} mt-1 truncate`}>{name}</span>
     </AdvancedMarker>
   );
 }

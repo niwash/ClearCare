@@ -293,6 +293,10 @@ export function Marks({
     map?.moveCamera({ center: { lat: cluster.lat, lng: cluster.lng }, zoom: opensAt(index, cluster) });
   }
 
+  // Where the search measures from. A town's mark stands on its landmark (CCARE-322); from is the
+  // same point rounded to about 1 km (lib/near.ts), which can be a few streets away.
+  const placeAt = landmark ? { lat: landmark.latitude, lng: landmark.longitude } : from;
+
   return (
     <>
       {marks?.clusters.map((cluster) => (
@@ -301,13 +305,9 @@ export function Marks({
       {marks?.pins.map((point) => (
         <HomePin key={point.centre_id} point={point} chosen={point === chosen} marked={point === pointed} onChoose={(pin) => onChoose(point, pin)} />
       ))}
-      {/* A town's mark stands on its landmark and names it (CCARE-322). from is the same point
-          rounded to about 1 km (lib/near.ts), which can be a few streets away. */}
-      {landmark ? (
-        <PlacePin position={{ lat: landmark.latitude, lng: landmark.longitude }} name={landmark.landmark} wholeName />
-      ) : (
-        from && <PlacePin position={from} name={place || "Chosen location"} />
-      )}
+      {/* Named as the results heading names the place, a town with a landmark too (CCARE-348): the
+          landmark is named once, over the results. */}
+      {placeAt && <PlacePin position={placeAt} name={place || "Chosen location"} />}
 
       {chosen &&
         (wide ? (
