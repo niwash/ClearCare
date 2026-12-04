@@ -11,7 +11,7 @@ import { DirectionsLink } from "@/components/centre/directions-link";
 import { JudgementIcon } from "@/components/centre/judgement-icon";
 import { SaveButton } from "@/components/compare/save-button";
 import { Icon } from "@/components/ui/icons";
-import { formatDate, formatWeeklyPrice, type Judgement } from "@/lib/centres";
+import { formatDate, formatWeeklyPrice, HOME_TYPE_LABELS, type Judgement } from "@/lib/centres";
 import { distanceText } from "@/lib/near";
 import type { CentreSummary, InspectionJudgements } from "@/lib/search";
 import { matchedLabels, type FilterSelection } from "@/lib/search-filters";
@@ -111,7 +111,10 @@ export function CardResult({ centre, selection, fromLandmark = false }: CardResu
         <div className="flex flex-wrap gap-x-10 gap-y-4 border-t border-line-soft pt-3.5">
           {hasPrice && (
             <div className="flex flex-col gap-1">
-              <span className="text-sm text-ink-muted">Fair Deal price</span>
+              <span className="text-sm text-ink-muted">
+                Fair Deal price
+                {centre.home_type && ` · ${HOME_TYPE_LABELS[centre.home_type]}`}
+              </span>
               {typeof price === "number" ? (
                 <span>
                   <strong className="text-2xl font-bold text-ink">{formatWeeklyPrice(price)}</strong> a week
