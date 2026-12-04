@@ -13,7 +13,7 @@
 import { GooglePhotoFrame } from "@/components/centre/centre-photo";
 import { useListBesideMap } from "@/components/search/list-beside-map";
 import { ThisHomePin } from "@/components/search/map-pins";
-import { EDGE, Marks, useMapFailed } from "@/components/search/results-map";
+import { connectToMapHosts, EDGE, Marks, useMapFailed } from "@/components/search/results-map";
 import { MapUnavailable } from "@/components/search/view-switch";
 import { useShownTheme } from "@/components/theme/theme-toggle";
 import { Icon } from "@/components/ui/icons";
@@ -54,6 +54,7 @@ export function HomeMap({
   apiKey: string; // the browser key the page read on the server, as on the search page
   mapId: string; // advanced markers need one (README)
 }) {
+  connectToMapHosts();
   // The page's one loader of Google's script, set as the search page's is (GoogleMapsLoader,
   // google-places.tsx): Google gets the page's origin alone, and no usage label.
   return (
