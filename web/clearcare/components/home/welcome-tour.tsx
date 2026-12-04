@@ -264,7 +264,7 @@ function cardPosition(rect: DOMRect | null): CSSProperties {
 }
 
 // The highlight around the part, kept inside the window, so a part at the edge (such as the last
-// link of the adult-centred design's sideways-scrolling menu on phones) is still ringed all round.
+// row of the phone menu) is still ringed all round.
 type Box = { top: number; left: number; width: number; height: number };
 
 // The highlight's box as a path with corners rounded like rounded-lg (8px), cut out of the

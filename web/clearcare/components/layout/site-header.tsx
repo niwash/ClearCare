@@ -49,9 +49,9 @@ export function SiteLogo({ className }: { className: string }) {
 // navigation in a band of its own, spread across the page on desktop. The navigation's band is the
 // brand blue a shade lighter than the one above, with white links a little larger than before and a
 // short bar under the page being shown, so it reads as the site's menu (CCARE-258: in user testing
-// (P2_1) it wasn't evident, on its pale band, that it was there). On phones and tablets the
-// standard design puts the navigation behind a round "Menu" button in the bottom-right corner;
-// the adult-centred design keeps the band visible there, scrolling sideways if it has to.
+// (P2_1) it wasn't evident, on its pale band, that it was there). On phones and tablets, in either
+// design, the navigation goes behind a hamburger in the top band, beside the saved homes' heart,
+// and the display settings in a round button in the bottom-right corner (CCARE-356).
 //
 // The navigation band stays at the top of the window as the page scrolls (CCARE-296), so it is
 // after the <header> rather than inside it: a sticky element only sticks within its parent, and
@@ -59,7 +59,7 @@ export function SiteLogo({ className }: { className: string }) {
 export function SiteHeader() {
   return (
     <>
-    <header className="border-b border-line bg-surface print:hidden lg:border-b-0 adult:border-b-0">
+    <header className="border-b border-line bg-surface print:hidden lg:border-b-0">
       {/* Says when a home is saved, unsaved, or put in or out of the comparison, on every page
           (CCARE-127, CCARE-329). */}
       <CompareStatus />
@@ -72,10 +72,12 @@ export function SiteHeader() {
         <div className="page-column flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 md:gap-x-8 md:px-8 md:py-5 lg:py-6">
           {/* The logo, and under it the motto: what the site is, in one line, on every page (CCARE-179).
               Only the logo is the link home. A grid, so the motto starts under the name, not the
-              house: the logo's subgrid shares the columns. */}
+              house: the logo's subgrid shares the columns. The motto is left out on phones and
+              tablets, so the top band is one row with the heart and the menu button; it comes back
+              on desktop (CCARE-356). */}
           <div className="grid grid-cols-[auto_1fr] items-center">
             <SiteLogo className="col-span-2 grid grid-cols-subgrid items-center text-2xl md:text-3xl lg:text-4xl adult:min-h-11" />
-            <p className="col-start-2 text-xs text-ink-muted md:text-sm">Nursing home inspections, made clear</p>
+            <p className="col-start-2 hidden text-xs text-ink-muted md:text-sm lg:block">Nursing home inspections, made clear</p>
           </div>
           {/* flex-auto, not flex-1: sized by its buttons, so on narrow screens it wraps under the
               logo instead of overflowing on top of it. */}
@@ -86,40 +88,40 @@ export function SiteHeader() {
                 navigation leads to. */}
             <SavedButton />
             {/* Easier to read and Dark mode under one Display options button, which the welcome tour's step
-                about them points at (CCARE-318). */}
+                about them points at (CCARE-318). On phones it is the round button in the bottom-right
+                corner (CCARE-356). */}
             <DisplayMenu />
+            {/* The links on phones and tablets, behind the hamburger beside the heart (CCARE-356). It
+                took the round Menu button's place in the corner, which the display button now has.
+                It sits in the brand band now, so the sheet takes the page's colours of its own. */}
+            <MobileMenu>
+              <ul className="flex flex-col">
+                {NAV_ITEMS.map((item) => (
+                  <li key={item.label}>
+                    {/* Where the visitor is in bold, with a bar of the accent colour at its left: the page
+                        being shown, or the section it sits in, such as Resources for a guide (CCARE-296). */}
+                    <NavItem
+                      item={item}
+                      className="flex min-h-11 items-center text-base [&[aria-current]]:pl-3 [&[aria-current]]:font-bold [&[aria-current]]:shadow-[inset_3px_0_0_var(--accent)]"
+                    />
+                  </li>
+                ))}
+                <li className="border-t border-line pt-2">
+                  <AccountControls variant="menu" />
+                </li>
+              </ul>
+            </MobileMenu>
             {/* Your account, signed in: a round button that opens saved preferences, alerts and log
-                out. It holds the alerts that used to have a button of their own here. Left out on
-                phones, where the menu carries them. */}
+                out. Left out on phones and tablets, where the menu carries them. */}
             <AccountControls variant="header" />
           </div>
         </div>
       </div>
-
-      {/* Outside the brand band so it keeps the page's colours. It is fixed to the corner, so
-          where it sits in the header doesn't matter. */}
-      <MobileMenu>
-        <ul className="flex flex-col">
-          {NAV_ITEMS.map((item) => (
-            <li key={item.label}>
-              {/* Where the visitor is in bold, with a bar of the accent colour at its left: the page
-                  being shown, or the section it sits in, such as Resources for a guide (CCARE-296). */}
-              <NavItem
-                item={item}
-                className="flex min-h-11 items-center text-base [&[aria-current]]:pl-3 [&[aria-current]]:font-bold [&[aria-current]]:shadow-[inset_3px_0_0_var(--accent)]"
-              />
-            </li>
-          ))}
-          <li className="border-t border-line pt-2">
-            <AccountControls variant="menu" />
-          </li>
-        </ul>
-      </MobileMenu>
     </header>
 
       {/* brand-band, not brand-band-deep: a shade lighter than the band above, so the two read as
           two bars. A faint line between them. site-nav sets the colour of the current page's bar. */}
-      <StickyNav className="site-nav brand-band hidden border-t border-b border-t-white/15 border-b-line shadow-sm lg:block print:hidden adult:block">
+      <StickyNav className="site-nav brand-band hidden border-t border-b border-t-white/15 border-b-line shadow-sm lg:block print:hidden">
         <nav aria-label="Main" data-tour="nav" className="page-column overflow-x-auto px-4 md:px-8">
           <ul className="flex gap-6 whitespace-nowrap text-base font-semibold lg:justify-between">
             {NAV_ITEMS.map((item) => (
@@ -140,11 +142,6 @@ export function SiteHeader() {
                 />
               </li>
             ))}
-            {/* Only seen in the adult-centred design on phones, where the header button is hidden and
-                there is no menu. */}
-            <li className="sm:hidden">
-              <AccountControls variant="nav" />
-            </li>
           </ul>
         </nav>
       </StickyNav>

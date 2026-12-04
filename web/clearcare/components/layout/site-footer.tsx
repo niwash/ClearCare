@@ -14,7 +14,7 @@ const FOOTER_LINKS = [
 // Three parts: what ClearCare is, the site's pages, and where the inspection information comes from.
 // On the header's deep brand colour (brand-band, globals.css), so the two frame every page in the
 // site's steady, official colour while the pages between them stay soft (CCARE-179).
-// Where the floating menu button shows (phones and tablets, standard design), the last row keeps
+// Where the floating display button shows (phones and tablets, in either design), the last row keeps
 // clear of the bottom-right corner it sits in, rather than the page leaving room for it below.
 export function SiteFooter() {
   return (
@@ -61,7 +61,7 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <p className="max-w-3xl border-t border-line pt-4 pr-20 text-xs text-ink-muted lg:pr-0 adult:pr-0">
+        <p className="max-w-3xl border-t border-line pt-4 pr-20 text-xs text-ink-muted lg:pr-0">
           Contains information from inspection reports published by{" "}
           <a href="https://www.hiqa.ie">HIQA</a>. ClearCare is independent and isn&apos;t affiliated with or
           endorsed by HIQA. Check important details with the home and in the original report.

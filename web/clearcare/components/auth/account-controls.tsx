@@ -193,9 +193,9 @@ function ProfileMenu({ email }: { email: string }) {
   );
 }
 
-// The placement decides the shape: the header and the nav band have the round account button, and
-// the phone menu keeps the same rows as the links above it, one under the other.
-export function AccountControls({ variant }: { variant: "header" | "menu" | "nav" }) {
+// The placement decides the shape: the header has the round account button, and the phone menu keeps
+// the same rows as the links above it, one under the other.
+export function AccountControls({ variant }: { variant: "header" | "menu" }) {
   const state = useSession();
 
   const inMenu = variant === "menu";
@@ -205,8 +205,9 @@ export function AccountControls({ variant }: { variant: "header" | "menu" | "nav
   const primaryClass =
     "inline-flex h-11 items-center rounded-md bg-primary px-3 text-sm font-semibold text-on-primary hover:bg-primary-hover";
 
-  const wrapper =
-    variant === "header" ? "hidden sm:block" : variant === "menu" ? "" : "flex items-center";
+  // The header's account control is only for the desktop band: on phones and tablets, in either
+  // design, the account lives in the menu (CCARE-356).
+  const wrapper = variant === "header" ? "hidden lg:block" : "";
 
   if (state.status === "loading" || state.status === "unconfigured") return null;
 
@@ -250,7 +251,7 @@ export function AccountControls({ variant }: { variant: "header" | "menu" | "nav
     );
   }
 
-  // One button in the header and the nav band, which had grown crowded (P2_6, CCARE-318). It opens
+  // One button in the header, which had grown crowded (P2_6, CCARE-318). It opens
   // Cognito's sign-in page, which links to its sign-up page, so the one button serves both. The
   // phone menu has a row to spare for each, and for the privacy notice.
   if (!inMenu) {

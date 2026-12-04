@@ -6,8 +6,7 @@
 // --header-offset on the page's root to its height, so everything else that sticks to the top (a
 // guide's side panel, Compare's bar of names, search's filter row) sits under it rather than behind
 // it, and a jump to an anchor stops below it (scroll-padding-top, globals.css). While the band is
-// hidden (phones and tablets in the standard design, where the Menu button carries the navigation)
-// the offset is 0.
+// hidden (phones and tablets, where the menu button carries the navigation) the offset is 0.
 import { useEffect, useRef, type ReactNode } from "react";
 
 export function StickyNav({ className, children }: { className: string; children: ReactNode }) {

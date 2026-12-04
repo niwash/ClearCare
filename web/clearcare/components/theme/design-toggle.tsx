@@ -35,8 +35,9 @@ export function useShownDesign(): Design | null {
 }
 
 // Turns the adult-centred design on and off. A labelled button rather than an icon,
-// so its purpose doesn't have to be guessed.
-export function DesignToggle() {
+// so its purpose doesn't have to be guessed. onChoose lets the panel around it close once the choice
+// is made (display-menu.tsx).
+export function DesignToggle({ onChoose }: { onChoose?: () => void }) {
   // The server cannot know the design, so the button renders unpressed and disabled until hydration.
   const design = useShownDesign();
   const on = design === "adult-centred";
@@ -44,7 +45,10 @@ export function DesignToggle() {
   return (
     <button
       type="button"
-      onClick={() => chooseDesign(on ? "standard" : "adult-centred")}
+      onClick={() => {
+        chooseDesign(on ? "standard" : "adult-centred");
+        onChoose?.();
+      }}
       disabled={design === null}
       aria-pressed={on}
       className={toggleButtonClass}

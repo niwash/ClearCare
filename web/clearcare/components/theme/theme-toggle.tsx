@@ -42,9 +42,9 @@ export function useShownTheme(): Theme | null {
 // The mode being shown, as a picture (CCARE-296): a sun in light mode, a moon in dark mode. The sun
 // until the theme is known, as light is the default. On the Dark mode button and the Display
 // button that opens it (display-menu.tsx).
-export function ThemeIcon({ dark }: { dark: boolean }) {
+export function ThemeIcon({ dark, size = 18 }: { dark: boolean; size?: number }) {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="shrink-0">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="shrink-0">
       {dark ? (
         <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
       ) : (
@@ -61,7 +61,8 @@ export function ThemeIcon({ dark }: { dark: boolean }) {
 // read beside it is (design-toggle.tsx).
 // It was a moon alone, labelled only for screen readers; in user testing (P2_1, CCARE-258) the
 // participant asked to turn on dark mode pressed Easier to read first, the one with words.
-export function ThemeToggle() {
+// onChoose lets the panel around it close once the choice is made (display-menu.tsx).
+export function ThemeToggle({ onChoose }: { onChoose?: () => void }) {
   // Unpressed and disabled, with no state in words, until the theme is known.
   const theme = useShownTheme();
   const dark = theme === "dark";
@@ -70,7 +71,10 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      onClick={() => chooseTheme(other)}
+      onClick={() => {
+        chooseTheme(other);
+        onChoose?.();
+      }}
       disabled={theme === null}
       aria-pressed={dark}
       className={toggleButtonClass}
