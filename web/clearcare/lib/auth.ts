@@ -1,8 +1,10 @@
 import NextAuth, { type NextAuthConfig, type Session } from "next-auth";
 import Cognito from "next-auth/providers/cognito";
 
+import { cognitoUsernameFromIdToken } from "@/lib/cognito-claims";
 import {
   SESSION_MAX_AGE_SECONDS,
+  holdRefreshToken,
   pinSubject,
   projectSession,
   type AuthEnvironment,
@@ -32,17 +34,28 @@ export function createAuthConfig(
       // "Create account" names the hosted /signup page directly. Auth.js adds the state, nonce,
       // PKCE and its own redirect_uri, so it is the same flow with a different entry page. The
       // managed login domain is required, so this provider is always present.
-      Cognito({ ...client, authorization: { params: { scope: "openid email profile" } } }),
+      Cognito({
+        ...client,
+        authorization: { params: { scope: "openid email profile aws.cognito.signin.user.admin" } },
+      }),
       Cognito({
         ...client,
         id: "cognito-signup",
-        authorization: { url: `${env.COGNITO_DOMAIN ?? ""}/signup` },
+        authorization: {
+          url: `${env.COGNITO_DOMAIN ?? ""}/signup`,
+          params: { scope: "openid email profile aws.cognito.signin.user.admin" },
+        },
       }),
     ],
     callbacks: {
       // Sign-in mints the id a page will see for this account; later reads leave it alone.
       jwt({ token, account, profile }) {
         pinSubject(token as Record<string, unknown>, account, profile);
+        // The refresh token stays in the encrypted cookie for the change-password action.
+        holdRefreshToken(token as Record<string, unknown>, account);
+        // The pool's own username, which is not always the email, for the secret hash.
+        const username = cognitoUsernameFromIdToken(account?.id_token);
+        if (username) token.cognito_username = username;
         return token;
       },
       session({ session, token }) {

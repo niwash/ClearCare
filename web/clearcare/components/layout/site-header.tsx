@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { AccountControls, AlertsButton } from "@/components/auth/account-controls";
+import { AccountControls } from "@/components/auth/account-controls";
 import { CompareStatus } from "@/components/compare/compare-status";
 import { SavedToast } from "@/components/compare/saved-toast";
 import { SavedButton } from "@/components/compare/saved-button";
@@ -85,12 +85,11 @@ export function SiteHeader() {
                 the Fair Deal calculator's button (CCARE-318), which the Fair Deal link in the
                 navigation leads to. */}
             <SavedButton />
-            {/* Your alerts beside it, in the same outlined shape without the count (CCARE-271). */}
-            <AlertsButton />
             {/* Easier to read and Dark mode under one Display options button, which the welcome tour's step
                 about them points at (CCARE-318). */}
             <DisplayMenu />
-            {/* Read the session in the browser and return the visitor to this page. Left out on
+            {/* Your account, signed in: a round button that opens saved preferences, alerts and log
+                out. It holds the alerts that used to have a button of their own here. Left out on
                 phones, where the menu carries them. */}
             <AccountControls variant="header" />
           </div>

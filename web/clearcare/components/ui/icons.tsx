@@ -66,6 +66,16 @@ export const ICON_PATHS = {
   bell: "M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6zM10.5 19a1.8 1.8 0 0 0 3 0",
   // A camera, for a home's photos
   camera: "M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
+  // A person, for the account's menu
+  account: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0",
+  // Sliders, for saved preferences
+  preferences: "M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6",
+  // An arrow leaving a bracket, for logging out
+  logout: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",
+  // A padlock, for changing a password
+  lock: "M6 10h12v10H6zM9 10V7a3 3 0 0 1 6 0v3",
+  // A tick, for a requirement that is met or a list of them
+  tick: "M5 12.5l4.5 4.5L19 7",
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;
