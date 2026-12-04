@@ -14,6 +14,7 @@
 // (app/(site)/search/page.tsx). The location button needs no Google, so it is there whenever scripts
 // run.
 import { Icon } from "@/components/ui/icons";
+import type { HomeSuggestion } from "@/lib/home-suggestions";
 import { nearFrom } from "@/lib/near";
 import type { PageSearch } from "@/lib/page-search";
 import { MAX_TEXT_LENGTH } from "@/lib/search";
@@ -41,7 +42,7 @@ type Draft = Pick<PageSearch, "name" | "place" | "near" | "within" | "county" | 
 // How long after the last character the suggestions are asked for, so a word typed at speed is one
 // request.
 const PAUSE = 250;
-const NO_SUGGESTIONS: { homes: string[]; places: PlaceSuggestion[] } = { homes: [], places: [] };
+const NO_SUGGESTIONS: { homes: HomeSuggestion[]; places: PlaceSuggestion[] } = { homes: [], places: [] };
 // The point is rounded to about 1 km (lib/near.ts), so a rough fix from the network is enough, and
 // quicker and lighter on a phone's battery than GPS; one from the last five minutes will do.
 const LOCATION_OPTIONS: PositionOptions = { enableHighAccuracy: false, maximumAge: 5 * 60 * 1000 };
@@ -119,11 +120,11 @@ export function askLocation(wanted: () => boolean, says: (state: LocationState) 
   }, startLimit);
 }
 
-// The names of the homes that match text, read through the site's own server.
-export async function homeNames(text: string): Promise<string[]> {
+// The homes whose name matches text, as the list suggests them, read through the site's own server.
+export async function matchingHomes(text: string): Promise<HomeSuggestion[]> {
   const response = await fetch(`/search/names?${new URLSearchParams({ text })}`);
   if (!response.ok) throw new Error(`/search/names answered ${response.status}`);
-  return (await response.json()).names;
+  return (await response.json()).homes;
 }
 
 export function SearchBox({
@@ -169,7 +170,7 @@ export function SearchBox({
       // Both asked together, so the list opens once with its two groups. The homes come alone
       // while Google's library is still loading, and for good without it.
       const [homes, places] = await Promise.all([
-        homeNames(text).catch(() => []),
+        matchingHomes(text).catch(() => []),
         finder ? finder.suggest(text).catch(() => []) : [],
       ]);
       if (!current) return;
@@ -190,9 +191,10 @@ export function SearchBox({
   }, [finder, typed]);
 
   // The list's options in the order it shows them, homes first: the arrow keys move through both
-  // groups as one list.
+  // groups as one list. A home's town follows its name as a place's second part does ("Rathmines,
+  // Dublin"), in the option's text, so a screen reader reads it too.
   const options = [
-    ...suggestions.homes.map((name) => ({ label: name, pick: () => pickHome(name) })),
+    ...suggestions.homes.map((home) => ({ label: [home.name, home.town].filter(Boolean).join(", "), pick: () => pickHome(home.name) })),
     ...suggestions.places.map((place) => ({ label: place.label, pick: () => pickPlace(place) })),
   ];
   // Only for the text in the box: "Clear all", a pick or the page address changing replace it.
