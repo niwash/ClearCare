@@ -20,7 +20,7 @@ import { SavePreferencesButton } from "@/components/preferences/save-preferences
 import { hydrateSavedSearch, savePreferences, type SavedSearchInitial } from "@/components/preferences/saved-search-store";
 import { useGooglePlaces } from "@/components/search/google-places";
 import { forgetLastSearch } from "@/components/search/last-search";
-import { homeNames, SearchBox, useScripted } from "@/components/search/search-box";
+import { matchingHomes, SearchBox, useScripted } from "@/components/search/search-box";
 import { filtersClearedHref, leavesHomesOut, searchHref, type PageSearch } from "@/lib/page-search";
 import { savedSearchFrom } from "@/lib/preferences";
 import { ANY_COUNTY, COUNTIES, type Facets } from "@/lib/search";
@@ -193,7 +193,7 @@ export function SearchFilters({
     const settled = await settleBox(draft, {
       searched: search,
       pick: pick.current,
-      hasName: async (text) => (await homeNames(text)).length > 0,
+      hasName: async (text) => (await matchingHomes(text)).length > 0,
       findFirst: google.findFirst,
       findStreet: google.findStreet,
       deadline: new Promise((resolve) => setTimeout(resolve, LOOKUP_LIMIT)),
