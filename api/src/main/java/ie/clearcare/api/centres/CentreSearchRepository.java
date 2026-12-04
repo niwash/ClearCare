@@ -32,8 +32,9 @@ class CentreSearchRepository {
 
   // centre_summary is every centre of the published snapshot with the item names of each list its
   // latest extracted report mentions, in the report's order (empty when it has none), its contract
-  // price in force, if one is stored for it, and its newest report, in the order of the centre's
-  // report list (CentreReportsRepository).
+  // price in force and the kind of home that price is for, if one is stored for it, and its newest
+  // report, in the order of the centre's report list (CentreReportsRepository). The kind of home
+  // comes from the price row already joined, so it costs no join of its own (CCARE-347).
   //
   // Every parameter that is not null must match. For name and address, each word of the folded
   // input must be the start of a word of the folded column. search_key leaves only a-z, 0-9 and
@@ -81,6 +82,7 @@ class CentreSearchRepository {
                   ORDER BY list.ordinality) AS facilities,
               contract_price.centre_id IS NOT NULL AS fair_deal,
               contract_price.price AS contract_price,
+              contract_price.home_type,
               latest_report.report_id AS latest_report_id,
               latest_report.inspection_date AS latest_inspection_date
           FROM clearcare.centre_search
@@ -146,7 +148,8 @@ class CentreSearchRepository {
       %s
       SELECT centre_id, centre_name, address, county, eircode, maximum_occupancy, hiqa_url,
           amenities_report_id, amenities_inspection_date, care_types, room_types, activities,
-          facilities, fair_deal, contract_price, latest_report_id, latest_inspection_date,
+          facilities, fair_deal, contract_price, home_type, latest_report_id,
+          latest_inspection_date,
           %s AS distance_m
       FROM matching
       LEFT JOIN clearcare.centre_point USING (centre_id)
@@ -444,6 +447,7 @@ class CentreSearchRepository {
                   centre.amenities(),
                   centre.fairDeal(),
                   centre.contractPrice(),
+                  centre.homeType(),
                   new LatestInspection(
                       centre.latestInspection().date(), judgements.get(row.latestReportId())),
                   centre.distanceM());
@@ -525,6 +529,7 @@ class CentreSearchRepository {
         mentionedAmenities(row),
         row.getBoolean("fair_deal"),
         row.getBigDecimal("contract_price"),
+        row.getString("home_type"),
         latestInspection(row),
         row.getObject("distance_m", Integer.class));
   }

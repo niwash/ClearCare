@@ -127,6 +127,7 @@ paths:
                       facilities: ["Garden", "Lounge/day room"]
                     fair_deal: true
                     contract_price: 1908.00
+                    home_type: public
                     latest_inspection:
                       date: "2026-01-15"
                       judgements:
@@ -1543,7 +1544,8 @@ components:
       allOf:
         - $ref: "#/components/schemas/Centre"
         - type: object
-          required: [amenities, fair_deal, contract_price, latest_inspection, distance_m]
+          required:
+            [amenities, fair_deal, contract_price, home_type, latest_inspection, distance_m]
           properties:
             amenities:
               description: >
@@ -1569,6 +1571,16 @@ components:
                 returns as `contract_price`. null when no price list has been
                 loaded for it.
               example: 1908.00
+            home_type:
+              type: [string, "null"]
+              enum: [public, private, null]
+              description: >
+                The kind of home the contract price is for: "public" for a
+                public nursing home or "private" for a private or voluntary
+                one, taken from the price list it came from. It is the value
+                `GET /centres/{centre_id}` returns as `home_type`. null when
+                no price list has been loaded for the centre.
+              example: public
             latest_inspection:
               description: >
                 The centre's newest loaded inspection report, or null when
