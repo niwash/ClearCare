@@ -365,6 +365,7 @@ class CentreSearchTest {
                     },
                     "fair_deal": true,
                     "contract_price": 1908.00,
+                    "home_type": "public",
                     "latest_inspection": {
                       "date": "2026-05-13",
                       "judgements": {"compliant": 2, "substantially_compliant": 1, "not_compliant": 1}
@@ -399,13 +400,14 @@ class CentreSearchTest {
             "county=Cork",
             """
             {"amenities": {"report_id": 4, "inspection_date": null},
-             "fair_deal": true, "contract_price": 1850.00, "latest_inspection": {"date": null}}
+             "fair_deal": true, "contract_price": 1850.00, "home_type": "private",
+             "latest_inspection": {"date": null}}
             """),
         // Stella Maris has a report that has not been read, and lists no regulations.
         arguments(
             "county=Galway",
             """
-            {"amenities": null, "fair_deal": false, "contract_price": null,
+            {"amenities": null, "fair_deal": false, "contract_price": null, "home_type": null,
              "latest_inspection": {"date": "2026-03-01", "judgements": null}}
             """),
         // Áras's report judged only Not assessed, so no regulation was judged.
