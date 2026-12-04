@@ -6,6 +6,7 @@ import { apiUrl } from "./api-url.ts";
 import { ANY_COUNTY, COUNTIES } from "./counties.ts";
 import type { SearchQuery } from "./page-search.ts";
 import type { SortValue } from "./search-filters";
+import type { HomeType } from "./centres";
 
 // The counties the API accepts (the County enum in api/openapi.yaml) and the county list's "any"
 // value are in lib/counties.ts: the saved-search tests load them without this file's API call.
@@ -27,6 +28,9 @@ export interface CentreSummary {
   // the home has none; missing from an API older than the field (CCARE-277), so the card then says
   // "Fair Deal" without it.
   contract_price?: number | null;
+  // "public" or "private": the HSE list that price is from, as on the centre page (CCARE-347). null
+  // when no list has the home; missing from an API older than the field, so the card says nothing.
+  home_type?: HomeType | null;
   // The newest loaded report, or null when it has none; date is null when the report gives none.
   // judgements: how many regulations it judged each way, for the search card's bar (CCARE-329);
   // null when it judged none, which no report the API reads does today, and left out by an API
