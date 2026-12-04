@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
+import { Icon } from "@/components/ui/icons";
 import { signOut, startSignIn, startSignUp } from "@/lib/auth-actions";
 
 // The signed-in or signed-out controls.
@@ -59,8 +61,140 @@ function useSession() {
   return state;
 }
 
-// The placement decides the shape: the header and the nav band have one button for signing in or
-// up, and the phone menu keeps the same rows as the links above it, one under the other.
+// "Your account": one round button with a person on it, which opens a short menu of the account's
+// own pages. The header used to greet the visitor by name and put Log out beside it, taking two
+// places for what is one menu; the email is still shown, at the top of the menu.
+//
+// The menu is drawn in a portal rather than inside the header, so it is not clipped by the
+// navigation band's sideways scroll on a phone. It sits under the button, right-aligned with the
+// header's other controls, and is measured when it opens since the header itself scrolls away.
+function ProfileMenu({ email }: { email: string }) {
+  const [open, setOpen] = useState(false);
+  const [box, setBox] = useState<{ top: number; left: number; width: number } | null>(null);
+  const wrapper = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const panelId = useId();
+
+  // Measured on the click that opens it: the header scrolls away, so its place changes between
+  // opens, and the menu is drawn outside the header from this. The menu's right edge meets the
+  // button's, in the same coordinates as a fixed element, so the reserved scrollbar gutter cannot
+  // pull it left of the icon.
+  function toggle() {
+    if (open) {
+      setOpen(false);
+      return;
+    }
+    const rect = button.current?.getBoundingClientRect();
+    if (rect) {
+      const viewport = document.documentElement.clientWidth;
+      const width = Math.min(288, viewport - 16);
+      setBox({
+        top: rect.bottom + 8,
+        left: Math.min(Math.max(8, rect.right - width), viewport - 8 - width),
+        width,
+      });
+    }
+    setOpen(true);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOutside = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!wrapper.current?.contains(target) && !panel.current?.contains(target)) setOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    // The button moves with the page, so a menu left open would drift away from it.
+    const closeOnMove = () => setOpen(false);
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    window.addEventListener("resize", closeOnMove);
+    window.addEventListener("scroll", closeOnMove, true);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+      window.removeEventListener("resize", closeOnMove);
+      window.removeEventListener("scroll", closeOnMove, true);
+    };
+  }, [open]);
+
+  // Keyboard users land in the menu rather than on the page behind it, since the menu is drawn at
+  // the end of the document.
+  useEffect(() => {
+    if (open) panel.current?.focus();
+  }, [open]);
+
+  const item =
+    "flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-semibold text-ink no-underline hover:bg-surface-muted hover:text-ink";
+
+  return (
+    <div ref={wrapper} className="relative">
+      <button
+        ref={button}
+        type="button"
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        aria-label={`Account menu, signed in as ${email}`}
+        onClick={toggle}
+        className="flex size-11 shrink-0 items-center justify-center rounded-full border border-line text-ink-muted hover:text-ink"
+      >
+        <Icon name="account" className="size-5" />
+      </button>
+
+      {open &&
+        box &&
+        createPortal(
+          <div
+            ref={panel}
+            id={panelId}
+            tabIndex={-1}
+            aria-label="Account"
+            className="page-colours fixed z-50 rounded-lg border border-line bg-surface p-2 text-ink shadow-lg"
+            style={{ top: box.top, left: box.left, width: box.width }}
+          >
+            <div className="border-b border-line px-3 pb-3 pt-2">
+              <p className="text-xs text-ink-muted">Signed in as</p>
+              <p className="truncate text-sm font-semibold" title={email}>
+                {email}
+              </p>
+            </div>
+            <div className="mt-2 flex flex-col gap-0.5">
+              <Link href="/account/preferences" className={item} onClick={() => setOpen(false)}>
+                <Icon name="preferences" className="size-4 text-ink-muted" />
+                Saved preferences
+              </Link>
+              <Link href="/alerts" className={item} onClick={() => setOpen(false)}>
+                <Icon name="bell" className="size-4 text-ink-muted" />
+                Alerts
+              </Link>
+              <Link href="/account/password" className={item} onClick={() => setOpen(false)}>
+                <Icon name="lock" className="size-4 text-ink-muted" />
+                Change password
+              </Link>
+            </div>
+            {/* A form action, so the browser cannot be sent here by another site, and Auth.js
+                clears its own cookies with the options it set them with. It is not also closed on
+                click: taking the menu away takes the form with it, and the form is the sign-out. */}
+            <form action={signOut} className="mt-2 border-t border-line pt-2">
+              <button type="submit" className={`${item} w-full text-left`}>
+                <Icon name="logout" className="size-4 text-ink-muted" />
+                Log out
+              </button>
+            </form>
+          </div>,
+          document.body,
+        )}
+    </div>
+  );
+}
+
+// The placement decides the shape: the header and the nav band have the round account button, and
+// the phone menu keeps the same rows as the links above it, one under the other.
 export function AccountControls({ variant }: { variant: "header" | "menu" | "nav" }) {
   const state = useSession();
 
@@ -70,42 +204,48 @@ export function AccountControls({ variant }: { variant: "header" | "menu" | "nav
     "flex min-h-11 w-full items-center text-base text-ink no-underline hover:text-ink";
   const primaryClass =
     "inline-flex h-11 items-center rounded-md bg-primary px-3 text-sm font-semibold text-on-primary hover:bg-primary-hover";
-  const secondaryClass =
-    "inline-flex h-11 items-center rounded-md border border-field bg-surface px-3 text-sm font-semibold text-ink hover:bg-surface-muted";
 
   const wrapper =
     variant === "header" ? "hidden sm:block" : variant === "menu" ? "" : "flex items-center";
-  // In the nav band they stay on one line with its links: wrapping there stacked them, and the band
-  // grew to three rows' height with nothing but white space under the links.
-  const row = variant === "nav" ? "flex items-center gap-2" : "flex flex-wrap items-center gap-2";
 
   if (state.status === "loading" || state.status === "unconfigured") return null;
 
   if (state.status === "signed-in") {
+    if (inMenu) {
+      return (
+        <div className={wrapper}>
+          <div className="flex flex-col">
+            <p className="pt-2 text-xs text-ink-muted">Signed in as</p>
+            <span
+              className="flex min-h-11 items-center truncate text-base text-ink-muted"
+              title={state.email}
+            >
+              {state.email}
+            </span>
+            <Link href="/account/preferences" className={menuRow}>
+              Saved preferences
+            </Link>
+            <Link href="/alerts" className={menuRow}>
+              Alerts
+            </Link>
+            <Link href="/account/password" className={menuRow}>
+              Change password
+            </Link>
+            {/* A form action, so the browser cannot be sent here by another site, and Auth.js
+                clears its own cookies with the options it set them with. */}
+            <form action={signOut}>
+              <button type="submit" className={`${menuRow} text-left`}>
+                Log out
+              </button>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className={wrapper}>
-        <div className={inMenu ? "flex flex-col" : row}>
-          <span
-            className={
-              inMenu
-                ? "flex min-h-11 items-center text-base text-ink-muted"
-                : "text-sm font-semibold text-ink"
-            }
-            title={`Signed in as ${state.email}`}
-          >
-            {/* The header and nav band greet by the name before the @: a full address such as a
-                college one crowded out the buttons beside it. Hovering shows it whole, and the
-                phone menu has the width to show it. */}
-            {inMenu ? state.email : `Hello ${state.email.split("@")[0]}`}
-          </span>
-          {/* A form action, so the browser cannot be sent here by another site, and Auth.js clears
-              its own cookies with the options it set them with. */}
-          <form action={signOut}>
-            <button type="submit" className={inMenu ? `${menuRow} text-left` : secondaryClass}>
-              Log out
-            </button>
-          </form>
-        </div>
+        <ProfileMenu email={state.email} />
       </div>
     );
   }
@@ -145,25 +285,5 @@ export function AccountControls({ variant }: { variant: "header" | "menu" | "nav
         </Link>
       </div>
     </div>
-  );
-}
-
-// "Your alerts" beside Your shortlist (CCARE-271), in the header's top band on every width, and in
-// the shortlist button's outlined shape without a count: there is nothing to count. It sits here
-// rather than with the account controls so it keeps one place on every page; signed out it shows
-// nothing, since an alert belongs to an account, and a home's page carries the sign-in offer.
-export function AlertsButton() {
-  const state = useSession();
-  if (state.status !== "signed-in") return null;
-
-  return (
-    <Link
-      href="/alerts"
-      className="flex h-11 shrink-0 items-center whitespace-nowrap rounded-md border border-line px-3 text-sm font-semibold text-ink-muted no-underline hover:text-ink hover:no-underline"
-    >
-      {/* Shorter on phones, so it fits beside the Saved link and the display buttons. */}
-      <span className="sm:hidden">Alerts</span>
-      <span className="max-sm:hidden">Your alerts</span>
-    </Link>
   );
 }

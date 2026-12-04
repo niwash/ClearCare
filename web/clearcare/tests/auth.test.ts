@@ -9,6 +9,7 @@ import { describe, test } from "node:test";
 import {
   authConfigured,
   authUnavailable,
+  holdRefreshToken,
   missingAuthVariables,
   pinSubject,
   projectSession,
@@ -101,6 +102,27 @@ describe("subject", () => {
     pinSubject(token, null, { sub: "someone-elses-subject" });
 
     assert.equal(token.sub, "3f1a9b8e-0f21-4d6c-9a55-2b0f9c7d1e44");
+  });
+});
+
+describe("refresh token", () => {
+  test("a sign-in keeps Cognito's refresh token in the token", () => {
+    assert.equal(holdRefreshToken({}, { refresh_token: "provider-refresh-token" }).refresh_token, "provider-refresh-token");
+  });
+
+  test("a later read keeps what it holds", () => {
+    const token = { refresh_token: "provider-refresh-token" };
+    holdRefreshToken(token, null);
+    assert.equal(token.refresh_token, "provider-refresh-token");
+  });
+
+  test("a session still cannot see it", () => {
+    const projected = projectSession(session, {
+      sub: "02c5c474-5051-7081-4a57-3a5bc3dacbd1",
+      refresh_token: "provider-refresh-token",
+    });
+    assert.equal("refresh_token" in projected, false);
+    assert.equal("refresh_token" in projected.user, false);
   });
 });
 

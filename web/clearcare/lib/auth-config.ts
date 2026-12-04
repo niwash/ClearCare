@@ -80,6 +80,20 @@ export function pinSubject(
   return token;
 }
 
+/**
+ * Keeps Cognito's refresh token in the encrypted session cookie. Auth.js's default token holds only
+ * the display fields and this app's jwt callback replaces that default, so without this the token is
+ * dropped at sign-in. It never reaches a page: projectSession builds the session from named fields
+ * only. The change-password action reads it on the server to mint a fresh access token.
+ */
+export function holdRefreshToken(
+  token: Record<string, unknown>,
+  account: { refresh_token?: string } | null | undefined,
+): Record<string, unknown> {
+  if (account?.refresh_token) token.refresh_token = account.refresh_token;
+  return token;
+}
+
 /** The answer an account route gives when the environment is incomplete. */
 export function authUnavailable(): Response {
   return Response.json(

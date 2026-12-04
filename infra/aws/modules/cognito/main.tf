@@ -66,7 +66,9 @@ resource "aws_cognito_user_pool_client" "web" {
 
   allowed_oauth_flows_user_pool_client = true
   allowed_oauth_flows                  = ["code"]
-  allowed_oauth_scopes                 = ["openid", "email", "profile"]
+  # aws.cognito.signin.user.admin lets a signed-in user change their own password with
+  # ChangePassword; without it the access token lacks the scope and the pool refuses the change.
+  allowed_oauth_scopes = ["openid", "email", "profile", "aws.cognito.signin.user.admin"]
   supported_identity_providers         = ["COGNITO"]
 
   callback_urls = var.callback_urls

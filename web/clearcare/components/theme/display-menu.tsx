@@ -10,17 +10,19 @@
 //
 // The panel stays open while the visitor tries each setting, so they see what it does. Escape or a
 // click outside closes it, and Escape returns the focus to the button.
+//
+// The button is words only: the accessibility figure and the sun or moon beside them were taken
+// out so the header's right-hand side is quieter and each control reads by its words. The panel
+// still pictures both settings.
 import { useEffect, useId, useRef, useState } from "react";
-import { AccessibilityIcon } from "./accessibility-icon";
 import { DesignToggle } from "./design-toggle";
-import { ThemeIcon, ThemeToggle, useShownTheme } from "./theme-toggle";
+import { ThemeToggle } from "./theme-toggle";
 
 export function DisplayMenu() {
   const [open, setOpen] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const panelId = useId();
-  const dark = useShownTheme() === "dark";
 
   useEffect(() => {
     if (!open) return;
@@ -51,10 +53,6 @@ export function DisplayMenu() {
         onClick={() => setOpen((value) => !value)}
         className="flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-line px-3 text-sm font-semibold text-ink-muted hover:text-ink"
       >
-        {/* The accessibility figure and the sun or moon of the mode being shown, beside the word,
-            so what it opens isn't guessed. */}
-        <AccessibilityIcon />
-        <ThemeIcon dark={dark} />
         Display options
       </button>
 
