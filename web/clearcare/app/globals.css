@@ -13,27 +13,92 @@
 /* Utility classes that only apply in the adult-centred design, e.g. adult:py-1. */
 @custom-variant adult (&:where([data-design="adult-centred"], [data-design="adult-centred"] *));
 
-/* Standard colours, from the September wireframes. */
+/* Standard colours, from the September wireframes, softened and warmed (CCARE-179): cream rather
+   than grey-white, a less saturated blue and warm-grey lines. Text keeps 4.5:1 or more on every
+   background here, and links and buttons 6.8:1 or more. */
 :root {
   color-scheme: light dark;
-  --page: light-dark(#f4f5f2, #0f151c);
-  --surface: light-dark(#ffffff, #16202b);
-  --surface-muted: light-dark(#f7f8f6, #1b2632);
+}
+
+/* The page's colours, also given to page-colours (below). */
+:root,
+.page-colours {
+  --page: light-dark(#f8f5ef, #11171e);
+  --surface: light-dark(#fffdf9, #18212b);
+  --surface-muted: light-dark(#faf7f2, #1d2731);
   /* A full-width section set apart from the page, such as the home page's welcome. */
-  --band: light-dark(#e7eae4, #1b2632);
-  --ink: light-dark(#16202b, #e8ecef);
-  --ink-muted: light-dark(#4a5563, #a9b2bc);
-  --ink-faint: light-dark(#66707b, #8a94a0);
+  --band: light-dark(#efeee6, #1d2731);
+  --ink: light-dark(#1d2a36, #e9ebec);
+  --ink-muted: light-dark(#4d5560, #aab2ba);
+  /* 4.5:1 or more on every background and tint below, in both modes (CCARE-179). */
+  --ink-faint: light-dark(#585e67, #8f99a5);
   /* Card edges and dividers: decorative, so no contrast minimum. */
-  --line: light-dark(#d5d9de, #2b3642);
-  --line-soft: light-dark(#e3e6ea, #233040);
+  --line: light-dark(#e2ddd3, #2d3843);
+  --line-soft: light-dark(#ece8df, #25313c);
   /* Form field borders: 3:1 or more (WCAG 1.4.11). */
-  --field: light-dark(#7d8691, #66737f);
-  --focus: light-dark(#16202b, #e8ecef);
+  --field: light-dark(#857f76, #66737f);
+  --focus: light-dark(#1d2a36, #e9ebec);
   /* Headings are serif in the standard design. */
   --heading-font: var(--font-source-serif);
-  --primary: light-dark(#1f4e79, #8db8e0);
-  --primary-hover: light-dark(#123b5e, #b5d2ee);
+  /* Softer corners than Tailwind's defaults on every rounded-md control and rounded-lg box in the
+     site, so pages feel modern and gentle without each one being restyled (CCARE-179). */
+  --radius-control: 0.5rem;
+  --radius-card: 0.875rem;
+  --primary: light-dark(#2a5478, #93bad9);
+  --primary-hover: light-dark(#1d4061, #b9d3e8);
+  /* Soft backgrounds for icon circles, each with the colour its icon takes (4.5:1 or more), so a
+     row of cards can tell its items apart without loud colour. Decorative: words always say the
+     same. */
+  --tint-blue: light-dark(#e2eaf2, #1f2c3a);
+  --on-tint-blue: light-dark(#2a5478, #93bad9);
+  --tint-gold: light-dark(#f5ead3, #33291a);
+  --on-tint-gold: light-dark(#7a5a1e, #e3c58a);
+  --tint-sage: light-dark(#e6ece0, #25302a);
+  --on-tint-sage: light-dark(#4f6e4b, #a9c4a3);
+  --tint-rose: light-dark(#f4e2df, #352424);
+  --on-tint-rose: light-dark(#8a4a45, #e2aaa4);
+  /* The six steps of The Process for Getting Long-Term Care (CCARE-325): each step's box in the
+     diagram and its heading below share a colour, so the eye can match them. Kept in the
+     adult-centred design too, as the colour is what ties the two together. Each is 7:1 or more on
+     every surface of both designs, light and dark (WCAG 1.4.6), so it can carry text, and
+     --on-step is 7:1 or more on each. Each colour suits its step: blue for talking it over, teal
+     for applying (with its health assessment), gold for the money, purple for choosing a home,
+     red for the contract to read with care, green for moving in. */
+  --step-1: light-dark(#1f4f7a, #9cc6ec);
+  --step-2: light-dark(#08564f, #7fd3c8);
+  --step-3: light-dark(#6e4300, #f0c56e);
+  --step-4: light-dark(#5a3a8e, #c9b3f0);
+  --step-5: light-dark(#8f2243, #f4a9bd);
+  --step-6: light-dark(#275a21, #a9da9b);
+  --on-step: light-dark(#ffffff, #11171e);
+  /* A warm accent for the small touches that say a person is behind the site: eyebrows over
+     headings, the mark under a heading, a highlighted step (CCARE-179). 4.6:1 or more on every
+     light background and tint here, the warm band included, and 8:1 or more on the dark ones, so
+     it can carry text. */
+  --accent: light-dark(#9c4326, #f2a585);
+  --on-accent: light-dark(#ffffff, #11171e);
+  /* The saved-homes heart (CCARE-329): the accent, except on the dark blue of the header's band and
+     the saved note, where the accent's rust is dull; there it is a light peach. */
+  --heart: var(--accent);
+  /* A warm band for the sections that offer help, such as "Need to talk to someone?". Muted text
+     keeps 5.4:1 on it, and links 5.7:1. */
+  --warm: light-dark(#ecd6ca, #2c2324);
+  /* The contacts banner's band in the adult-centred design; the default design draws it in deep
+     teal (support-band, below). */
+  --support: var(--band);
+  /* Compare Homes' group headings (CCARE-189): a warm stone a step off the grid's rows, so a
+     heading doesn't blend into them. Muted text keeps 5.7:1 on it, and links 6.0:1. */
+  --section: light-dark(#e5dfd2, #2a3542);
+  /* The border round a heading: the grid's own line colour is lighter than --section, so it wouldn't
+     show on it. */
+  --section-line: light-dark(#bdb3a0, #475565);
+  /* A soft blue for the home page's invitation to the survey (CCARE-191). Muted text keeps 6.1:1
+     on it, and links 6.4:1. */
+  --invite: light-dark(#e1e8f3, #1d2738);
+  /* The top of each page: a soft wash from blue to cream, so a page opens calmly rather than on a
+     block of navy (welcome-band, below). Muted text keeps 5.9:1 or more across it, and links 6.2:1. */
+  --welcome-from: light-dark(#dbe5ee, #17222e);
+  --welcome-to: light-dark(#efe3cf, #1d2028);
   --on-primary: var(--surface);
   --info: light-dark(#1e3a8a, #93c5fd);
   --on-info: light-dark(#ffffff, #0f151c);
@@ -46,10 +111,16 @@
   /* Judgement markers */
   --not-compliant: var(--danger);
   --substantially: light-dark(#9a5b00, #f0b45a);
+  /* The cells of the judgment grid (judgement-grid.tsx): how much of a judgment's colour shows
+     behind its mark. Set here and nowhere else, as the team may still change it: one strength for
+     the two findings, and one for compliant, whose fill is the ink's so colour only marks problems. */
+  --finding-fill-strength: 14%;
+  --compliant-fill-strength: 5%;
 }
 
 /* Adult-centred colours. */
-:root[data-design="adult-centred"] {
+:root[data-design="adult-centred"],
+:root[data-design="adult-centred"] .page-colours {
   --page: light-dark(#faf7f2, #1a1714);
   --surface: light-dark(#ffffff, #24201c);
   --surface-muted: light-dark(#f3eee6, #2e2924);
@@ -64,9 +135,13 @@
   --line-soft: light-dark(#e5dfd6, #3a352e);
   --field: var(--line);
   --focus: light-dark(#1f1b16, #f4f0ea);
-  /* Sans serif headings, like the body text. NIA/NLM: "Use a sans serif typeface… that is
-     not condensed". */
-  --heading-font: var(--font-public-sans);
+  /* The headings keep the standard design's serif (--heading-font, above), so the two designs share
+     one set of fonts (CCARE-232, the team's choice). NIA/NLM advise a sans serif typeface for older
+     readers; the body text, which is most of what is read, stays sans serif in both. WCAG sets no
+     typeface at any level. */
+  /* Tailwind's own corners, as before CCARE-179: plain shapes, nothing to get used to. */
+  --radius-control: 0.375rem;
+  --radius-card: 0.5rem;
   /* Larger text: the root size is 18px (13.5pt), and small text is no smaller
      than about 16px (NIA/NLM: 12 or 14 point body text). Line spacing of 1.5
      (WCAG 1.4.8). Sizes in rem grow with the root. */
@@ -91,6 +166,24 @@
   /* Judgement markers. Compliant uses --ink so colour only marks problems. */
   --not-compliant: var(--danger);
   --substantially: var(--warning);
+  /* One plain circle for every icon, so colour never has to be told apart. */
+  --tint-blue: var(--band);
+  --on-tint-blue: var(--primary);
+  --tint-gold: var(--band);
+  --on-tint-gold: var(--primary);
+  --tint-sage: var(--band);
+  --on-tint-sage: var(--primary);
+  --tint-rose: var(--band);
+  --on-tint-rose: var(--primary);
+  /* One colour for links and touches alike, and plain bands, so nothing has to be told apart. */
+  --accent: var(--primary);
+  --on-accent: var(--on-primary);
+  --warm: var(--band);
+  --invite: var(--band);
+  --section: var(--band);
+  --section-line: var(--line);
+  --welcome-from: var(--band);
+  --welcome-to: var(--band);
 }
 
 :root[data-theme="light"] {
@@ -101,14 +194,24 @@
   color-scheme: dark;
 }
 
-/* The header's top band: a block of brand colour, as on nhi.ie, in light and dark mode alike.
-   It redefines the colour tokens inside it, so the controls there (the display toggles and the
-   log in placeholder) turn light-on-dark without styles of their own. The home page carousel's
-   text panels (feature-panel) use the same colours, in the standard design only. White text is 7:1 or more
-   on every --brand here (WCAG 1.4.6). */
-.brand-band,
-:root:not([data-design="adult-centred"]) .feature-panel {
-  --brand: light-dark(#1f4e79, #163754);
+/* page-colours: the page's own colours inside a band that recolours its contents, such as the
+   Display panel in the header's brand band (display-menu.tsx, CCARE-318). The two blocks above give
+   it the page's colour tokens. Its light or dark choice comes from the page: color-scheme is set on
+   :root alone, so the panel follows the theme chosen with Dark mode, not only the system's. This
+   keeps the page's text size, which the adult-centred block would otherwise set again here. */
+:root .page-colours,
+:root[data-design="adult-centred"] .page-colours {
+  font-size: inherit;
+}
+
+/* The header's top band and the footer: a block of brand colour, as on nhi.ie, in light and dark
+   mode alike. They frame every page in the site's steady, official colour, while the pages between
+   them open on softer bands (welcome-band) (CCARE-179). It redefines the colour tokens inside it,
+   so the controls there (the display toggles and the log in placeholder) turn light-on-dark
+   without styles of their own. White text is 7:1 or more on every --brand here (WCAG 1.4.6). */
+.brand-band {
+  --brand: light-dark(#2b4d6b, #1c3550);
+  --heart: #f2a585;
   --surface: var(--brand);
   --surface-muted: rgb(255 255 255 / 0.08);
   --ink: #ffffff;
@@ -127,14 +230,351 @@
   --brand: light-dark(#8a2e0f, #5a2410);
 }
 
+/* "Need to talk to someone?", the contacts banner (CCARE-191): a block of deep teal, so it stands
+   apart from the bands around it and reads as calm help, where the warm band's red read as a
+   warning. Like brand-band, it redefines the colour tokens inside it, so the text turns white and
+   the button white on teal. White text is 7.9:1 on it in light mode and 9.2:1 in dark (WCAG 1.4.6).
+   Left out of the adult-centred design, which keeps its plain band (--support). */
+:root:not([data-design="adult-centred"]) .support-band {
+  --support-deep: light-dark(#1f5a55, #1d4f4b);
+  --surface: var(--support-deep);
+  --surface-muted: rgb(255 255 255 / 0.12);
+  --ink: #ffffff;
+  /* Plain white too, not faded as in brand-band: faded, the line under the heading is 6.6:1 on
+     the light teal, short of 7:1. The heading still stands out by its size and weight. */
+  --ink-muted: #ffffff;
+  --line: rgb(255 255 255 / 0.4);
+  --focus: #ffffff;
+  --primary: #ffffff;
+  --primary-hover: #e8ecef;
+  --on-primary: var(--support-deep);
+  background-color: var(--support-deep);
+  /* From the teal into the brand blue (brand-band), so it leads into the footer it often sits on.
+     White text keeps 7:1 or more across it. Without this line it's the solid teal. */
+  background-image: linear-gradient(110deg, var(--support-deep) 35%, light-dark(#2b4d6b, #1c3550));
+}
+
 /* The header's band: a deeper shade of the same colour, so it frames the page rather than
    matching the brand-colour bands in the content below it. */
 .brand-band.brand-band-deep {
-  --brand: light-dark(#14324f, #0d2236);
+  --brand: light-dark(#21405c, #132a40);
 }
 
 :root[data-design="adult-centred"] .brand-band.brand-band-deep {
   --brand: light-dark(#5e1f0a, #3d170a);
+}
+
+/* The regulations marked in the grid of judgments from their words on the timeline (show-in-grid.tsx,
+   CCARE-258), while pressed or while a pointer rests on the words: each cell's box gets a thin ring in
+   the primary colour with a gap of the card's colour, following its rounded corners, and its title a
+   soft pill of the blue tint. On the title's words rather than its cell, which a collapsed table can't
+   round. They ease in; with reduced motion they simply appear. */
+#judgement-grid td > *,
+#judgement-grid .grid-title {
+  transition:
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    scale 0.2s ease;
+}
+
+td.grid-marked > * {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--primary);
+  scale: 1.04;
+}
+
+th.grid-marked .grid-title {
+  background-color: var(--tint-blue);
+  color: var(--on-tint-blue);
+}
+
+:root[data-design="adult-centred"] td.grid-marked > * {
+  scale: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #judgement-grid td > *,
+  #judgement-grid .grid-title {
+    transition: none;
+  }
+
+  td.grid-marked > * {
+    scale: 1;
+  }
+}
+
+/* The header's navigation band (site-header.tsx, CCARE-258): the colour of the bar under the page
+   being shown. The site's accent in its lighter tone, the one it takes in dark mode, as the darker
+   one is too faint on the blue: 4.4:1 on the band in light mode, more in dark (WCAG 1.4.11 asks 3:1).
+   White in the adult-centred design, whose band is rust. */
+.site-nav {
+  --nav-current: #f2a585;
+}
+
+:root[data-design="adult-centred"] .site-nav {
+  --nav-current: #ffffff;
+}
+
+/* The logo (SiteLogo, CCARE-185): the house from clearcare-mark-for-blue.svg beside the name in the
+   site's heading font, "Clear" in white and "Care" in the logo's soft gold, on the brand band. The
+   house is sized by the name's font size, about as tall beside the name as in the full logo files.
+   Negative margins take back the empty space the file keeps around it (8 of 64 units above and to the
+   left, 4.5 to the right, 1.5 below), so the house lines up with the page's left edge; the right
+   margin then leaves the gap the logo files have between the house and the name. */
+.site-logo-mark {
+  width: 1.5em;
+  height: 1.5em;
+  margin: -0.19em 0.2em -0.03em -0.19em;
+}
+
+.site-logo-care {
+  color: #ffd477;
+}
+
+/* The top of a page, and the home page carousel's text panels: the soft wash of --welcome-from
+   and --welcome-to, with the page's own text colours. Plain --band in the adult-centred design. */
+.welcome-band,
+:root:not([data-design="adult-centred"]) .feature-panel {
+  background: linear-gradient(120deg, var(--welcome-from), var(--welcome-to));
+}
+
+/* The home page's welcome, under the carousel: the page's cream with a warm glow from its top
+   right corner and a gold one from its lower left, so the page opens on warmth rather than on
+   bare page. Both are colours text already stands on (--warm, --tint-gold), thinned further.
+   Plain --band in the adult-centred design. */
+.home-welcome {
+  background: var(--band);
+}
+
+/* The first layer fades the band's foot into the page, so the glows never stop at a line where the
+   band ends; the gold glow sits above that edge, not on it. */
+:root:not([data-design="adult-centred"]) .home-welcome {
+  background:
+    linear-gradient(to bottom, transparent 55%, var(--page)),
+    radial-gradient(70rem 30rem at 100% 0%, color-mix(in srgb, var(--warm) 75%, transparent), transparent 70%),
+    radial-gradient(50rem 26rem at 0% 60%, color-mix(in srgb, var(--tint-gold) 85%, transparent), transparent 70%),
+    var(--page);
+}
+
+/* The icons of the home page's mission and vision cards (StatementCard, page.tsx, CCARE-258), which
+   play when their card is hovered: the target's rings draw themselves in from the outside and its
+   dot pops in; the light bulb jumps, and its rays burst outwards on the way up, fully out as it
+   lands (0.6s: the rays start at 0.15s and take 0.45s). The rays are hidden until then. With reduced
+   motion they simply appear (WCAG 2.3.3); the adult-centred design keeps the icons still. */
+.vision-rays {
+  opacity: 0;
+}
+
+:root:not([data-design="adult-centred"]) .group:hover .vision-rays {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Grown from the glass's centre, (12, 9): the middle of the rays' box across, and its foot, as the
+     side rays are level with the centre. From 80%, so even at the start their inner ends (8.5 units
+     out when full) stay clear of the glass (6 units). They sit in the bulb's group and jump with it. */
+  :root:not([data-design="adult-centred"]) .statement-icon .vision-rays {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transform: scale(0.8);
+    transition:
+      opacity 0.2s ease-out,
+      transform 0.2s ease-out;
+  }
+
+  :root:not([data-design="adult-centred"]) .group:hover .statement-icon .vision-rays {
+    transform: scale(1);
+    transition:
+      opacity 0.3s ease-out 0.15s,
+      transform 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) 0.15s;
+  }
+
+  :root:not([data-design="adult-centred"]) .group:hover .vision-bulb {
+    animation: bulb-jump 0.6s ease-in-out;
+  }
+
+  :root:not([data-design="adult-centred"]) .group:hover .mission-ring {
+    animation: ring-draw 0.6s ease-out var(--ring-delay, 0s) both;
+  }
+
+  :root:not([data-design="adult-centred"]) .statement-icon .mission-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  :root:not([data-design="adult-centred"]) .group:hover .mission-dot {
+    animation: dot-pop 0.35s ease-out 0.6s both;
+  }
+}
+
+@keyframes ring-draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes dot-pop {
+  0% {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.5);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* A step of The Process for Getting Long-Term Care, jumped to from the diagram or the tracker
+   (CCARE-325): its outline shows for a moment, then fades, so a step left in the address (#step-6)
+   isn't still outlined later. Only its colour changes, so it stays with reduced motion. */
+@keyframes step-flash {
+  0%,
+  40% {
+    outline-color: var(--step);
+  }
+  100% {
+    outline-color: transparent;
+  }
+}
+
+/* Compare Homes (CCARE-329): ticking a saved home redraws the table on the server, which takes a
+   moment. Meanwhile the saved homes section shows which home is being added; then the home
+   fades in, its column only, as the cells of the homes already there are kept. Not on the page's first drawing (data-compare-ready is set after it),
+   or every column would. A home that leaves fades out first. Still with reduced motion and in the
+   adult-centred design: the table simply updates. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-design="adult-centred"])[data-compare-ready] .compare-col {
+    animation: compare-col-in 0.35s ease-out;
+  }
+
+  /* A home leaving the table: its column fades out before the page redraws without it
+     (fade-out.ts). */
+  :root:not([data-design="adult-centred"]) .compare-col.compare-leaving {
+    animation: compare-col-out 0.2s ease-in forwards;
+  }
+}
+
+/* Hidden once it has faded, before the page redraws without it (fade-out.ts). */
+.compare-gone {
+  display: none !important;
+}
+
+/* Fades only, with no slide, so nothing seems to jump (CCARE-329). */
+@keyframes compare-col-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes compare-col-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The saved homes' panel (SavedPanel, saved-panel.tsx, CCARE-329, as the shortlist's was in
+   CCARE-258): it slides in from the right edge and out again, and the page behind it darkens and
+   clears, rather than both appearing at once. The dialog is kept in the top layer and shown until
+   the slide out ends (overlay and display, allow-discrete); where a browser can't, it simply closes
+   at once. Still with reduced motion (WCAG 2.3.3) and in the adult-centred design. */
+.saved-panel[open]::backdrop {
+  background-color: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-design="adult-centred"]) .saved-panel {
+    translate: 100% 0;
+    transition:
+      translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+      overlay 0.3s allow-discrete,
+      display 0.3s allow-discrete;
+  }
+
+  :root:not([data-design="adult-centred"]) .saved-panel[open] {
+    translate: 0 0;
+  }
+
+  :root:not([data-design="adult-centred"]) .saved-panel::backdrop {
+    background-color: transparent;
+    transition:
+      background-color 0.3s ease-out,
+      overlay 0.3s allow-discrete,
+      display 0.3s allow-discrete;
+  }
+
+  :root:not([data-design="adult-centred"]) .saved-panel[open]::backdrop {
+    background-color: color-mix(in srgb, var(--ink) 40%, transparent);
+  }
+
+  @starting-style {
+    :root:not([data-design="adult-centred"]) .saved-panel[open] {
+      translate: 100% 0;
+    }
+
+    :root:not([data-design="adult-centred"]) .saved-panel[open]::backdrop {
+      background-color: transparent;
+    }
+  }
+}
+
+/* The note that a home is saved (saved-toast.tsx) fades in, as the columns do, with no motion when
+   reduced motion is asked for or in the adult-centred design (CCARE-329). */
+/* The note is dark in light mode and light in dark mode (bg-ink), so its heart is the other way
+   round from the accent: peach on the dark, rust on the light. */
+.saved-toast {
+  --heart: light-dark(#f2a585, #9c4326);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-design="adult-centred"]) .saved-toast {
+    animation: compare-col-in 0.25s ease-out;
+  }
+}
+
+/* One jump: up quickly, then down to land, with no second bounce. */
+@keyframes bulb-jump {
+  0%,
+  100% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  40% {
+    transform: translateY(-3.5px);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+}
+
+/* A short mark in the warm accent under each page's main heading, the same on every page. Left
+   out of the adult-centred design, which keeps decoration to a minimum. */
+:root:not([data-design="adult-centred"]) .welcome-band h1::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 0.25rem;
+  margin-top: 0.75rem;
+  border-radius: 9999px;
+  background: var(--accent);
+}
+
+/* A section's heading on the centre page (CCARE-207): the same mark as under each page's main
+   heading, standing upright before it. The heading is a flex row, so the mark sits at its left,
+   centred on the first line. Left out of the adult-centred design, as that mark is. */
+:root:not([data-design="adult-centred"]) .accent-heading::before {
+  content: "";
+  flex: none;
+  align-self: center;
+  width: 0.25rem;
+  height: 1.15em;
+  border-radius: 9999px;
+  background: var(--accent);
 }
 
 @theme inline {
@@ -162,6 +602,28 @@
   --color-on-danger: var(--on-danger);
   --color-not-compliant: var(--not-compliant);
   --color-substantially: var(--substantially);
+  --color-not-compliant-fill: color-mix(in srgb, var(--not-compliant) var(--finding-fill-strength), transparent);
+  --color-substantially-fill: color-mix(in srgb, var(--substantially) var(--finding-fill-strength), transparent);
+  --color-compliant-fill: color-mix(in srgb, var(--ink) var(--compliant-fill-strength), transparent);
+  --color-tint-blue: var(--tint-blue);
+  --color-on-tint-blue: var(--on-tint-blue);
+  --color-tint-gold: var(--tint-gold);
+  --color-on-tint-gold: var(--on-tint-gold);
+  --color-tint-sage: var(--tint-sage);
+  --color-on-tint-sage: var(--on-tint-sage);
+  --color-tint-rose: var(--tint-rose);
+  --color-on-tint-rose: var(--on-tint-rose);
+  --color-on-step: var(--on-step);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-heart: var(--heart);
+  --color-warm: var(--warm);
+  --color-support: var(--support);
+  --color-invite: var(--invite);
+  --color-section: var(--section);
+  --color-section-line: var(--section-line);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-card);
   --font-heading: var(--heading-font);
   --font-sans: var(--font-public-sans);
   --font-mono: var(--font-plex-mono);
@@ -185,6 +647,23 @@
   body {
     background: var(--page);
     color: var(--ink);
+  }
+
+  /* No paragraph ends on a word alone, such as "guides." under the resources page's intro, and
+     headings break into lines of even length (CCARE-179). List items, descriptions, captions and
+     quotes too (CCARE-325), as they wrap as paragraphs do. Browsers without it wrap as before. */
+  p,
+  li,
+  dd,
+  figcaption,
+  blockquote {
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
   a {
@@ -229,6 +708,14 @@
   box-shadow: none;
 }
 
+/* A pin or a cluster on the search page's map, or on a home's (map-pins.tsx), shows the keyboard's
+   focus as an outline round its disc. The element Google wraps it in would get the outlines above as
+   a square round that, so it gets none. */
+gmp-advanced-marker:focus-visible,
+:root[data-design="adult-centred"] gmp-advanced-marker:focus-visible {
+  outline: none;
+}
+
 /* WCAG 2.5.5 (AAA): links that stand on their own are at least 44px tall in the adult-centred
    design. tap-target-top keeps the text at the top, for links that sit beside other text.
    Outside any layer so it wins over display utilities such as inline-block. */
@@ -242,6 +729,261 @@
   align-items: flex-start;
 }
 
+/* The slide-up as blocks come into view (CCARE-186; when and where: slide-up.tsx). Short and quick,
+   as NN/g finds fades over 500ms feel slow.
+   - reveal: a block that slides up.
+   - reveal-stagger: a row of cards that slide up one after another. slide-up.tsx sets each card's
+     --slide-delay from the order the cards come into view.
+   - reveal-pop: an icon that grows into place as its card arrives.
+   - reveal-bar: a heading's accent bar, drawn out from its start (origin-left, or origin-center
+     under a centred heading) as its block arrives. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-slide-up]:not([data-design="adult-centred"]) :is(.reveal, .reveal-stagger > *) {
+    transition:
+      opacity 0.4s ease-out var(--slide-delay, 0s),
+      translate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) var(--slide-delay, 0s);
+  }
+
+  :root[data-slide-up]:not([data-design="adult-centred"]) :is(.reveal, .reveal-stagger > *):not([data-shown]) {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+
+  :root[data-slide-up]:not([data-design="adult-centred"]) .reveal-pop {
+    transition:
+      opacity 0.3s ease-out calc(var(--slide-delay, 0s) + 0.15s),
+      scale 0.3s cubic-bezier(0.3, 1.4, 0.5, 1) calc(var(--slide-delay, 0s) + 0.15s);
+  }
+
+  :root[data-slide-up]:not([data-design="adult-centred"]) :is(.reveal, .reveal-stagger > *):not([data-shown]) .reveal-pop {
+    opacity: 0;
+    scale: 0.6;
+  }
+
+  :root[data-slide-up]:not([data-design="adult-centred"]) .reveal-bar {
+    transition: scale 0.4s ease-out calc(var(--slide-delay, 0s) + 0.15s);
+  }
+
+  :root[data-slide-up]:not([data-design="adult-centred"]) :is(.reveal, .reveal-stagger > *):not([data-shown]) .reveal-bar {
+    scale: 0 1;
+  }
+}
+
+/* The support photo eases from slightly enlarged to its full view as it scrolls past (CCARE-186),
+   following the scroll position where the browser can. Its box clips the enlarged edges. */
+@keyframes zoom-out {
+  from {
+    scale: 1.12;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-design="adult-centred"]) .scroll-zoom {
+      animation: zoom-out linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 55%;
+    }
+  }
+}
+
+/* Every <details> on the site opens and closes with a short slide and fade, so it's clear what
+   appeared and where it went (CCARE-203), rather than the page jumping. The content grows from no
+   height to its own (interpolate-size lets "auto" be animated) and fades in as it slides down a
+   little. One rule for all of them, nested ones too, and no script. Browsers without
+   ::details-content or interpolate-size open them at once, as before. Screen only, so print's
+   rule below still prints every section open; not in the adult-centred design or with reduced
+   motion (WCAG 2.3.3). The clip margin keeps focus outlines and shadows inside from being cut. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root:not([data-design="adult-centred"]) {
+    interpolate-size: allow-keywords;
+  }
+
+  :root:not([data-design="adult-centred"]) details::details-content {
+    block-size: 0;
+    opacity: 0;
+    translate: 0 -0.375rem;
+    overflow: clip;
+    overflow-clip-margin: 0.5rem;
+    transition:
+      block-size 0.3s ease,
+      opacity 0.25s ease,
+      translate 0.3s ease,
+      content-visibility 0.3s allow-discrete;
+  }
+
+  :root:not([data-design="adult-centred"]) details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+    translate: 0;
+  }
+
+  /* A <details> whose content opens over the page rather than in it, such as the panels of the
+     search page's bar, keeps the fade alone: a translate would make ::details-content the box the
+     panel is placed against, and the clip would then cut the panel off. */
+  :root:not([data-design="adult-centred"]) details.opens-over::details-content {
+    overflow: visible;
+    translate: none;
+  }
+}
+
+/* The same slide and fade for a fold that's a button rather than a <details>, such as the search
+   filters' groups: a grid row that grows from 0fr to 1fr around a wrapper that clips. inert, not
+   hidden, keeps the folded content out of reach while it can still animate. */
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.fold[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.fold > * {
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: 0.5rem;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root:not([data-design="adult-centred"]) .fold {
+    transition:
+      grid-template-rows 0.3s ease,
+      opacity 0.25s ease;
+  }
+}
+
+/* The same slide for a group of table rows that folds, as on Compare Homes' grid
+   (collapsible-group.tsx). A table row can't grow from no height, so each cell's content does
+   (fold-cell). Its height goes between auto and 0 (interpolate-size, above), as the 0fr/1fr grid
+   of fold snaps inside a table cell. The rows' lines fade so they don't stack up while shut.
+   Browsers without interpolate-size open and shut it at once. */
+.fold-cell {
+  overflow: clip;
+  overflow-clip-margin: 0.5rem;
+}
+
+.fold-rows[data-open="false"] .fold-cell {
+  height: 0;
+}
+
+.fold-rows[data-open="false"] > tr {
+  border-color: transparent;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root:not([data-design="adult-centred"]) .fold-cell {
+    transition: height 0.3s ease;
+  }
+
+  :root:not([data-design="adult-centred"]) .fold-rows > tr {
+    transition: border-color 0.3s ease;
+  }
+}
+
+/* A guide whose sections are one-at-a-time <details> (they share a name) prints whole, with the
+   worked examples inside them, not just the section that happens to be open. Blocks still
+   waiting to slide up would print blank, so print shows them all. */
+@media print {
+  /* Black on white, whatever the screen's theme: the colour tokens follow color-scheme. Bands and
+     cards lose their fills and shadows, as most printers drop them anyway, and toasts, the tour's
+     offer and side panels, all fixed to the window, are left out. */
+  :root,
+  :root[data-theme="dark"] {
+    color-scheme: light !important;
+  }
+
+  body,
+  main {
+    background: white !important;
+    color: black !important;
+  }
+
+  * {
+    box-shadow: none !important;
+  }
+
+  .fixed {
+    display: none !important;
+  }
+
+  /* A page's banner prints without its wash of colour (CCARE-325). */
+  .welcome-band {
+    background: none !important;
+  }
+
+  /* Every closed section prints open: a home's stories (How the home responded), a finding's full
+     passage, and the guides' sections below. */
+  details::details-content {
+    content-visibility: visible !important;
+    display: block !important;
+    block-size: auto !important;
+    opacity: 1 !important;
+    translate: none !important;
+  }
+
+  details[name]::details-content,
+  details[name] details::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+
+  /* A button fold that holds part of a list, such as the rest of the always-compliant regulations
+     (more-regulations.tsx), prints open too, so the printed list is whole. */
+  .fold.prints-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  :root:not([data-design="adult-centred"]) :is(.reveal, .reveal-stagger > *, .reveal-pop, .reveal-bar, .scroll-zoom) {
+    animation: none !important;
+    opacity: 1 !important;
+    translate: none !important;
+    scale: none !important;
+  }
+
+  /* A counting figure (count-up.tsx) prints the real figure, not the 0 it waits on until it scrolls
+     into view. */
+  .count-up-live {
+    visibility: hidden !important;
+  }
+
+  .count-up-sizer {
+    visibility: visible !important;
+  }
+}
+
+/* The page's column: 72rem, and 80rem on screens 1536px and wider in the standard design, so wide
+   monitors aren't 40% empty. The adult-centred design stays at 72rem (1296px at its 18px root), so
+   its header and nav stay in the same place and its lines don't grow longer. Sections that line up
+   with the column use the same width, as calc((100vw - var(--page-max)) / 2 + 2rem). */
+:root {
+  --page-max: 72rem;
+}
+
+@media (min-width: 96rem) {
+  :root:not([data-design="adult-centred"]) {
+    --page-max: 80rem;
+  }
+}
+
+@utility page-column {
+  margin-inline: auto;
+  max-width: var(--page-max);
+}
+
+/* The height of the navigation band, which stays at the top of the window as the page scrolls
+   (sticky-nav.tsx, CCARE-296). StickyNav sets it to the band's height, and to 0 while the band is
+   hidden (phones and tablets in the standard design). Whatever else sticks to the top sits this far
+   down, so it shows under the band rather than behind it, and a jump to an anchor stops below it.
+   0 until StickyNav has measured it. */
+:root {
+  --header-offset: 0px;
+  scroll-padding-top: var(--header-offset);
+}
+
 /* Small print: 13px in the standard design, and text-xs (about 16px) in the adult-centred one. */
 @utility text-small {
   font-size: 0.8125rem;
@@ -249,5 +991,100 @@
   @variant adult {
     font-size: var(--text-xs);
     line-height: var(--tw-leading, var(--text-xs--line-height));
+  }
+}
+
+/* The folder tabs of a home's record (CCARE-212, centre-tabs.tsx, template.tsx). The page a tab
+   opens slides in a little from the side its tab is on, as pages turned in a folder, fading in as
+   it comes. Only what is inside each band moves (.page-column): the bands' colours stay where they
+   are, as the tab above already shows the new one, so their edges don't shift and the page's height
+   never moves while it arrives. The tab clicked takes its band's colour smoothly. Nothing moves on
+   arriving at a record from elsewhere. Not in the adult-centred design or with reduced motion
+   (WCAG 2.3.3), where it all changes at once. */
+@keyframes tab-from-right {
+  from {
+    opacity: 0;
+    translate: 1.5rem 0;
+  }
+}
+
+@keyframes tab-from-left {
+  from {
+    opacity: 0;
+    translate: -1.5rem 0;
+  }
+}
+
+/* The spinner on a tab whose page is still on its way (centre-tabs.tsx), and on the record's
+   loading outline. Shown only after a moment, so a page that comes at once never flashes it. With
+   reduced motion it stays still, but is still shown. */
+@keyframes loading-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes loading-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.loading-spinner {
+  animation: loading-appear 0.2s ease-out 0.15s both;
+}
+
+/* The home's photo on its record (CCARE-209): Google's Place Details element sizes itself to its
+   content, so the frame around it decides the crop. It fills the frame the placeholder would take,
+   and the frame's overflow-hidden trims whatever runs past. */
+.centre-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  margin: 0;
+}
+
+/* The same card beside a home's map (home-map.tsx), in the site's surface, ink and line colours in
+   either theme. Only through the properties Google documents for its card: they are inherited into
+   it. Google's logo and attribution are left as Google draws them. */
+.home-photos {
+  --gmp-mat-color-surface: var(--surface);
+  --gmp-mat-color-on-surface: var(--ink);
+  --gmp-mat-color-on-surface-variant: var(--ink-muted);
+  --gmp-mat-color-outline-decorative: var(--line);
+  --gmp-mat-color-primary: var(--primary);
+  /* "Open in Maps", as the page's outlined buttons rather than Google's cyan. */
+  --gmp-mat-color-secondary-container: var(--surface);
+  --gmp-mat-color-on-secondary-container: var(--primary);
+  --gmp-button-border-color: var(--line);
+  --gmp-button-border-width: 1px;
+  --gmp-collage-border-radius-outer: 0.75rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loading-spinner {
+    animation:
+      loading-appear 0.2s ease-out 0.15s both,
+      loading-spin 0.8s linear infinite;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root:not([data-design="adult-centred"]) .folder-tab {
+    transition:
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      color 0.25s ease,
+      box-shadow 0.25s ease,
+      translate 0.2s ease;
+  }
+
+  :root:not([data-design="adult-centred"]) .tab-from-right .page-column {
+    animation: tab-from-right 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  :root:not([data-design="adult-centred"]) .tab-from-left .page-column {
+    animation: tab-from-left 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 }

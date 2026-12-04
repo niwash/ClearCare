@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import { DESIGN_STORAGE_KEY, type Design } from "./theme";
+import { AccessibilityIcon } from "./accessibility-icon";
+import { ToggleState, toggleButtonClass } from "./toggle-state";
 
 const listeners = new Set<() => void>();
 
@@ -27,11 +29,16 @@ function chooseDesign(design: Design) {
   listeners.forEach((listener) => listener());
 }
 
+// The design the page is shown in. null on the server and until hydration, which cannot know it.
+export function useShownDesign(): Design | null {
+  return useSyncExternalStore(subscribe, shownDesign, () => null);
+}
+
 // Turns the adult-centred design on and off. A labelled button rather than an icon,
 // so its purpose doesn't have to be guessed.
 export function DesignToggle() {
   // The server cannot know the design, so the button renders unpressed and disabled until hydration.
-  const design = useSyncExternalStore(subscribe, shownDesign, () => null);
+  const design = useShownDesign();
   const on = design === "adult-centred";
 
   return (
@@ -40,19 +47,14 @@ export function DesignToggle() {
       onClick={() => chooseDesign(on ? "standard" : "adult-centred")}
       disabled={design === null}
       aria-pressed={on}
-      className={`flex h-11 shrink-0 items-center gap-2 rounded-md border px-3 text-sm font-semibold ${
-        on ? "border-primary bg-primary text-on-primary hover:bg-primary-hover" : "border-line text-ink-muted hover:text-ink"
-      }`}
+      className={toggleButtonClass}
     >
-      {/* Half-filled circle: the usual contrast symbol. */}
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
-      </svg>
+      {/* The accessibility figure (CCARE-318), then the words. The state shows in the words,
+          ": On" or ": Off". */}
+      <AccessibilityIcon />
       <span>
         Easier to read
-        {/* Screen readers hear the state from aria-pressed, so they don't need the words too. */}
-        {design && <span aria-hidden="true">: {on ? "On" : "Off"}</span>}
+        <ToggleState on={design === null ? null : on} />
       </span>
     </button>
   );

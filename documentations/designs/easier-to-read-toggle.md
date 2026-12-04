@@ -1,6 +1,6 @@
 # "Easier to read" toggle
 
-**Created:** 18 October 2026 · **Last modified:** 19 October 2026
+**Created:** 18 October 2026 · **Last modified:** 2 November 2026
 
 ClearCare has two adult-centred designs, and users can switch between them with the **Easier to read: Off / On** button in the header.
 
@@ -23,7 +23,7 @@ How the toggle works:
 | **Link and button colour** | Navy | Saturated rust. Saturated colours are clearer for older eyes than pale ones [[8]](#ref-8), [[9]](#ref-9). A warm hue rather than blue because, for older eyes, hues can look tinted toward yellow, making "green, blue, and violet hard to distinguish" (Johnson & Finn, 2017, as cited in [[7]](#ref-7)) |
 | **Form field borders** | At least 3:1 (WCAG 1.4.11, AA) [[10]](#ref-10). Card edges stay light because they are decorative | Darker borders on cards as well as fields |
 | **Text size** | 16px body text, i.e. 12 point, the lower of the NIA/NLM sizes [[5]](#ref-5). Some smaller labels | 18px body text and header links, i.e. 13.5 point, just under the larger NIA/NLM size of 14 point (about 18.7px) ("Use 12 point or 14 point type size for body text" [[5]](#ref-5)). Small labels are at least about 16px. NN/g found text in apps "too small … for older adults to read comfortably" [[4]](#ref-4) |
-| **Headings** | Serif | Sans serif, like the body text. NIA/NLM: "Use a sans serif typeface… that is not condensed" [[5]](#ref-5) |
+| **Headings** | Serif | Serif, the same as the standard design, so both designs share one set of fonts (CCARE-232). NIA/NLM advise a sans serif typeface for older readers [[5]](#ref-5); the body text stays sans serif in both. WCAG sets no typeface |
 | **Small labels** | Some in small capitals, such as "Randomly picked centre" on the start page | Normal case. NIA/NLM: "Use all capital letters and italics in headlines only" [[5]](#ref-5) |
 | **Line spacing** | Browser and Tailwind defaults | At least 1.5 (WCAG 1.4.8, AAA) [[10]](#ref-10) |
 | **Line length** | Not limited | At most 80 characters (WCAG 1.4.8, AAA) [[10]](#ref-10) |
@@ -34,6 +34,7 @@ How the toggle works:
 | **National figures shading** | Up to 50% of the link colour | Up to 30%, so text on the darkest cell stays at least 7:1 (WCAG 1.4.6, AAA) [[10]](#ref-10) |
 | **Hover on main buttons** | Fade slightly | Darker colour. |
 | **Navigation on phones and tablets** | Behind a round menu button in the bottom-right corner. | Always visible as a row under the header. NIA/NLM: "Use pull down menus sparingly" and "Incorporate text with the icon if possible" [[5]](#ref-5) |
+| **Page width** | The content column is at most 1152px, widening to at most 1280px on screens 1536px and wider, so large monitors aren't left mostly empty | At most 1296px on every screen (the same 72rem, at the larger text size). It doesn't widen, so the header and navigation stay in the same place ("Use the same set of navigation buttons in the same place on each page" [[5]](#ref-5)) and lines of text don't grow longer |
 
 ### What the colours mean
 
@@ -48,7 +49,7 @@ How the toggle works:
 ## The same in both
 
 - **"(coming soon)" labels.** "Ask about this home", "Add to list" and any unfinished menu item are shown in readable text with "(coming soon)", not faded out. WCAG doesn't require contrast for inactive controls [[10]](#ref-10), but faded text is hard for anyone to read, and the label explains why nothing happens.
-- **Judgement shapes and labels, page content, layout and features.** Judgement colours follow each design's palette, so "Substantially compliant" is amber by default and gold in Easier to read.
+- **Judgement shapes and labels, page content, layout and features.** The layout is the same apart from the page width on large screens (see [What changes](#what-changes)). Judgement colours follow each design's palette, so "Substantially compliant" is amber by default and gold in Easier to read.
 - **Light and dark mode.** Both designs follow the device's light or dark setting until the user picks one with the theme button, and the choice is saved. Dark-on-light is the better choice for most older readers [[5]](#ref-5), [[7]](#ref-7), and the theme button sits next to the Easier to read toggle.
 
 ## Known gaps as of 19 October 2026
@@ -63,7 +64,8 @@ How the toggle works:
 ## For developers
 
 - On mode is switched on by `data-design="adult-centred"` on `<html>`, saved under the `design` key in `localStorage`.
-- Colours, text sizes and focus styles for both designs are in `web/clearcare/app/globals.css`. Form fields use `border-field`, which is 3:1 in both designs.
+- Colours, text sizes and focus styles for both designs are in `web/clearcare/app/globals.css`.
+- The page's column width is `--page-max` in `globals.css`, applied with the `page-column` class. Sections that line up with the column, such as the home page carousel's text, use `calc((100vw - var(--page-max)) / 2 + 2rem)`, so they follow it in both designs. Form fields use `border-field`, which is 3:1 in both designs.
 - The toggle is `web/clearcare/components/theme/design-toggle.tsx`. The phone menu is `web/clearcare/components/layout/mobile-menu.tsx`.
 
 ## References

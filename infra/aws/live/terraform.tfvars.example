@@ -8,6 +8,12 @@ github_oidc_subject_prefix = "repo:niwash@16553582/ClearCare@1375996481"
 site_hostname = "clearcare.example.com"
 api_hostname  = "api.clearcare.example.com"
 
+# Optional. Each answers with a 301 to the site or the API (README.md,
+# "Hostnames").
+redirect_hostnames = {
+  "www.clearcare.example.com" = "site"
+}
+
 # The digests the first build pushed (README.md, "First apply"). Later
 # deploys do not change this file.
 image_digests = {
@@ -28,3 +34,23 @@ budget_emails = ["first@example.com"]
 # as a finite task (pipeline). README.md, "First apply".
 deploys_enabled  = false
 pipeline_enabled = false
+
+# Public accounts. Empty and off until the cognito/production pool exists; README.md, "Switching
+# public accounts on".
+cognito_issuer    = ""
+cognito_client_id = ""
+cognito_domain    = ""
+accounts_enabled  = false
+
+# User alerts. See "Switching user alerts on" in ../README.md.
+cognito_user_pool_id = ""
+ses_domain           = ""
+alerts_from          = ""
+alerts_enabled       = false
+
+# Google's browser key for the place suggestions. Empty gives a plain text box;
+# README.md, "Place suggestions".
+google_maps_browser_key = ""
+
+# Enable only after scheduled amenities rollout is approved.
+amenities_enabled = false

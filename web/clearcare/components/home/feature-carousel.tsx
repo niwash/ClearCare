@@ -7,7 +7,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { DraftLabel } from "@/components/guides/guide-header";
-import { comingSoonClass, fullWidthClass } from "@/components/ui/classes";
+import { comingSoonClass, fullWidthClass, stretchedActionClass } from "@/components/ui/classes";
 import { getGuide, type Guide } from "@/lib/guides";
 
 type Feature = {
@@ -26,15 +26,14 @@ type Feature = {
 // report.jpg     SHVETS production, https://www.pexels.com/photo/elderly-woman-reading-a-document-7545330/
 // family.jpg     Kampus Production, https://www.pexels.com/photo/a-woman-and-an-elderly-man-in-the-living-room-7551665/
 // fair-deal.jpg  Kampus Production, https://www.pexels.com/photo/elderly-couple-sitting-at-the-table-with-documents-and-using-a-smartphone-7477702/
-// phone.jpg      Karolina Grabowska (kaboompics.com), https://www.pexels.com/photo/serious-lady-talking-on-smartphone-and-taking-notes-on-paper-4491477/
-// They only set the mood, so their alt text is empty; the card's words carry the meaning.
+// phone.jpg      Karolina Grabowska (kaboompics.com), https://www.pexels.com/photo/serious-lady-talking-on-smartphone-and-taking-notes-on-paper-4491477/// They only set the mood, so their alt text is empty; the card's words carry the meaning.
 const FEATURES: Feature[] = [
   {
     title: "How choosing a home works",
     text: "From the first conversation to moving in.",
-    href: "/guides/how-a-family-chooses",
+    href: "/guides/getting-long-term-care",
     action: "See the steps",
-    guide: getGuide("how-a-family-chooses"),
+    guide: getGuide("getting-long-term-care"),
     photo: "/home/family.jpg",
   },
   {
@@ -46,19 +45,20 @@ const FEATURES: Feature[] = [
     photo: "/home/fair-deal.jpg",
   },
   {
-    title: "What to ask when you visit",
-    text: "Questions to ask a home before you decide.",
-    href: "/guides/choosing-a-nursing-home",
-    action: "See the questions",
-    guide: getGuide("choosing-a-nursing-home"),
+    title: "A checklist for each step",
+    text: "Questions to tick off at each step, from the first talk to moving in.",
+    href: "/guides/long-term-care-checklist",
+    action: "See the checklist",
+    guide: getGuide("long-term-care-checklist"),
     photo: "/home/phone.jpg",
     // The woman taking notes is on the right and low down; this keeps her hand and the paper in view
     // and leaves the computer on the left, with its logo, mostly under the text panel.
     focus: "object-[70%_75%]",
   },
-  // Last, so the carousel opens on the guides; the search box is also further down the page.
+  // Last, so the carousel opens on the guides; the search box is right under the carousel.
   {
-    title: "Check a nursing home's record",
+    // Not "a nursing home's record", as on the search under the carousel (CCARE-258).
+    title: "Check what a nursing home offers",
     text: "Every HIQA inspection report, one page per home.",
     href: "/search",
     action: "Search for a home",
@@ -188,8 +188,8 @@ function Chevron({ direction }: { direction: "left" | "right" }) {
   );
 }
 
-// In the carousel, on tablets and up, each slide is split: the words on a panel of brand colour
-// on the left, whose slanted edge cuts into the photo on the right. The photo fills only about
+// In the carousel, on tablets and up, each slide is split: the words on a panel of the soft
+// welcome colours (feature-panel, globals.css) on the left, whose slanted edge cuts into the photo on the right. The photo fills only about
 // 60% of the band, close to its own 3:2 shape, so little of it is cropped. On phones the panel
 // sits under the photo. In the grid the card keeps the page's colours, with the words under the
 // photo, as the adult-centred design keeps photos out from behind text.
@@ -203,7 +203,7 @@ function FeatureCard({ feature, priority = false }: { feature: Feature; priority
 
   return (
     <article
-      className={`relative flex h-full flex-col overflow-hidden rounded-lg md:block md:h-[24rem] md:rounded-none lg:h-[26rem] adult:flex adult:h-full adult:rounded-lg ${
+      className={`group/slide relative flex h-full flex-col overflow-hidden rounded-2xl md:block md:h-[24rem] md:rounded-none lg:h-[26rem] adult:flex adult:h-full adult:rounded-lg ${
         comingSoon
           ? "adult:cursor-not-allowed adult:border-2 adult:border-dashed adult:border-field adult:bg-surface-muted"
           : "adult:border adult:border-line adult:bg-surface"
@@ -217,11 +217,13 @@ function FeatureCard({ feature, priority = false }: { feature: Feature; priority
           fill
           priority={priority}
           sizes="(min-width: 768px) 60vw, 90vw"
-          className={`object-cover ${feature.focus ?? "object-[50%_30%]"}`}
+          // A slow, slight zoom on hover, so the slide answers the pointer. Not for reduced motion,
+          // nor in the adult-centred design.
+          className={`object-cover transition-transform duration-700 motion-safe:group-hover/slide:scale-105 adult:transition-none adult:group-hover/slide:scale-100 ${feature.focus ?? "object-[50%_30%]"}`}
         />
       </div>
 
-      <div className="feature-panel flex flex-1 flex-col items-start gap-3 p-5 md:absolute md:inset-y-0 md:left-0 md:right-[calc(50%-7rem)] md:justify-center md:py-10 md:pl-[max(6rem,calc((100vw-72rem)/2+2rem))] md:pr-32 md:[clip-path:polygon(0_0,100%_0,calc(100%-7rem)_100%,0_100%)] adult:static adult:w-auto adult:justify-start adult:p-5 adult:[clip-path:none]">
+      <div className="feature-panel flex flex-1 flex-col items-start gap-3 p-5 md:absolute md:inset-y-0 md:left-0 md:right-[calc(50%-7rem)] md:justify-center md:py-10 md:pl-[max(6rem,calc((100vw_-_var(--page-max))/2_+_2rem))] md:pr-32 md:[clip-path:polygon(0_0,100%_0,calc(100%-7rem)_100%,0_100%)] adult:static adult:w-auto adult:justify-start adult:p-5 adult:[clip-path:none]">
         <h3 className="font-heading text-xl font-semibold text-ink md:text-2xl lg:text-3xl adult:text-lg">
           {feature.title}
         </h3>
@@ -232,10 +234,10 @@ function FeatureCard({ feature, priority = false }: { feature: Feature; priority
         ) : (
           <Link
             href={feature.href}
-            className="mt-1 inline-flex h-12 items-center gap-2 rounded-md bg-primary px-5 font-semibold text-on-primary no-underline after:absolute after:inset-0 hover:bg-primary-hover hover:text-on-primary"
+            className={`${stretchedActionClass} mt-1`}
           >
             {feature.action}<span className="sr-only">: {feature.title}</span>
-            <span aria-hidden>→</span>
+            <span aria-hidden className="transition-transform group-hover/slide:translate-x-1 motion-reduce:transition-none adult:transition-none adult:group-hover/slide:translate-x-0">→</span>
           </Link>
         )}
       </div>

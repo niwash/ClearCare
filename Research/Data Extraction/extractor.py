@@ -1,17 +1,18 @@
 """
 extractor.py
 ------------
-Extracts structured amenities data from HIQA inspection reports using
-GPT-4o-mini and OpenAI's structured outputs.
+Extracts structured amenities data from HIQA inspection reports with a
+model's structured outputs: Claude Haiku 5.5 by default, or GPT-4o-mini with
+--provider openai.
 
 The pipeline already downloads and stores every HIQA report, so this script
-does not download anything. It reads the pipeline's manifest to find the
+does not download anything. It reads parsed database reports to find the
 latest report for each home, opens that PDF from the pipeline's raw store,
 and writes one JSON file per home.
 
-    <data-dir>/manifests/inspection-reports.jsonl   which reports exist
+    PostgreSQL inspection_report and source_file  report catalogue
     <data-dir>/raw/sha256/<2 hex>/<digest>          the stored PDFs
-    <data-dir>/amenities/<centre_id>.json           the output
+    <data-dir>/amenities/amenities-v2/<centre_id>/<sha256>.json           the output
 
 Usage (from the repository root, so that the root .env is found)
 -----
@@ -19,22 +20,29 @@ Usage (from the repository root, so that the root .env is found)
     python "Research/Data Extraction/extractor.py" --dry-run
     python "Research/Data Extraction/extractor.py" --centre-id 1 --centre-id 13
     python "Research/Data Extraction/extractor.py" --force
+    python "Research/Data Extraction/extractor.py" --provider openai
 
-A home is skipped when its output file already exists for the same report.
+A home is skipped only for a valid output from the same report and version.
 If HIQA has published a newer report since, the home is extracted again.
 """
+
+from __future__ import annotations
 
 import argparse
 import json
 import logging
 import os
-from datetime import UTC, datetime
+import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-import pdfplumber
+from amenities_v2 import EvidenceCheck
+from clearcare_pipeline.amenities import extractor as shared
 from dotenv import load_dotenv
-from openai import OpenAI
-from pydantic import BaseModel, Field
+
+if TYPE_CHECKING:
+    from anthropic import Anthropic
+    from openai import OpenAI
 
 load_dotenv()
 
@@ -43,98 +51,16 @@ logging.basicConfig(
     format="%(asctime)s  %(levelname)-8s %(message)s",
     datefmt="%H:%M:%S",
 )
-log = logging.getLogger(__name__)
+log = shared.log
 
-MODEL = "gpt-4o-mini"
-# Stored with every output file. Change it when the prompt, the schema or the
-# model changes, so that results from different runs can be told apart.
-EXTRACTOR_VERSION = "amenities-v1"
+# The model asked for on each provider. The output file records the model the
+# API reports instead.
+MODELS = shared.MODELS
+# Stored with every output file. Change it when the prompt or the schema
+# changes; the model is recorded in every output file.
+EXTRACTOR_VERSION = shared.EXTRACTOR_VERSION
 
 MANIFEST_NAME = "inspection-reports.jsonl"
-
-
-# ---------------------------------------------------------------------------
-# Output schema
-# ---------------------------------------------------------------------------
-# Pydantic models with OpenAI's structured outputs (beta.chat.completions.parse).
-# The API is forced to return JSON that matches this schema, so the response
-# never needs to be parsed or repaired by hand.
-
-
-class Amenities(BaseModel):
-    care_types: list[str] = Field(
-        default_factory=list,
-        description=(
-            "Types of care offered. Common values: 'long-term residential', "
-            "'dementia care', 'respite care', 'palliative care', "
-            "'convalescent care', 'day care'. Include only what the report "
-            "explicitly states."
-        ),
-    )
-    room_types: list[str] = Field(
-        default_factory=list,
-        description=(
-            "Room types available. Common values: 'single room', "
-            "'shared room', 'en-suite', 'twin room'. Include only what the "
-            "report mentions."
-        ),
-    )
-    has_outdoor_space: bool | None = Field(
-        default=None,
-        description=(
-            "True if the report mentions an accessible garden, courtyard, or "
-            "outdoor space for residents."
-        ),
-    )
-    activities: list[str] = Field(
-        default_factory=list,
-        description=(
-            "Activities, therapies, or social programmes mentioned. "
-            "Examples: 'physiotherapy', 'occupational therapy', 'music "
-            "therapy', 'arts and crafts', 'exercise classes', 'reminiscence "
-            "therapy'."
-        ),
-    )
-    has_transport: bool | None = Field(
-        default=None,
-        description=(
-            "True if the centre provides transport for residents, such as a "
-            "bus or car for outings or appointments. Public transport near "
-            "the centre (Luas, DART, local buses) does not count."
-        ),
-    )
-    has_chapel_or_religious_services: bool | None = Field(
-        default=None,
-        description=(
-            "True if a chapel, oratory, or religious services are mentioned."
-        ),
-    )
-    special_units: list[str] = Field(
-        default_factory=list,
-        description=(
-            "Specialist care units or dedicated areas mentioned. Examples: "
-            "'secure dementia unit', 'memory care unit', 'palliative care "
-            "suite'."
-        ),
-    )
-    dining_notes: str = Field(
-        default="",
-        description=(
-            "Any mentions of dining arrangements, mealtimes, or food-related "
-            "amenities. Leave empty if nothing relevant is mentioned."
-        ),
-    )
-    other_notes: str = Field(
-        default="",
-        description=(
-            "Any other notable amenities or facilities not covered by the "
-            "fields above."
-        ),
-    )
-
-
-class AmenitiesResult(BaseModel):
-    amenities: Amenities
 
 
 # ---------------------------------------------------------------------------
@@ -167,6 +93,15 @@ def latest_reports(manifest_path: Path) -> dict[str, dict]:
     return latest
 
 
+def database_reports() -> dict[str, dict]:
+    """Select the latest parsed report per centre using the API's ordering."""
+    import psycopg
+    from clearcare_pipeline.amenities.catalogue import reports
+
+    with psycopg.connect() as connection:
+        return reports(connection)
+
+
 def stored_pdf(data_dir: Path, sha256: str) -> Path:
     """Returns where the pipeline's raw store keeps a file with this hash."""
     return data_dir / "raw" / "sha256" / sha256[:2] / sha256
@@ -177,163 +112,42 @@ def stored_pdf(data_dir: Path, sha256: str) -> Path:
 # ---------------------------------------------------------------------------
 
 # The whole report is sent. Reports run from about 19,000 to 49,000 characters
-# (up to ~12,000 tokens), well inside GPT-4o-mini's 128k context, and amenity
+# (up to ~12,000 tokens), well inside either model's context, and amenity
 # detail turns up all over: the provider's description near the start, the
 # inspectors' observations, and "Regulation 9: Residents' rights". MAX_CHARS is
 # only a safety cap for an unusually long report.
-MAX_CHARS = 200_000
-
-SYSTEM_PROMPT = (
-    "You are a data extraction assistant specialising in Irish nursing home "
-    "inspection reports published by HIQA (Health Information and Quality "
-    "Authority). Extract structured information from the report text "
-    "provided. Read the whole report: amenity details can appear anywhere, "
-    "including the 'About the designated centre' section, the inspectors' "
-    "observations of the day, and the 'Regulation 9: Residents' rights' "
-    "section. Extract ONLY what is explicitly stated or clearly implied in "
-    "the text. Do not invent, guess, or hallucinate details. If information "
-    "for a field is not present in the text, leave it as null or empty. "
-    "For has_transport, count only transport the centre itself provides for "
-    "residents. A note that the centre is near the Luas, DART or local buses "
-    "is about location, not a service, so leave has_transport as null."
-)
-
-USER_PROMPT_TEMPLATE = """
-The following is an inspection report for the nursing home with HIQA centre ID {centre_id} (inspected on {inspection_date}).
-Extract the amenities information as instructed.
-
-Report text:
----
-{report_text}
----
-""".strip()
-
-
-def extract_text_from_pdf(pdf_path: Path) -> str:
-    """Returns all the text in a PDF, pages separated by newlines."""
-    pages = []
-    with pdfplumber.open(pdf_path) as pdf:
-        for page in pdf.pages:
-            text = page.extract_text()
-            if text:
-                pages.append(text)
-    return "\n".join(pages)
-
-
-def call_llm(
-    client: OpenAI, centre_id: str, inspection_date: str, report_text: str
-) -> Amenities | None:
-    """Sends the report to GPT-4o-mini and returns the validated amenities."""
-    if len(report_text) > MAX_CHARS:
-        log.warning(
-            "  Report is %d characters, cutting to %d.",
-            len(report_text),
-            MAX_CHARS,
-        )
-    user_message = USER_PROMPT_TEMPLATE.format(
-        centre_id=centre_id,
-        inspection_date=inspection_date,
-        report_text=report_text[:MAX_CHARS],
-    )
-    try:
-        response = client.beta.chat.completions.parse(
-            model=MODEL,
-            messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": user_message},
-            ],
-            response_format=AmenitiesResult,
-            temperature=0,  # no randomness, so a re-run gives the same answer
-            # A reply cut off mid-JSON fails to parse, and reading the whole
-            # report gives longer lists than a short excerpt does.
-            max_tokens=2000,
-        )
-    except Exception as error:
-        log.error("  LLM call failed: %s", error)
-        return None
-    if response.usage:
-        log.info(
-            "  tokens: %d in, %d out",
-            response.usage.prompt_tokens,
-            response.usage.completion_tokens,
-        )
-    parsed = response.choices[0].message.parsed
-    return parsed.amenities if parsed else None
-
-
-def already_done(output_path: Path, sha256: str) -> bool:
-    """True if the output file was made from this very report."""
-    if not output_path.exists():
-        return False
-    try:
-        existing = json.loads(output_path.read_text(encoding="utf-8"))
-    except ValueError:
-        return False
-    return existing.get("sha256") == sha256
+MAX_CHARS = shared.MAX_CHARS
+SYSTEM_PROMPT = shared.SYSTEM_PROMPT
+USER_PROMPT_TEMPLATE = shared.USER_PROMPT_TEMPLATE
+extract_text_from_pdf = shared.extract_text_from_pdf
+call_llm = shared.call_llm
+already_done = shared.already_done
+output_file = shared.output_file
+EVIDENCE_LOG = shared.EVIDENCE_LOG
 
 
 def process_centre(
-    client: OpenAI,
-    centre_id: str,
-    report: dict,
-    data_dir: Path,
-    output_dir: Path,
-    force: bool,
-) -> bool:
-    """Extracts one home's amenities. Returns True on success or if done."""
-    output_path = output_dir / f"{centre_id}.json"
-    if not force and already_done(output_path, report["sha256"]):
-        log.debug("Already done: centre %s", centre_id)
-        return True
-
-    log.info("Processing centre %s (%s)", centre_id, report["inspection_date"])
-    pdf_path = stored_pdf(data_dir, report["sha256"])
-    if not pdf_path.exists():
-        log.error("  PDF not in the raw store: %s", pdf_path)
-        return False
-    try:
-        text = extract_text_from_pdf(pdf_path)
-    except Exception as error:
-        log.error("  PDF text extraction failed: %s", error)
-        return False
-    if not text.strip():
-        log.warning(
-            "  No text in %s. It may be a scanned image-only PDF, which "
-            "pdfplumber cannot read.",
-            pdf_path.name,
-        )
-        return False
-
-    amenities = call_llm(client, centre_id, report["inspection_date"], text)
-    if amenities is None:
-        return False
-
-    output = {
-        "centre_id": centre_id,
-        "inspection_date": report["inspection_date"],
-        "file_name": report["file_name"],
-        "hiqa_url": report["url"],
-        # The hash names the exact PDF the amenities were read from, which is
-        # how the database refers to a stored report.
-        "sha256": report["sha256"],
-        "model": MODEL,
-        "extractor_version": EXTRACTOR_VERSION,
-        "extracted_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "amenities": amenities.model_dump(),
-    }
-    output_dir.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(
-        json.dumps(output, indent=2, ensure_ascii=False), encoding="utf-8"
+    client, provider, centre_id, report, data_dir, output_dir, force
+) -> EvidenceCheck | None:
+    """Use the packaged extractor while retaining the standalone CLI."""
+    return shared.process_centre(
+        client,
+        provider,
+        centre_id,
+        report,
+        data_dir,
+        output_dir,
+        force,
+        extract=call_llm,
+        read_pdf=extract_text_from_pdf,
     )
-    return True
 
 
 def centre_ids_from_file(path: Path) -> list[str]:
     """Reads centre IDs from a JSON list of IDs or of objects with centre_id."""
     items = json.loads(path.read_text(encoding="utf-8"))
     return [
-        str(item["centre_id"] if isinstance(item, dict) else item)
-        for item in items
+        str(item["centre_id"] if isinstance(item, dict) else item) for item in items
     ]
 
 
@@ -361,11 +175,21 @@ def main() -> None:
     parser.add_argument(
         "--centres-file",
         type=Path,
-        help="only the centres in this JSON file (a list of IDs or of objects with a centre_id)",
+        help="only centres in this JSON file (IDs or objects with centre_id)",
     )
     parser.add_argument(
-        "--limit", type=int, help="stop after this many homes"
+        "--provider",
+        choices=list(MODELS),
+        default="anthropic",
+        help="whose model reads the reports (default: anthropic)",
     )
+    parser.add_argument(
+        "--report-source",
+        choices=["database", "manifest"],
+        default="database",
+        help="report catalogue (default: database via libpq)",
+    )
+    parser.add_argument("--limit", type=int, help="stop after this many homes")
     parser.add_argument(
         "--force",
         action="store_true",
@@ -379,16 +203,20 @@ def main() -> None:
     args = parser.parse_args()
 
     manifest_path = args.data_dir / "manifests" / MANIFEST_NAME
-    if not manifest_path.exists():
+    if args.report_source == "manifest" and not manifest_path.exists():
         log.error(
             "No manifest at %s. Run the pipeline's reports download first, "
             "or pass --data-dir.",
             manifest_path,
         )
-        return
+        sys.exit(1)
     output_dir = args.output_dir or args.data_dir / "amenities"
 
-    latest = latest_reports(manifest_path)
+    latest = (
+        database_reports()
+        if args.report_source == "database"
+        else latest_reports(manifest_path)
+    )
     wanted = list(args.centre_id)
     if args.centres_file:
         wanted += centre_ids_from_file(args.centres_file)
@@ -405,26 +233,58 @@ def main() -> None:
     if args.dry_run:
         for centre_id in centres:
             report = latest[centre_id]
-            done = already_done(output_dir / f"{centre_id}.json", report["sha256"])
+            done = already_done(
+                output_file(output_dir, centre_id, report["sha256"]), report["sha256"]
+            )
             print(
                 f"{centre_id}\t{report['inspection_date']}\t{report['file_name']}"
                 f"\t{'done' if done else 'to do'}"
             )
         return
 
-    client = OpenAI()  # reads OPENAI_API_KEY from the environment or .env
+    # Each client reads its key, ANTHROPIC_API_KEY or OPENAI_API_KEY, from the
+    # environment or .env.
+    client: Anthropic | OpenAI
+    if args.provider == "anthropic":
+        from anthropic import Anthropic
+
+        client = Anthropic()
+    else:
+        from openai import OpenAI
+
+        client = OpenAI()
     failed = []
+    items_kept = items_dropped = evidence_corrected = evidence_dropped = 0
     for centre_id in centres:
-        ok = process_centre(
-            client, centre_id, latest[centre_id], args.data_dir, output_dir,
+        check = process_centre(
+            client,
+            args.provider,
+            centre_id,
+            latest[centre_id],
+            args.data_dir,
+            output_dir,
             args.force,
         )
-        if not ok:
+        if check is None:
             failed.append(centre_id)
+            continue
+        items_kept += check.items_kept
+        items_dropped += check.items_dropped
+        evidence_corrected += check.evidence_corrected
+        evidence_dropped += check.evidence_dropped
 
+    log.info(
+        EVIDENCE_LOG,
+        "Evidence check, all homes",
+        items_kept,
+        items_dropped,
+        evidence_corrected,
+        evidence_dropped,
+    )
     log.info("Done. %d succeeded, %d failed.", len(centres) - len(failed), len(failed))
     if failed:
         log.warning("Failed centre IDs: %s", failed)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

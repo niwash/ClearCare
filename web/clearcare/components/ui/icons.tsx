@@ -7,6 +7,8 @@
 export const ICON_PATHS = {
   // A pin on a map
   address: "M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  // Crosshairs round a dot, for "Use my location"
+  location: "M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM12 2v3M12 19v3M2 12h3M19 12h3M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
   // A folded map
   county: "M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20",
   // An envelope
@@ -28,6 +30,8 @@ export const ICON_PATHS = {
   cost: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 8.8a4 4 0 1 0 0 6.4M7.5 11h5M7.5 13.5h5",
   // A page with lines
   report: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",
+  // A page with a pen over its corner, for a form to fill in or a contract to sign (CCARE-325)
+  form: "M11 21H6V3h8l4 4v3M14 3v4h4M9 11h6M9 15h3M18.5 13 21 15.5 15 21.5h-2.5V19zM17 14.5l2.5 2.5",
   // A list of ticks
   results: "M10 6h10M10 12h10M10 18h10M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2",
   // A calendar
@@ -42,6 +46,9 @@ export const ICON_PATHS = {
   download: "M12 4v11M7 10l5 5 5-5M5 20h14",
   // An "i" in a circle
   info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01",
+  // An exclamation mark in a circle, the "i" turned over: for a caution, such as the Fair Deal
+  // calculator's estimate
+  caution: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8v5M12 16h.01",
   // A speech bubble
   talk: "M4 5h16v11H9l-5 4zM8 9.5h8M8 12.5h5",
   // A target
@@ -49,6 +56,26 @@ export const ICON_PATHS = {
     "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z",
   // A light bulb
   vision: "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z",
+  // A heart, for health and care (the regulations page's themes, CCARE-261)
+  heart: "M12 20.5C12 20.5 3 15 3 9.25A4.75 4.75 0 0 1 12 7a4.75 4.75 0 0 1 9 2.25C21 15 12 20.5 12 20.5z",
+  // A shield, for safety
+  shield: "M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z",
+  // Two people, for staff
+  people: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M17 14a6 6 0 0 1 4 6",
+  // A bell, for alerts (CCARE-271)
+  bell: "M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6zM10.5 19a1.8 1.8 0 0 0 3 0",
+  // A camera, for a home's photos
+  camera: "M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
+  // A person, for the account's menu
+  account: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0",
+  // Sliders, for saved preferences
+  preferences: "M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6",
+  // An arrow leaving a bracket, for logging out
+  logout: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",
+  // A padlock, for changing a password
+  lock: "M6 10h12v10H6zM9 10V7a3 3 0 0 1 6 0v3",
+  // A tick, for a requirement that is met or a list of them
+  tick: "M5 12.5l4.5 4.5L19 7",
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

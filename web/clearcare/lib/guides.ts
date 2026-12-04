@@ -13,37 +13,42 @@ export type Guide = {
   // written out in full for Tailwind. Unset keeps the default, about a third of the way down.
   photoFocus?: string;
   // Set when the site header's menu links to the guide, making it one of the site's main pages:
-  // its breadcrumb goes straight to Home, though the resources page still lists it.
+  // it has no breadcrumb, as the other main pages have none (CCARE-332), though the resources page
+  // still lists it.
   inMenu?: true;
+  // The day the guide's facts were last checked against its sources and agreed with them
+  // ("2026-11-25"), shown at its foot (components/ui/last-checked.tsx, CCARE-310). The day of a
+  // real check: change it only when the guide is checked again. A guide without it shows no note.
+  lastChecked?: string;
 };
 
 // In the order a family needs them: the overview, what to ask, the reports, then paying.
 export const GUIDES = [
   {
-    slug: "how-a-family-chooses",
-    title: "How a Family Chooses a Nursing Home",
-    summary: "From the first conversation to moving in, and what to do if the answer is no.",
+    slug: "getting-long-term-care",
+    title: "The Process for Getting Long-Term Care",
+    summary: "From the first conversation to moving into a nursing home.",
     photo: "/home/family.jpg",
     // The two of them are on the right, faces in the upper half.
     photoFocus: "object-[75%_30%]",
   },
   {
-    slug: "choosing-a-nursing-home",
-    title: "Choosing a Nursing Home: Questions to Ask",
-    summary: "Questions to ask before and during your search.",
+    slug: "long-term-care-checklist",
+    title: "The Long-Term Care Checklist",
+    summary: "Questions to tick off at each step, from the first talk to moving in.",
+    lastChecked: "2026-11-25",
     photo: "/home/phone.jpg",
     // The woman is low on the right: keep her face, hand and notes.
     photoFocus: "object-[70%_75%]",
-    status: "draft",
   },
   {
     slug: "reading-inspection-reports",
-    title: "How to Read a HIQA Inspection Report",
-    summary: "What each part of a report means.",
+    title: "Understanding Inspection Reports",
+    summary: "How to read a HIQA inspection report, and how ClearCare shows what it found.",
+    lastChecked: "2026-11-29",
     photo: "/home/report.jpg",
     // Keep her glasses and the documents she is holding.
     photoFocus: "object-[50%_45%]",
-    status: "draft",
   },
   {
     slug: "fair-deal",
@@ -52,7 +57,6 @@ export const GUIDES = [
     photo: "/home/fair-deal.jpg",
     // Keep both faces and the paperwork under their hands.
     photoFocus: "object-[50%_35%]",
-    status: "draft",
     inMenu: true,
   },
   {
@@ -62,7 +66,8 @@ export const GUIDES = [
     photo: "/resources/navigate.jpg",
     // Keep both faces and the phone between them.
     photoFocus: "object-[50%_45%]",
-    status: "draft",
+    // Not marked "draft": its own note says the site is a work in progress, so a label as well
+    // would say it twice (CCARE-233).
   },
 ] as const satisfies readonly Guide[];
 

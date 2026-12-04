@@ -1,17 +1,20 @@
 # Roles for the tasks. Each family has its own execution role, which ECS uses
-# to pull the image, write the log and read the family's one secret. A task
+# to pull the image, write the log and read the family's secrets. A task
 # role is what the code inside the container may do in AWS; the site, the API
 # and the migrations need none.
 
 locals {
   task_families = toset(["web", "api", "pipeline", "migrate", "restore"])
-  # Family => the one secret its execution role may read. The site has none.
+  # Family => the secrets its execution role may read.
   execution_secrets = {
-    api      = aws_secretsmanager_secret.database["api"].arn
-    pipeline = aws_secretsmanager_secret.database["pipeline"].arn
-    migrate  = aws_secretsmanager_secret.database["migrator"].arn
-    restore  = local.admin_secret_arn
+    web      = [aws_secretsmanager_secret.auth_session.arn, aws_secretsmanager_secret.cognito_client_secret.arn, aws_secretsmanager_secret.site_token.arn]
+    api      = [aws_secretsmanager_secret.database["api"].arn, aws_secretsmanager_secret.site_token.arn]
+    pipeline = [aws_secretsmanager_secret.database["pipeline"].arn, aws_secretsmanager_secret.anthropic.arn, aws_secretsmanager_secret.google_geocoding.arn, aws_secretsmanager_secret.google_places.arn]
+    migrate  = [aws_secretsmanager_secret.database["migrator"].arn]
+    restore  = [local.admin_secret_arn]
   }
+
+  alerts_enabled = var.alerts_enabled && var.cognito_user_pool_id != "" && var.ses_domain != "" && var.alerts_from != ""
 }
 
 data "aws_iam_policy_document" "ecs_tasks_assume" {
@@ -86,6 +89,34 @@ resource "aws_iam_role_policy" "pipeline_raw" {
         Effect   = "Allow"
         Action   = ["s3:GetObject", "s3:PutObject"]
         Resource = "${aws_s3_bucket.bucket["raw"].arn}/*"
+      },
+    ]
+  })
+}
+
+resource "aws_iam_role_policy" "pipeline_alerts" {
+  count = local.alerts_enabled ? 1 : 0
+
+  name = "user-alerts"
+  role = aws_iam_role.task["pipeline"].name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = "cognito-idp:AdminGetUser"
+        Resource = "arn:aws:cognito-idp:${var.region}:${var.account_id}:userpool/${var.cognito_user_pool_id}"
+      },
+      {
+        Effect   = "Allow"
+        Action   = "ses:SendEmail"
+        Resource = "arn:aws:ses:${var.region}:${var.account_id}:identity/${var.ses_domain}"
+        Condition = {
+          StringEquals = {
+            # SES checks the mailbox in the From line separately from its display name.
+            "ses:FromAddress" = regex("<([^<>]+)>$", var.alerts_from)[0]
+          }
+        }
       },
     ]
   })
