@@ -12,6 +12,7 @@ The standard Irish PSI licence set out in Circular 12/2016 is aligned with the C
 - Reproduce information accurately and clearly indicate where content has been modified or adapted.
 - Do not imply that HIQA endorses ClearCare or its outputs.
 - The standard licence does not grant rights over personal information that is not sufficiently anonymised or aggregated, third-party intellectual property, or HIQA logos and official symbols.
+
 Suggested website attribution, to be used once the licence linked by HIQA is confirmed: “Contains Irish Public Sector Information from HIQA, licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) licence. ClearCare has reformatted or summarised selected information. No endorsement by HIQA is implied.”
 
 Verification point: HIQA’s disclaimer links to psi.gov.ie. The project review reported that this link did not respond when checked. The standard PSI licence is documented in Circular 12/2016, but the exact licence currently linked by HIQA should be confirmed before stating that CC BY 4.0 definitively governs every HIQA report used by ClearCare.
@@ -38,6 +39,7 @@ The team review reported the following findings from its technical check of HIQA
 - No /.well-known/tdmrep.json file was identified.
 - The check did not identify a block for /system/files/inspectionreports/.
 - HIQA’s website disclaimer contains a general “all rights reserved” notice, rather than an identified machine-readable TDM reservation.
+
 These findings were supplied in the team’s review comments. The date and saved evidence for the original technical check were not included in those comments, and the live robots.txt, tdmrep.json and PSI link could not be independently retrieved during this document update. The team should record the exact check date, save the checked files or screenshots, and repeat the check periodically. The absence of a robots.txt rule or a tdmrep.json file alone does not prove that no machine-readable reservation exists elsewhere in website metadata or terms.
 
 ## 3. Intellectual Property Considerations
@@ -60,25 +62,26 @@ Recommended action: record who created or contributed to each material component
 
 The team should review the current contractual terms for both OpenAI and Anthropic, including provisions on customer inputs, generated outputs, permitted use, intellectual-property claims, indemnities and any restrictions that apply to the relevant API service. Do not assume that an API provider’s terms give ClearCare exclusive ownership of every output or that an output is automatically protected by copyright. The legal position can depend on the degree of human creative contribution, the content generated and whether the output reproduces or closely resembles protected third-party material.
 
-For the current amenity-extraction workflow described in the updated team slide, Claude Haiku identifies each home’s amenities from HIQA inspection reports. Retain the underlying report reference and treat extracted fields as source-linked information rather than as an independently owned replacement for the report. GPT-4o-mini is recorded as an optional alternative that was used to read earlier data; confirm the exact current role and configuration before further use. Any separate inspection-outcome analysis or pilot should be documented as a distinct workflow, with AI interpretation kept separate from original HIQA findings and provider responses. Human review, source traceability and careful wording reduce the risk of presenting model-generated content as an official HIQA statement.
+The project’s implementation is located in `Research/Data Extraction/extractor.py`, and its architecture is documented in `docs/adr/0021-amenities-read-from-reports.md`. ADR 0021 records Anthropic Claude Haiku 5.5 as the default model and OpenAI GPT-4o-mini as an alternative selected with `--provider openai`. The model used is stored with each extraction result. This description follows the implementation configuration recorded in ADR 0021. Retain the underlying report reference and treat extracted fields as source-linked information rather than as an independently owned replacement for the report. Human review, source traceability and careful wording reduce the risk of presenting model-generated content as an official HIQA statement.
 
 ### 3.4 IP checks before publication or wider deployment
 
-- • Confirm the precise PSI licence and any third-party rights applying to each source category used.
-- • Document ownership and permitted use of team-created code, prompts, documentation, datasets and other project materials.
-- • Check OpenAI and Anthropic’s current API terms for inputs, outputs, ownership, licences, restrictions and IP-related liability; retain dated copies of the applicable terms.
-- • Check third-party and open-source components and preserve required notices and licence compliance.
-- • Avoid claiming exclusive copyright in raw facts or AI-generated material without a legal basis; retain human-authorship and review records where relevant.
+- Confirm the precise PSI licence and any third-party rights applying to each source category used.
+- Document ownership and permitted use of team-created code, prompts, documentation, datasets and other project materials.
+- Check OpenAI and Anthropic’s current API terms for inputs, outputs, ownership, licences, restrictions and IP-related liability; retain dated copies of the applicable terms.
+- Check third-party and open-source components and preserve required notices and licence compliance.
+- Avoid claiming exclusive copyright in raw facts or AI-generated material without a legal basis; retain human-authorship and review records where relevant.
+
 Verification point: this section identifies the IP issues relevant to ClearCare but does not determine ownership of the project repository, dataset or AI outputs. That requires review of the actual contributions, agreements, university policy, provider terms and source licences.
 
 ## 4. Application to ClearCare
 
 ### 4.1 Amenity extraction — Anthropic Claude Haiku
 
-The updated team slide identifies Anthropic Claude Haiku as the model used to extract structured information about each nursing home’s amenities from HIQA inspection reports. The earlier workflow also used OpenAI GPT-4o-mini to read data, and it is now described by the team as an optional alternative. The exact current code path, endpoint and whether whole reports or selected sections are sent should be confirmed against the repository before deployment. The amenity fields include:
+The implementation is located at `Research/Data Extraction/extractor.py`; its design and operating assumptions are documented in `docs/adr/0021-amenities-read-from-reports.md`. ADR 0021 identifies Anthropic Claude Haiku 5.5 as the default model. OpenAI GPT-4o-mini is available as an alternative only when `--provider openai` is selected. The extractor reads HIQA report text and produces structured amenity data, recording the model used with each extraction result.
 
-- Types of care; bedroom and bathroom arrangements; outdoor spaces and gardens; activities and recreational facilities.
-- Transport facilities; chapels and religious services; named residential or specialist units; dining arrangements; other amenity notes.
+The amenity schema covers care types, room types, outdoor space, activities, transport, chapel or religious services, special units, dining notes and other notes. The field definitions should be kept aligned with the schema in `extractor.py`.
+
 This pipeline is primarily intended to identify facts recorded in the inspection report. ClearCare should preserve the source meaning, retain the report URL and inspection date, and display the supporting quotation/page reference. It should not infer that an amenity is absent merely because a report does not mention it.
 
 ## 5. EU Artificial Intelligence Act
@@ -87,13 +90,14 @@ Regulation (EU) 2024/1689 (the AI Act) has been amended by Regulation (EU) 2026/
 
 ### 5.1 Article 50 — transparency for AI-generated text
 
-Article 50 transparency obligations apply from 2 August 2026. Under Article 50(4), a deployer of an AI system that generates or manipulates text which is published with the purpose of informing the public on matters of public interest must disclose that the text has been artificially generated or manipulated. The exception applies where the content has undergone human review or editorial control and a natural or legal person holds editorial responsibility for the publication.
+Article 50 generally applies from 2 August 2026. Regulation (EU) 2026/1744 adds a specific transition in Article 111(4): providers of AI systems, including general-purpose AI systems, that generate synthetic audio, image, video or text content and were placed on the market before 2 August 2026 must take the necessary steps to comply with Article 50(2) by 2 December 2026. That date has now passed (4 December 2026). This is a provider-side transition for the marking obligations in Article 50(2); it is not a general extension of every Article 50 obligation and does not, by itself, determine ClearCare’s separate deployer duties. Under Article 50(4), a deployer of an AI system that generates or manipulates text which is published with the purpose of informing the public on matters of public interest must disclose that the text has been artificially generated or manipulated. The exception applies where the content has undergone human review or editorial control and a natural or legal person holds editorial responsibility for the publication. ClearCare should document which Article 50 provisions apply to its own system and outputs, and should not assume that the provider transition removes its Article 50(4) assessment.
 
-The quality of nursing-home care and inspection findings may be matters of public interest. ClearCare should therefore assess each type of public-facing LLM output, rather than assuming every structured extraction is automatically in or out of scope. Simple factual extraction and structured labels may raise a different question from AI-generated narrative summaries or explanations. The outcome pilot’s “improved/worsened” interpretation is particularly important to review if it is published to users.
+The quality of nursing-home care and inspection findings may be matters of public interest. ClearCare should therefore assess each type of public-facing LLM output, rather than assuming every structured extraction is automatically in or out of scope. Simple factual extraction and structured labels may raise a different question from AI-generated narrative summaries or explanations. Any narrative or interpretive text published to users should be assessed separately from factual structured extraction.
 
 - Clearly identify LLM-derived information as AI-extracted or AI-assisted, and link it to the original HIQA report and page.
 - Where ClearCare relies on the human-review/editorial-control exception, ensure an actual review process exists and identify who accepts editorial responsibility. A label alone is not a substitute for the legal test.
 - Keep a record of which fields are AI-derived, which are human-reviewed, who reviewed them and when.
+
 The European Commission published guidelines on Article 50 transparency obligations on 20 July 2026. These should be used when finalising the website labelling approach.
 
 ### 5.2 Article 4 — AI literacy
@@ -118,18 +122,26 @@ HIQA inspection reports may contain personal data even where residents are not n
 
 Information concerning an identifiable person’s health is special-category data under Article 9 GDPR. The team should assess the content of each report and the realistic possibility of identification in context before concluding that resident information is anonymous or outside the GDPR.
 
-### 6.1 Lawful basis and special-category data
+### 6.1 Article 14 — information about people whose data comes from reports
+
+Where ClearCare obtains personal data about an identifiable person from a HIQA report rather than directly from that person, Article 14 GDPR applies unless a specific exemption is available. This may include professional information identifying a provider or person in charge, as well as information relating to a resident where the person is identifiable directly or indirectly. The fact that a report is publicly accessible does not, by itself, remove the Article 14 duty.
+
+ClearCare’s working approach should be to publish a complete, accessible privacy notice describing this processing and to provide the Article 14 information directly to identifiable providers and persons in charge named in reports where their contact details are reasonably available. Article 14(3) generally requires the information no later than one month after obtaining the personal data, subject to the specific circumstances in that paragraph; it must also be provided at the first communication with the person or before the first disclosure to another recipient, where those events occur earlier. The notice should cover the controller’s identity and contact details, purposes and lawful basis, categories and source of the data, recipients (including relevant LLM providers), retention, rights and any applicable international transfers. The privacy notice should identify HIQA inspection reports as the source and explain the relevant processing in clear terms.
+
+ClearCare should not rely on Article 14(5) merely because the reports are public or because contacting individuals is inconvenient. If direct notice to a particular person is not reasonably practicable, the project’s data-protection lead should document an individualised assessment of the precise exemption relied on, the facts supporting it, the safeguards used and why those safeguards protect the person’s rights and freedoms. Article 14(5)(b) applies only where providing the information proves impossible or would involve disproportionate effort; where that paragraph is relied on, appropriate measures must be taken to protect individuals’ rights and freedoms, including making the information publicly available where applicable. Article 14(5)(c) is a separate exemption where obtaining or disclosure is expressly laid down by Union or Member State law. The project should retain the assessment and evidence. This is the recommended notice approach; it is not a conclusion that an exemption has already been established.
+
+### 6.2 Lawful basis and special-category data
 
 Article 6(1)(f) GDPR (legitimate interests) may be a candidate lawful basis for some processing, such as processing professional information about providers or persons in charge. If relied upon, ClearCare must document the legitimate interest, why the processing is necessary, and a balancing test considering the individuals’ rights and reasonable expectations.
 
 Article 6(1)(f) does not, by itself, authorise processing special-category health data. If the workflow processes health data relating to an identifiable person, the controller must also identify and document a valid condition under Article 9(2), in addition to an Article 6 lawful basis. The project should not assume that the research context or public availability of the report automatically supplies that condition for ongoing product operation.
 
-### 6.2 Data minimisation and purpose limitation
+### 6.3 Data minimisation and purpose limitation
 
-- Amenity extraction: change the extractor, where technically feasible, so that it sends only the “About the designated centre” section instead of the whole inspection report. This reduces unnecessary disclosure to the LLM provider and was already identified as a possible extractor improvement.
-- Outcome pilot: send only the finding, the relevant provider response and the passages from later reports needed to assess the same issue. Avoid unrelated report sections and redact or exclude personal details that are not necessary for this comparison.
-- Keep the two purposes separate. Amenity extraction and outcome interpretation require different report passages and should not be combined into one broad upload by default.
-### 6.3 Processor terms, international transfers and retention
+- Amenity extraction: the extractor currently sends the whole report text, and this is deliberate. Amenity details appear not only in the “About the designated centre” section but also in the inspectors’ observations and under Regulation 9 (Residents’ rights), so sending that section alone would likely miss information and make the extracted amenities less accurate (see the comment above `MAX_CHARS` in `extractor.py`). The whole report is therefore treated as necessary for the purpose, weighed against data minimisation. Revisit this when the pipeline stores the “About the designated centre” section separately (ADR 0021), and measure any narrower input against the hand-labelled sample before adopting it.
+- Keep the processing purpose narrow: send only the report material needed for amenity extraction, and avoid unrelated report sections and personal details that are not necessary for that task.
+
+### 6.4 Processor terms, international transfers and retention
 
 The project should confirm the roles of ClearCare and each LLM provider, and put appropriate processor terms in place where a provider processes personal data on ClearCare’s behalf. Review the data processing agreement, sub-processors, security commitments, deletion provisions and assistance with data-subject rights.
 
@@ -137,43 +149,52 @@ The API providers are US-based. A transfer of personal data to the United States
 
 Set a ClearCare retention schedule covering source PDFs, extracted text, request payloads, model outputs, local application logs and DIR/raw/. Define who can access each store, how deletion is carried out, and how long each category is retained. Provider API deletion periods do not automatically delete copies retained in ClearCare’s own infrastructure.
 
-### 6.4 Privacy notice and DPIA screening
+### 6.5 Privacy notice and DPIA screening
 
 The website privacy notice should accurately describe the LLM purposes, the categories of report data processed, the providers/processor roles, any international transfers, retention periods and the rights available to individuals. ClearCare should also screen whether a Data Protection Impact Assessment is required under Article 35 GDPR, taking account of the use of new technology and the possibility of processing sensitive information about older or otherwise vulnerable residents.
 
 ## 7. Recommended Safeguards
 
-- Maintain a separate data-flow description for each LLM workflow, identifying Claude Haiku as the amenity extractor and GPT-4o-mini as an optional alternative if retained. Record the exact API endpoint, data fields sent, outputs received and where outputs are stored. Document any inspection-outcome pilot separately.
+- Maintain a data-flow description for the amenity-extraction workflow, identifying Anthropic Claude Haiku 5.5 as the default model and the exact API endpoint used. Record GPT-4o-mini as the alternative available via `--provider openai`, together with the data fields sent, outputs received and where outputs are stored.
 - Minimise prompts: use only the report sections necessary for the relevant task; remove resident or staff identifiers where they are not required.
-- Keep each amenity and outcome result linked to its source report, inspection date and supporting page/quotation. Preserve the original HIQA judgement separately from any model-derived interpretation.
+- Keep each amenity result linked to its source report, inspection date and supporting page/quotation. Preserve the original HIQA judgement separately from model-derived extraction.
 - Use explicit states such as “not mentioned”, “not reassessed” and “insufficient evidence”. Do not convert missing information into “absent”, “compliant” or “resolved”.
-- Introduce human review for public-facing AI-generated explanations and any outcome classification that could influence how a family understands a home. Record the reviewer and review date.
+- Introduce human review for public-facing AI-generated explanations and any generated explanation that could influence how a family understands a home. Record the reviewer and review date.
 - Complete a manual accuracy evaluation for the Claude Haiku amenity extractor using the planned hand-labelled sample of approximately 40–50 homes, and report the results before making accuracy claims. If GPT-4o-mini is retained as an alternative, evaluate it separately on the same labelled sample before comparing performance.
+- Publish an Article 14 privacy notice that identifies the HIQA report source and the LLM processing; send the information directly to identifiable providers and persons in charge where contact details are reasonably available. Record delivery attempts and outcomes.
+- Where direct Article 14 notice is not reasonably practicable for a particular person, complete and retain a person-specific Article 14(5) assessment before relying on an exemption; do not treat public availability as an exemption.
 - Confirm each provider’s DPA, API endpoint, standard retention terms, any Zero Data Retention arrangement, training settings and transfer mechanism. Save a dated copy or link to the terms checked.
 - Set and enforce retention periods for internal prompts, outputs and DIR/raw/ files, with restricted access and a deletion process.
 - Provide a short AI-literacy briefing for team members operating or reviewing the pipelines, and retain evidence that the briefing was completed.
 - Keep a dated HIQA reuse/TDM evidence log covering the exact PSI licence linked by HIQA, robots.txt, relevant metadata, website terms and any TDM reservation notices; recheck periodically.
+
 ## 8. Items Confirmed and Items Still Requiring Verification
 
-| Item | Current position | Action still required |
-| --- | --- | --- |
-| HIQA reuse statement | HIQA states that website information may be reused subject to its latest PSI licence. | Confirm the exact licence currently linked from HIQA and save a copy. |
-| Sections 53A / 53B | Current revised Act contains the research and commercial TDM provisions; 53B wording was amended in September 2026. | Review how third-party API transfer interacts with the 53A research-copy restriction; obtain legal advice if needed. |
-| HIQA TDM reservation | Team review reported no GPTBot/ClaudeBot rule and no tdmrep.json file. | Record the date and evidence; repeat checks and inspect website metadata/terms. |
-| OpenAI / Anthropic API terms | Published standard API policies summarised in Section 4.3. | Verify actual endpoint, account configuration, contract/DPA, ZDR status, sub-processors and transfer route. |
-| GDPR health data | Report details may permit indirect identification even where residents are not named. | Complete a data inventory, Art. 6 assessment and separate Art. 9 condition assessment where relevant; screen for DPIA. |
-| AI Act transparency | Article 50 applies from 2 August 2026; Article 4 was amended in 2026. | Assess each public-facing output and document human review/editorial responsibility where relied upon. |
-| Intellectual property | HIQA source rights, project-created materials, database rights and LLM output terms have been identified as relevant issues. | Confirm project ownership and permitted use under team/university agreements; check provider input/output terms and third-party/open-source licences. |
+The responsible roles and target dates below are proposed project assignments for completing the remaining checks. A target date is not evidence that a check has been completed; the owner should enter the actual completion date and retain the supporting evidence when the action is done.
+
+| Item | Current position | Action still required | Responsible role | Target date |
+| --- | --- | --- | --- | --- |
+| HIQA reuse statement / PSI licence | HIQA states that website information may be reused subject to its latest PSI licence. | Confirm the exact licence currently linked from HIQA and save a dated copy. | Project lead | 11 December 2026 |
+| Sections 53A / 53B | Current revised Act contains the research and commercial TDM provisions; 53B wording was amended in September 2026. | Review how third-party API transfer interacts with the 53A research-copy restriction; obtain legal advice if needed. | Project lead with data-protection lead | 11 December 2026 |
+| HIQA TDM reservation | Team review reported no GPTBot/ClaudeBot rule and no `tdmrep.json` file. | Repeat checks of `robots.txt`, relevant metadata, terms and report paths; save dated evidence. | Technical lead | 11 December 2026 |
+| OpenAI / Anthropic API terms and DPAs | Provider terms are relevant to inputs, outputs, retention and transfers. | Confirm the provider actually used, endpoint, account configuration, DPA, ZDR status, sub-processors and transfer route; retain dated evidence. | Technical lead with data-protection lead | 11 December 2026 |
+| Extractor implementation | `Research/Data Extraction/extractor.py` is the amenity-extraction implementation; ADR 0021 records Claude Haiku 5.5 as the default model and GPT-4o-mini via `--provider openai` as the alternative. | Maintain the implementation and ADR documentation as the workflow evolves. | Technical lead | Ongoing |
+| GDPR transparency / Article 14 | Reports can contain personal data about identifiable providers, persons in charge and residents. | Publish the Article 14 notice; send direct notice where reasonably available; document any person-specific Article 14(5) exemption before relying on it. | Data-protection lead | 11 December 2026 |
+| GDPR health data | Report details may permit indirect identification even where residents are not named. | Complete a data inventory, Article 6 assessment and separate Article 9 condition assessment where relevant; screen for DPIA. | Data-protection lead | 11 December 2026 |
+| AI Act transparency | Article 50 generally applies from 2 August 2026; Article 111(4) provides a 2 December 2026 transition for qualifying providers’ Article 50(2) marking obligations. | Confirm the provider-side transition and assess ClearCare’s separate deployer duties for each public-facing output; document human review/editorial responsibility where relied upon. | Project lead with technical lead | 11 December 2026 |
+| Intellectual property | HIQA source rights, project-created materials, database rights and LLM output terms have been identified as relevant issues. | Confirm project ownership and permitted use under team/university agreements; check provider input/output terms and third-party/open-source licences. | Project lead | 18 December 2026 |
 
 ## 9. Conclusion
 
-ClearCare’s current amenity-extraction workflow, as described in the team’s updated slide, uses Anthropic Claude Haiku to identify nursing-home amenities from HIQA reports. OpenAI GPT-4o-mini was an optional alternative that was used to read earlier data. Any separate inspection-outcome pilot should be assessed independently because it interprets regulatory findings and provider responses. The legal analysis must account for the purpose and content of each workflow, the copyright/TDM basis for processing, intellectual-property rights in source material and project outputs, provider API terms, GDPR safeguards and EU AI Act transparency requirements.
+ClearCare is a non-commercial academic project, and the amenity-extraction workflow is already being run as part of that project. The implementation is `Research/Data Extraction/extractor.py`, documented in `docs/adr/0021-amenities-read-from-reports.md`. ADR 0021 identifies Anthropic Claude Haiku 5.5 as the default model, with OpenAI GPT-4o-mini available as an alternative through `--provider openai`.
 
-HIQA’s disclaimer supports reuse subject to the applicable PSI licence, and Irish law provides separate TDM provisions for qualifying non-commercial research and commercial TDM. Neither point should be treated as blanket permission for every transfer, personal-data use or commercial deployment. ClearCare must also clarify the ownership and permitted use of its code, prompts, dataset and AI-assisted outputs, while respecting HIQA and any third-party rights. The most important next checks are the precise HIQA licence and TDM reservation evidence, the section 53A implications of sending research copies to external APIs, each provider’s actual contract and retention configuration, the Article 9 position for any identifiable health data, and the ownership and licensing arrangements for project materials.
+The project’s immediate compliance work is to document its non-commercial research purpose and safeguards; confirm the applicable HIQA reuse licence and TDM reservation evidence; assess the section 53A conditions in light of the use of external APIs; verify provider contracts, DPAs, retention and transfer arrangements; publish the Article 14 notice, provide direct notice where reasonably available and document any person-specific exemption before relying on it; determine whether identifiable health data is processed and, if so, identify an Article 9 condition; and record the Article 50 transparency assessment. ClearCare should also clarify ownership and permitted use of its code, prompts, dataset and AI-assisted outputs while respecting HIQA and third-party rights. These are project checks, not assumptions that public availability or academic status resolves every legal issue.
 
-This document is preliminary research and a project compliance working note. It is not formal legal advice, a legal opinion on the application of any statutory exception, or final legal clearance for ClearCare. Obtain qualified legal and data-protection advice before relying on it for production deployment.
+This document is preliminary research and a project compliance working note for the current non-commercial academic project. It is not formal legal advice or a legal opinion on the application of any statutory exception. Any material change in purpose, data, provider, audience or operating context should trigger a fresh review with appropriate legal and data-protection input.
 
 ## References and Sources
+
+ClearCare — `docs/adr/0021-amenities-read-from-reports.md`, architecture decision describing the HIQA amenity-extraction workflow and model configuration. Repository implementation: `Research/Data Extraction/extractor.py`.
 
 HIQA — Disclaimer and reuse policy — https://www.hiqa.ie/disclaimer (HIQA’s reuse statement and general copyright notice.)
 
@@ -197,7 +218,7 @@ Anthropic — API and data retention — https://platform.claude.com/docs/en/man
 
 Regulation (EU) 2024/1689 — Artificial Intelligence Act, consolidated version 27 July 2026 — https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727 (Articles 4, 50, 53 and Annex III.)
 
-Regulation (EU) 2026/1744 — Digital Omnibus on AI — https://eur-lex.europa.eu/eli/reg/2026/1744/oj (Amends Article 4 and changes application dates for high-risk AI requirements.)
+Regulation (EU) 2026/1744 — Digital Omnibus on AI — https://eur-lex.europa.eu/eli/reg/2026/1744/oj (Adds Article 111(4), including the 2 December 2026 transition for providers’ Article 50(2) marking obligations, and changes application dates for high-risk AI requirements.)
 
 European Commission — Guidelines on transparency obligations under Article 50 — https://digital-strategy.ec.europa.eu/en/policies/guidelines-ai-transparency-obligations (Guidelines published 20 July 2026.)
 
