@@ -21,6 +21,7 @@ import { firstView, nearPoint, shiftInto, type Box, type CentrePoint, type LatLn
 import { townBoundaryFile, townLineReads } from "@/lib/town-boundaries";
 import { APILoadingStatus, AdvancedMarker, ColorScheme, ControlPosition, Map, MapControl, useApiLoadingStatus, useMap } from "@vis.gl/react-google-maps";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { preconnect } from "react-dom";
 
 import { BoundaryLine } from "./boundary-line";
 import { useListBesideMap } from "./list-beside-map";
@@ -45,6 +46,26 @@ const CARD_WIDTH = 18;
 // its pin. Below it, the card is docked at the map's foot: on a phone it would leave little map.
 // From md up, a county's search also opens on the whole county (below).
 const WIDE = "(min-width: 48rem)";
+
+// Opens the connections a map's first load needs before Google's script asks for them
+// (CCARE-353). Called where a map is drawn, so the page the server sends names them, and the
+// browser connects while it is still loading the site's own scripts: Google's script is added only
+// once those have run. A connection only: nothing is asked of Google until the script is. A page
+// with no map, and a phone's list of results before Map is chosen, draw no map and connect to
+// nothing (privacy page).
+//
+// The script also asks maps.googleapis.com for the map's settings without credentials, on a
+// connection of their own. Chrome 158 did not use one opened for that with crossOrigin, as it does
+// for the fonts, so none is opened.
+export function connectToMapHosts() {
+  // The script and the tiles. A styled map ID's tiles, from mapsresources-pa.googleapis.com, come
+  // over this same connection.
+  preconnect("https://maps.googleapis.com");
+  preconnect("https://maps.gstatic.com");
+  // The fonts of Google's text on the map: the stylesheet, then the files, asked without credentials.
+  preconnect("https://fonts.googleapis.com");
+  preconnect("https://fonts.gstatic.com", { crossOrigin: "anonymous" });
+}
 
 // Whether the card can stand over its pin: from md up, and only if the map is as wide as the card
 // and the zoom buttons' strip. The breakpoint alone is not enough. "Easier to read" enlarges the
@@ -80,6 +101,7 @@ export function ResultsMap({
   mapId: string; // advanced markers need one (README)
   listHref?: string; // the same homes as a list; none before a search, which has no list
 }) {
+  connectToMapHosts();
   // null until the page's theme is known: Google's map takes its colours when it is made.
   const theme = useShownTheme();
   const [drawn, setDrawn] = useState(false);
