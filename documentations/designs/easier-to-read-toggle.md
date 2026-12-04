@@ -33,7 +33,7 @@ How the toggle works:
 | **Colour alone** | Judgements have a shape and a label as well as a colour (WCAG 1.4.1, A) [[10]](#ref-10) | Error messages also get a warning icon and a thicker border. NIA/NLM: text and graphics should be understandable "on a black and white monitor" [[5]](#ref-5) |
 | **National figures shading** | Up to 50% of the link colour | Up to 30%, so text on the darkest cell stays at least 7:1 (WCAG 1.4.6, AAA) [[10]](#ref-10) |
 | **Hover on main buttons** | Fade slightly | Darker colour. |
-| **Navigation on phones and tablets** | Behind a round menu button in the bottom-right corner. | Always visible as a row under the header. NIA/NLM: "Use pull down menus sparingly" and "Incorporate text with the icon if possible" [[5]](#ref-5) |
+| **Navigation on phones and tablets** | Behind a hamburger in the header, beside the saved homes' heart; display options in a round button in the bottom-right corner (CCARE-356) | The same as the standard design. The earlier design kept the links in a row under the header, but the header is now one layout at every size, so switching design doesn't move the menu or the display button |
 | **Page width** | The content column is at most 1152px, widening to at most 1280px on screens 1536px and wider, so large monitors aren't left mostly empty | At most 1296px on every screen (the same 72rem, at the larger text size). It doesn't widen, so the header and navigation stay in the same place ("Use the same set of navigation buttons in the same place on each page" [[5]](#ref-5)) and lines of text don't grow longer |
 
 ### What the colours mean

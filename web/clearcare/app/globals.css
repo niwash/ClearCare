@@ -525,6 +525,51 @@ th.grid-marked .grid-title {
   }
 }
 
+/* The phone menu's sheet (MobileMenu, mobile-menu.tsx, CCARE-356): it slides in from the right edge
+   and out again, and the page behind it darkens and clears, as the saved homes' panel above does.
+   Kept in the top layer and shown until the slide out ends (overlay and display, allow-discrete);
+   where a browser can't, it simply closes at once. Still with reduced motion (WCAG 2.3.3) and in the
+   adult-centred design, as the saved homes' panel is. */
+.mobile-menu[open]::backdrop {
+  background-color: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-design="adult-centred"]) .mobile-menu {
+    translate: 100% 0;
+    transition:
+      translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+      overlay 0.3s allow-discrete,
+      display 0.3s allow-discrete;
+  }
+
+  :root:not([data-design="adult-centred"]) .mobile-menu[open] {
+    translate: 0 0;
+  }
+
+  :root:not([data-design="adult-centred"]) .mobile-menu::backdrop {
+    background-color: transparent;
+    transition:
+      background-color 0.3s ease-out,
+      overlay 0.3s allow-discrete,
+      display 0.3s allow-discrete;
+  }
+
+  :root:not([data-design="adult-centred"]) .mobile-menu[open]::backdrop {
+    background-color: color-mix(in srgb, var(--ink) 40%, transparent);
+  }
+
+  @starting-style {
+    :root:not([data-design="adult-centred"]) .mobile-menu[open] {
+      translate: 100% 0;
+    }
+
+    :root:not([data-design="adult-centred"]) .mobile-menu[open]::backdrop {
+      background-color: transparent;
+    }
+  }
+}
+
 /* The note that a home is saved (saved-toast.tsx) fades in, as the columns do, with no motion when
    reduced motion is asked for or in the adult-centred design (CCARE-329). */
 /* The note is dark in light mode and light in dark mode (bg-ink), so its heart is the other way
