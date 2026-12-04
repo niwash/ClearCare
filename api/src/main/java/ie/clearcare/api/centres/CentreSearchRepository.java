@@ -8,6 +8,7 @@ import java.sql.Types;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -30,70 +31,94 @@ class CentreSearchRepository {
   private static final String REGISTER_SNAPSHOT =
       "SELECT fetched_at, url, sha256 FROM clearcare.published_register_snapshot";
 
-  // centre_summary is every centre of the published snapshot with the item names of each list its
-  // latest extracted report mentions, in the report's order (empty when it has none), its contract
-  // price in force and the kind of home that price is for, if one is stored for it, and its newest
-  // report, in the order of the centre's report list (CentreReportsRepository). The kind of home
-  // comes from the price row already joined, so it costs no join of its own (CCARE-347).
+  // EVERY_CENTRE is every centre of the published snapshot with its latest extracted amenities,
+  // its contract price in force and the kind of home that price is for, if one is stored for it.
+  // The kind of home comes from the price row already joined, so it costs no join of its own
+  // (CCARE-347).
+  private static final String EVERY_CENTRE =
+      """
+      SELECT
+          centre_search.centre_id,
+          centre_search.centre_name,
+          centre_search.address,
+          centre_search.county,
+          centre_search.eircode,
+          centre_search.maximum_occupancy,
+          centre_search.hiqa_url,
+          centre_search.name_key,
+          centre_search.address_key,
+          amenities_v2.report_id AS amenities_report_id,
+          amenities_v2.inspection_date AS amenities_inspection_date,
+          amenities_v2.amenities,
+          contract_price.centre_id IS NOT NULL AS fair_deal,
+          contract_price.price AS contract_price,
+          contract_price.home_type
+      FROM clearcare.centre_search
+      LEFT JOIN clearcare.centre_amenities_v2 AS amenities_v2
+          ON amenities_v2.centre_id = centre_search.centre_id
+      LEFT JOIN clearcare.centre_contract_price AS contract_price
+          ON contract_price.centre_id = centre_search.centre_id
+      """;
+
+  // centre_summary adds to each centre of EVERY_CENTRE the item names of each list its latest
+  // extracted report mentions, in the report's order (empty when it has none), and its newest
+  // report, in the order of the centre's report list (CentreReportsRepository).
   //
   // Every parameter that is not null must match. For name and address, each word of the folded
   // input must be the start of a word of the folded column. search_key leaves only a-z, 0-9 and
   // single spaces, so a word cannot act as a LIKE wildcard, and input with no words left is
   // ignored. A full Eircode has all seven characters, so as a prefix it matches only itself.
-  // care_type, facility and activity need every name given; every array contains the empty one, so
-  // a list that was not given matches every centre. within_m needs the centre's point to be no
-  // further than that from near, measured as DISTANCE_M measures, so a centre without a point never
-  // matches it (CCARE-342). room_type needs any name given, and is applied last because its facets
-  // count from the centres that match everything else.
+  // care_type, facility and activity need every name given. A list that was not given matches
+  // every centre without the centre's items being read (CCARE-352).
+  // within_m needs the centre's point to be no further than that from near, measured as DISTANCE_M
+  // measures, so a centre without a point never matches it (CCARE-342). room_type needs any name
+  // given, and is applied last because its facets count from the centres that match everything
+  // else.
   private static final String MATCHING =
       """
-      WITH centre_summary AS (
+      centre_summary AS (
           SELECT
-              centre_search.centre_id,
-              centre_search.centre_name,
-              centre_search.address,
-              centre_search.county,
-              centre_search.eircode,
-              centre_search.maximum_occupancy,
-              centre_search.hiqa_url,
-              centre_search.name_key,
-              centre_search.address_key,
-              amenities_v2.report_id AS amenities_report_id,
-              amenities_v2.inspection_date AS amenities_inspection_date,
+              centre_id,
+              centre_name,
+              address,
+              county,
+              eircode,
+              maximum_occupancy,
+              hiqa_url,
+              name_key,
+              address_key,
+              amenities_report_id,
+              amenities_inspection_date,
               ARRAY(
                   SELECT list.entry ->> 'item'
-                  FROM jsonb_array_elements(amenities_v2.amenities -> 'care_types')
+                  FROM jsonb_array_elements(amenities -> 'care_types')
                       WITH ORDINALITY AS list (entry, ordinality)
                   ORDER BY list.ordinality) AS care_types,
               ARRAY(
                   SELECT list.entry ->> 'item'
-                  FROM jsonb_array_elements(amenities_v2.amenities -> 'room_types')
+                  FROM jsonb_array_elements(amenities -> 'room_types')
                       WITH ORDINALITY AS list (entry, ordinality)
                   ORDER BY list.ordinality) AS room_types,
               ARRAY(
                   SELECT list.entry ->> 'item'
-                  FROM jsonb_array_elements(amenities_v2.amenities -> 'activities')
+                  FROM jsonb_array_elements(amenities -> 'activities')
                       WITH ORDINALITY AS list (entry, ordinality)
                   ORDER BY list.ordinality) AS activities,
               ARRAY(
                   SELECT list.entry ->> 'item'
-                  FROM jsonb_array_elements(amenities_v2.amenities -> 'facilities')
+                  FROM jsonb_array_elements(amenities -> 'facilities')
                       WITH ORDINALITY AS list (entry, ordinality)
                   ORDER BY list.ordinality) AS facilities,
-              contract_price.centre_id IS NOT NULL AS fair_deal,
-              contract_price.price AS contract_price,
-              contract_price.home_type,
+              fair_deal,
+              contract_price,
+              home_type,
               latest_report.report_id AS latest_report_id,
               latest_report.inspection_date AS latest_inspection_date
-          FROM clearcare.centre_search
-          LEFT JOIN clearcare.centre_amenities_v2 AS amenities_v2
-              ON amenities_v2.centre_id = centre_search.centre_id
-          LEFT JOIN clearcare.centre_contract_price AS contract_price
-              ON contract_price.centre_id = centre_search.centre_id
+          FROM centre
           LEFT JOIN LATERAL (
               SELECT report_id, inspection_date
               FROM clearcare.centre_report
-              WHERE centre_report.centre_id = centre_search.centre_id
+              WHERE centre_report.centre_id = centre.centre_id
               ORDER BY inspection_date DESC NULLS LAST, report_id
               LIMIT 1
           ) AS latest_report ON true
@@ -108,9 +133,12 @@ class CentreSearchRepository {
                   WHERE (' ' || address_key) NOT LIKE ('% ' || word || '%'))
               AND (:county IS NULL OR county = :county)
               AND (:eircode IS NULL OR starts_with(eircode, :eircode))
-              AND care_types @> CAST(:care_types AS text[])
-              AND facilities @> CAST(:facilities AS text[])
-              AND activities @> CAST(:activities AS text[])
+              AND (cardinality(CAST(:care_types AS text[])) = 0
+                  OR care_types @> CAST(:care_types AS text[]))
+              AND (cardinality(CAST(:facilities AS text[])) = 0
+                  OR facilities @> CAST(:facilities AS text[]))
+              AND (cardinality(CAST(:activities AS text[])) = 0
+                  OR activities @> CAST(:activities AS text[]))
               AND (:within_m IS NULL OR EXISTS (
                   SELECT FROM clearcare.centre_point
                   WHERE centre_point.centre_id = centre_summary.centre_id
@@ -122,16 +150,7 @@ class CentreSearchRepository {
           SELECT * FROM matching_other_than_room_type
           WHERE cardinality(CAST(:room_types AS text[])) = 0
               OR room_types && CAST(:room_types AS text[])
-      )
-      """;
-
-  private static final String COUNTS =
-      """
-      %s
-      SELECT count(*) AS total, count(*) FILTER (WHERE fair_deal) AS fair_deal
-      FROM matching
-      """
-          .formatted(MATCHING);
+      )""";
 
   // In whole metres in a straight line, from near to the centre's point: on geography, ST_Distance
   // measures on the WGS 84 spheroid (ADR-0026), and the cast to integer rounds it to the nearest
@@ -142,45 +161,96 @@ class CentreSearchRepository {
           + " CAST(ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326) AS geography))"
           + " AS integer)";
 
-  // Only the page needs the points, so COUNTS and FACETS do not join them.
-  private static final String PAGE =
+  // A search is one statement, so the counts, the page and the facets read the matching centres
+  // built once (CCARE-352). centre is materialized and takes no parameter, so the planner knows it
+  // holds every centre and joins each view once. With the parameters inside, it expected one
+  // centre where there were hundreds, and could sort centre_contract_price again for each centre.
+  //
+  // centre_count is how many centres match, how many of those have a contract price, and how many
+  // would match with each item added. An item added to care_type, facility or activity keeps the
+  // matching centres that mention it. An item added to room_type widens it: the centres that match
+  // everything else and mention that item or a room type already given. Items that would match no
+  // centre have no row.
+  //
+  // The page is ordered twice, since the full join does not keep its order. A full join on false
+  // keeps every row of both sides, each with the other side's columns null, so the rows with
+  // counted are the counts and the others are the page. Only the page needs the points, so the
+  // counts do not join them.
+  private static final String SEARCH =
       """
+      WITH centre AS MATERIALIZED (
       %s
-      SELECT centre_id, centre_name, address, county, eircode, maximum_occupancy, hiqa_url,
-          amenities_report_id, amenities_inspection_date, care_types, room_types, activities,
-          facilities, fair_deal, contract_price, home_type, latest_report_id,
-          latest_inspection_date,
-          %s AS distance_m
-      FROM matching
-      LEFT JOIN clearcare.centre_point USING (centre_id)
+      ),
+      %s,
+      centre_count AS (
+          SELECT 'total' AS counted, NULL AS item, count(*) AS centres
+          FROM matching
+          UNION ALL
+          SELECT 'fair_deal', NULL, count(*) FILTER (WHERE fair_deal)
+          FROM matching
+          UNION ALL
+          SELECT 'care_type', item, count(*)
+          FROM matching, unnest(care_types) AS item
+          GROUP BY item
+          UNION ALL
+          SELECT 'facility', item, count(*)
+          FROM matching, unnest(facilities) AS item
+          GROUP BY item
+          UNION ALL
+          SELECT 'activity', item, count(*)
+          FROM matching, unnest(activities) AS item
+          GROUP BY item
+          UNION ALL
+          SELECT 'room_type', item, count(*)
+          FROM matching_other_than_room_type, unnest(CAST(:room_type_names AS text[])) AS item
+          WHERE room_types && (CAST(:room_types AS text[]) || item)
+          GROUP BY item
+      ),
+      page AS (
+          SELECT centre_id, centre_name, address, county, eircode, maximum_occupancy, hiqa_url,
+              amenities_report_id, amenities_inspection_date, care_types, room_types, activities,
+              facilities, fair_deal, contract_price, home_type, latest_report_id,
+              latest_inspection_date, name_key,
+              %s AS distance_m
+          FROM matching
+          LEFT JOIN clearcare.centre_point USING (centre_id)
+          ORDER BY %s
+          LIMIT :limit OFFSET :offset
+      )
+      SELECT *
+      FROM page
+      FULL JOIN centre_count ON false
       ORDER BY %s
-      LIMIT :limit OFFSET :offset
       """;
 
   // Byte order ("C"), not the database's language rules, which skip spaces when comparing.
   private static final String BY_NAME = "name_key COLLATE \"C\", CAST(centre_id AS bigint)";
 
-  private static final String PAGE_BY_NAME = PAGE.formatted(MATCHING, DISTANCE_M, BY_NAME);
+  private static final String SEARCH_BY_NAME = searchSortedBy(BY_NAME);
 
   // A centre whose newest report has no date sorts with those that have no report.
-  private static final String PAGE_BY_LATEST_INSPECTION =
-      PAGE.formatted(MATCHING, DISTANCE_M, "latest_inspection_date DESC NULLS LAST, " + BY_NAME);
+  private static final String SEARCH_BY_LATEST_INSPECTION =
+      searchSortedBy("latest_inspection_date DESC NULLS LAST, " + BY_NAME);
 
   // Nearest first, by the whole metres the result gives, so centres that show the same distance
   // are in name order. Centres without a point come last.
-  private static final String PAGE_BY_DISTANCE =
-      PAGE.formatted(MATCHING, DISTANCE_M, "distance_m NULLS LAST, " + BY_NAME);
+  private static final String SEARCH_BY_DISTANCE =
+      searchSortedBy("distance_m NULLS LAST, " + BY_NAME);
 
   // Lowest price first. Centres with no contract price come last.
-  private static final String PAGE_BY_PRICE =
-      PAGE.formatted(MATCHING, DISTANCE_M, "contract_price NULLS LAST, " + BY_NAME);
+  private static final String SEARCH_BY_PRICE =
+      searchSortedBy("contract_price NULLS LAST, " + BY_NAME);
 
   // Every matching centre that has a point in centre_point, with no limit: a map of one page of
   // them would show empty country where there are centres (ADR-0029). The inner join leaves out a
   // centre without a point. ST_X and ST_Y read geometry, so the stored point is cast; they give the
-  // longitude and latitude as stored, unrounded.
+  // longitude and latitude as stored, unrounded. centre is not materialized here: the points use
+  // no price, so the planner leaves centre_contract_price out.
   private static final String POINTS =
       """
+      WITH centre AS (
+      %s
+      ),
       %s
       SELECT centre_id, centre_name, address, county,
           ST_Y(CAST(centre_point.point AS geometry)) AS latitude,
@@ -190,33 +260,7 @@ class CentreSearchRepository {
       JOIN clearcare.centre_point USING (centre_id)
       ORDER BY %s
       """
-          .formatted(MATCHING, DISTANCE_M, BY_NAME);
-
-  // How many centres would match with each item added. An item added to care_type, facility or
-  // activity keeps the matching centres that mention it. An item added to room_type widens it: the
-  // centres that match everything else and mention that item or a room type already given. Items
-  // that would match no centre have no row.
-  private static final String FACETS =
-      """
-      %s
-      SELECT 'care_type' AS facet, item, count(*) AS centres
-      FROM matching, unnest(care_types) AS item
-      GROUP BY item
-      UNION ALL
-      SELECT 'facility', item, count(*)
-      FROM matching, unnest(facilities) AS item
-      GROUP BY item
-      UNION ALL
-      SELECT 'activity', item, count(*)
-      FROM matching, unnest(activities) AS item
-      GROUP BY item
-      UNION ALL
-      SELECT 'room_type', item, count(*)
-      FROM matching_other_than_room_type, unnest(CAST(:room_type_names AS text[])) AS item
-      WHERE room_types && (CAST(:room_types AS text[]) || item)
-      GROUP BY item
-      """
-          .formatted(MATCHING);
+          .formatted(EVERY_CENTRE, MATCHING, DISTANCE_M, BY_NAME);
 
   // How many regulations each of the page's latest reports judged each way (CCARE-329), each
   // regulation once, with the judgement matched as the site matches it (lib/findings.ts): case and
@@ -289,13 +333,16 @@ class CentreSearchRepository {
   private record RegisteredCentre(
       LocalDate registeredFrom, LocalDate registeredUntil, String chiefInspectorNote) {}
 
-  private record Counts(long total, long fairDeal) {}
-
   private record FacetCount(String facet, String item, long centres) {}
 
   // A row of the page: the centre, and the id of its newest report, whose judgements are counted
   // after the page is read.
   private record PageRow(CentreSummary centre, Long latestReportId) {}
+
+  // What SEARCH gives: the page's rows in order, how many centres match, how many of those have a
+  // contract price, and the facets' counts.
+  private record SearchRows(
+      List<PageRow> page, long total, long fairDeal, List<FacetCount> facetCounts) {}
 
   private record ReportJudgements(
       long reportId, long compliant, long substantiallyCompliant, long notCompliant) {}
@@ -310,7 +357,7 @@ class CentreSearchRepository {
 
   /**
    * Returns one page of the centres that match and the facets of all of them, or nothing if no
-   * register snapshot has been published. The snapshot, the counts, the page and the facets are
+   * register snapshot has been published. The snapshot, the search and the page's judgements are
    * read in one transaction, so they agree even if the loader publishes a new snapshot meanwhile.
    */
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -319,29 +366,25 @@ class CentreSearchRepository {
     if (snapshot.isEmpty()) {
       return Optional.empty();
     }
-    SqlParameterSource sqlParameters = sqlParameters(parameters);
-    Counts counts = jdbc.sql(COUNTS).paramSource(sqlParameters).query(Counts.class).single();
-    String page =
+    String search =
         switch (parameters.sort()) {
-          case "latest_inspection" -> PAGE_BY_LATEST_INSPECTION;
-          case "distance" -> PAGE_BY_DISTANCE;
-          case "price" -> PAGE_BY_PRICE;
-          default -> PAGE_BY_NAME;
+          case "latest_inspection" -> SEARCH_BY_LATEST_INSPECTION;
+          case "distance" -> SEARCH_BY_DISTANCE;
+          case "price" -> SEARCH_BY_PRICE;
+          default -> SEARCH_BY_NAME;
         };
-    List<CentreSummary> centres =
-        withJudgements(
-            jdbc.sql(page)
-                .paramSource(sqlParameters)
-                .query(CentreSearchRepository::pageRow)
-                .list());
+    SearchRows rows =
+        jdbc.sql(search)
+            .paramSource(sqlParameters(parameters))
+            .query(CentreSearchRepository::searchRows);
     return Optional.of(
         new CentreSearchResult(
-            centres,
+            withJudgements(rows.page()),
             parameters.page(),
             parameters.pageSize(),
-            counts.total(),
+            rows.total(),
             snapshot.get(),
-            facets(sqlParameters, counts.fairDeal()),
+            facets(rows.facetCounts(), rows.fairDeal()),
             parameters.sort()));
   }
 
@@ -459,17 +502,16 @@ class CentreSearchRepository {
     return jdbc.sql(REGISTER_SNAPSHOT).query(CentreSearchRepository::registerSnapshot).optional();
   }
 
-  // Every item of the contract is a key, in its order, and stays 0 unless FACETS counts it. A name
+  // Every item of the contract is a key, in its order, and stays 0 unless SEARCH counts it. A name
   // the contract does not list cannot be asked for, so it gets no key.
-  private Facets facets(SqlParameterSource sqlParameters, long fairDeal) {
+  private Facets facets(List<FacetCount> facetCounts, long fairDeal) {
     Map<String, Map<String, Long>> facets =
         Map.of(
             "care_type", zeros(itemNames.careTypes()),
             "room_type", zeros(itemNames.roomTypes()),
             "facility", zeros(itemNames.facilities()),
             "activity", zeros(itemNames.activities()));
-    for (FacetCount count :
-        jdbc.sql(FACETS).paramSource(sqlParameters).query(FacetCount.class).list()) {
+    for (FacetCount count : facetCounts) {
       facets.get(count.facet()).replace(count.item(), count.centres());
     }
     return new Facets(
@@ -512,7 +554,32 @@ class CentreSearchRepository {
         .addValue("offset", (long) (parameters.page() - 1) * parameters.pageSize());
   }
 
-  private static PageRow pageRow(ResultSet row, int rowNumber) throws SQLException {
+  private static String searchSortedBy(String order) {
+    return SEARCH.formatted(EVERY_CENTRE, MATCHING, DISTANCE_M, order, order);
+  }
+
+  // The rows without counted are the page's, in its order.
+  private static SearchRows searchRows(ResultSet rows) throws SQLException {
+    List<PageRow> page = new ArrayList<>();
+    long total = 0;
+    long fairDeal = 0;
+    List<FacetCount> facetCounts = new ArrayList<>();
+    while (rows.next()) {
+      String counted = rows.getString("counted");
+      if (counted == null) {
+        page.add(pageRow(rows));
+      } else if (counted.equals("total")) {
+        total = rows.getLong("centres");
+      } else if (counted.equals("fair_deal")) {
+        fairDeal = rows.getLong("centres");
+      } else {
+        facetCounts.add(new FacetCount(counted, rows.getString("item"), rows.getLong("centres")));
+      }
+    }
+    return new SearchRows(page, total, fairDeal, facetCounts);
+  }
+
+  private static PageRow pageRow(ResultSet row) throws SQLException {
     return new PageRow(centreSummary(row), row.getObject("latest_report_id", Long.class));
   }
 
