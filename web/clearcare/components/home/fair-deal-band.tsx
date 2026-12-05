@@ -1,13 +1,13 @@
 // components/home/fair-deal-band.tsx
 // Paying for nursing home care, in a band of its own the full width of the window (CCARE-278): in
 // user testing (P2_3) the participant didn't notice Fair Deal when they started to search, though it
-// was the second slide of the carousel and one card among the features. Straight after the search,
-// above the features, so a family meets the cost as soon as they start. In the words of the checklist guide
+// was the second slide of the carousel and one card among the features. The page's last section,
+// meeting the footer (CCARE-327). In the words of the checklist guide
 // (guides/long-term-care-checklist), so the site says what Fair Deal is one way.
 //
-// The words on the left and the buttons on the right from desktop width, as in the band at the foot
-// of the page; stacked on smaller screens. The warm gold of the site's notes about money and care.
-// The adult-centred design turns the tint to its band colour.
+// The words on the left and the buttons on the right from desktop width; stacked on smaller screens.
+// The warm gold of the site's notes about money and care. The adult-centred design turns the tint to
+// its band colour.
 import Link from "next/link";
 import { actionLinkClass, fullWidthClass, secondaryLinkClass } from "@/components/ui/classes";
 import { IconCircle } from "@/components/ui/icon-circle";
@@ -15,7 +15,8 @@ import { ICON_PATHS } from "@/components/ui/icons";
 
 export function FairDealBand() {
   return (
-    <section aria-labelledby="paying-h" className={`${fullWidthClass} bg-tint-gold py-10 md:py-12`}>
+    // The negative bottom margin cancels the page's padding, so the band meets the footer.
+    <section aria-labelledby="paying-h" className={`${fullWidthClass} -mb-6 bg-tint-gold py-10 md:-mb-10 md:py-12`}>
       <div className="reveal page-column flex flex-col gap-6 px-4 md:px-8 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
         <div className="flex max-w-3xl items-start gap-4">
           {/* On the surface colour, so the circle shows against the gold band. */}

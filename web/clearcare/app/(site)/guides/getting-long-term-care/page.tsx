@@ -6,89 +6,12 @@ import { ProcessDiagram, stepColour, stepId, type ProcessFlow, type ProcessStep 
 import { StepTracker } from "@/components/guides/step-tracker";
 import { Section } from "@/components/layout/section";
 import { getGuide } from "@/lib/guides";
+import { LONG_TERM_CARE_STEPS } from "@/lib/long-term-care-steps";
 import { Icon } from "@/components/ui/icons";
 
 const guide = getGuide("getting-long-term-care");
 
 export const metadata = guideMetadata(guide);
-
-// The six steps (CCARE-325, CCARE-338), once seven in a flowchart picture (CCARE-97, CCARE-208):
-// deciding what matters is part of the first talk, and the Care Needs Assessment is part of applying
-// for Fair Deal, which starts it. After the talk there are two paths at the same time, Fair Deal and
-// finding a home, which meet at the contract (FLOW), and moving in is a step of its own. The diagram
-// and the cards below it are drawn from these. Links are where ClearCare has a page that helps with the step
-// (CCARE-233), each saying where it goes; the cards don't show them for now. The facts match Fair Deal Explained ("How to apply",
-// "Fair Deal assessment", "What does Fair Deal cover?"). The contract and the care plan are
-// separate, each with a regulation of its own: "Contract for the provision of services" and
-// "Individual assessment and care plan" (lib/regulations.ts).
-const STEPS: ProcessStep[] = [
-  {
-    title: "Discuss Nursing Home Preferences",
-    short: "Discuss preferences",
-    icon: "talk",
-    detail: "Talk with your loved one, and as a family, about what they want from a nursing home:",
-    points: [
-      { text: "The area" },
-      { text: "The care they need" },
-      { text: "Their daily routine" },
-      { text: "The amenities that matter to them:", sub: ["Facilities", "Services", "Activities"] },
-    ],
-    after:
-      "Their GP or nurse can help you decide if a nursing home is right. If it isn't yet, help at home, day care or short stays may suit instead.",
-    links: [
-      { href: "/guides/long-term-care-checklist#step-1", label: "Questions to ask at this step" },
-    ],
-  },
-  {
-    title: "Apply for Fair Deal",
-    icon: "form",
-    detail: "Send one form to your local Nursing Homes Support Office. Applying starts the Care Needs Assessment.",
-    part: {
-      title: "Care Needs Assessment",
-      icon: "heart",
-      detail:
-        "A healthcare professional sent by the HSE, such as a public health nurse, visits to see whether the person needs long-term nursing home care.",
-      ifNo: "If the HSE decides that long-term care is not needed, you can appeal within 8 weeks, or apply again after 6 months.",
-    },
-    links: [{ href: "/guides/fair-deal#how-to-apply", label: "How to apply for Fair Deal" }],
-  },
-  {
-    title: "Fair Deal Assessment",
-    icon: "cost",
-    detail:
-      "The HSE looks at your income and what you own, and works out what you will pay each week towards your care. The HSE pays the rest of the nursing home's fee.",
-    links: [{ href: "/guides/fair-deal#fair-deal-assessment", label: "Fair Deal assessment" }],
-  },
-  {
-    title: "Search, compare and visit homes",
-    short: "Search, compare and visit",
-    icon: "search",
-    detail:
-      "Fair Deal can take some time, so look for a home while it goes on: you can start as soon as your Fair Deal form is sent. Search for homes based on your preferences and what their inspection reports say. Make a shortlist and call or visit selected homes for any bed availability and/or amenities.",
-    ifNo: "If the home has no bed available, you can join its waiting list or go elsewhere for now and move later.",
-    links: [
-      { href: "/search", label: "Search for a home" },
-      { href: "/compare", label: "Compare homes" },
-      { href: "/guides/reading-inspection-reports", label: "How to read a HIQA report" },
-    ],
-  },
-  {
-    title: "Read and sign the contract",
-    icon: "form",
-    detail:
-      "The home's contract sets out the room, the care and services it gives, its fees, and any extra charges Fair Deal doesn't cover, such as hairdressing or outings. Ask for a copy and agree these before you sign.",
-    links: [
-      { href: "/guides/long-term-care-checklist#step-5", label: "What to look for in a contract" },
-      { href: "/guides/fair-deal#what-does-fair-deal-cover", label: "What Fair Deal doesn't cover" },
-    ],
-  },
-  {
-    title: "Move in",
-    icon: "beds",
-    detail:
-      "The home writes a care plan with your loved one, and the family if they wish, and reviews it as their needs change. Fair Deal pays from the date your application is approved, not from the day you move in.",
-  },
-];
 
 // Steps 2 and 3 (Fair Deal) and 4 (finding a home) side by side, between the talk and the contract:
 // Fair Deal takes a while, and families can look for a home while it goes on. The booklet gives no
@@ -172,7 +95,7 @@ export default function LongTermCareGuide() {
       <GeneralGuideNote />
 
       <Section title="The steps at a glance" description="Select a step to read more about it.">
-        <ProcessDiagram steps={STEPS} flow={FLOW} label="The steps at a glance" />
+        <ProcessDiagram steps={LONG_TERM_CARE_STEPS} flow={FLOW} label="The steps at a glance" />
       </Section>
 
       <Section title="Step by step">
@@ -182,12 +105,12 @@ export default function LongTermCareGuide() {
         <div className="grid gap-4 lg:grid-cols-[15rem_1fr] lg:gap-8">
           <div className="sticky top-(--header-offset) z-10 -mx-4 min-w-0 border-b border-line bg-page/95 px-4 py-2 backdrop-blur md:-mx-8 md:px-8 lg:top-[calc(var(--header-offset)+1.5rem)] lg:mx-0 lg:self-start lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
             <StepTracker
-              items={STEPS.map((step, index) => ({ id: stepId(index + 1), title: step.short ?? step.title }))}
+              items={LONG_TERM_CARE_STEPS.map((step, index) => ({ id: stepId(index + 1), title: step.short ?? step.title }))}
               label="Where you are in the steps"
             />
           </div>
           <ol className="flex flex-col gap-4">
-            {STEPS.map((step, index) => (
+            {LONG_TERM_CARE_STEPS.map((step, index) => (
               <StepCard key={step.title} step={step} number={index + 1} />
             ))}
           </ol>
