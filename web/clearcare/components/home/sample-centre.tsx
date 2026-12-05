@@ -13,7 +13,8 @@
 // number of text lines and cut there, and the findings are always three slots and an "and N more"
 // line, blank ones invisible. A minimum height can't do this, as text size and width both change
 // how tall the content is; this holds at any width and in Easier to read, so "Show another home"
-// moves nothing around the card.
+// moves nothing around the card. SampleCentreFallback below copies these bones by hand: a change
+// to the card's structure or classes goes there too, or the first load jumps again.
 import Link from "next/link";
 import { JUDGEMENT_LABELS, JudgementIcon } from "@/components/centre/judgement-icon";
 import { ShowAnotherHome } from "@/components/home/show-another-home";
@@ -24,8 +25,9 @@ import { judgementMeaning } from "@/lib/glossary";
 import { homePath } from "@/lib/home-address";
 import { getSampleCentre } from "@/lib/sample-centre";
 
-// Findings listed before "and N more". With three, a home with many still fits the first screen at
-// 1280 x 900, buttons and all.
+// Findings listed before "and N more". The card always holds three slots, so every home takes the
+// fullest home's height: at 1280 x 900 the heading, search and findings are on the first screen,
+// and the buttons sit just below it.
 const SHORT_LIST = 3;
 
 const COUNT_ORDER = ["not-compliant", "substantially-compliant", "compliant"] as const;
@@ -36,9 +38,10 @@ const FINDING_COLOURS = {
   "substantially-compliant": "text-substantially",
 } as const;
 
-// The home's name, two lines of its heading size. In Easier to read the link is an atomic
-// tap-target box, so the clamp sits on a span inside it, where it still counts lines.
-const NAME_LINE_CLASS = "min-h-14 font-heading text-xl font-semibold md:min-h-16 md:text-2xl";
+// The home's name, two lines of its heading size: lh follows the heading's own line height, at
+// every width and text size. In Easier to read the link is an atomic tap-target box, so the clamp
+// sits on a span inside it, where it still counts lines.
+const NAME_LINE_CLASS = "min-h-[2lh] font-heading text-xl font-semibold md:text-2xl";
 
 // The county and price line: one line, except on narrow phones, where the longest county and
 // price can wrap in Easier to read, so a second line is reserved there.
