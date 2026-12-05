@@ -34,7 +34,8 @@ const ANY_HOME = [
   REGULATION_GUIDE[11].ask!,
   REGULATION_GUIDE[24].ask!,
   REGULATION_GUIDE[34].ask!,
-  "How long is the waiting list for a place?",
+  "How long is the waiting list?",
+  "How many beds are kept for the HSE?",
 ];
 
 const cardHeadingClass = "font-heading text-xl font-semibold text-ink break-after-avoid";
