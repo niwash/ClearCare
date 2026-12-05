@@ -43,7 +43,11 @@ export async function SampleCentre({ total }: { total: number | null }) {
   return (
     <article
       aria-labelledby="sample-h"
-      className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm adult:rounded-lg adult:shadow-none"
+      // The card's height would otherwise follow the home, so "Show another home" moves the centred
+      // heading and search at desktop width, and the steps on a phone. The minimum heights hold a
+      // typical card's height (the fallback's at desktop width; phones wrap more, so theirs is
+      // taller), and the lower half grows so the buttons stay at the bottom edge.
+      className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-sm max-sm:min-h-[44rem] lg:min-h-[37rem] adult:rounded-lg adult:shadow-none"
     >
       {/* The home and its latest inspection in figures, on a muted panel over the findings. */}
       <div className="flex flex-col gap-5 border-b border-line-soft bg-surface-muted px-4 py-5 md:px-7 md:py-7">
@@ -89,7 +93,7 @@ export async function SampleCentre({ total }: { total: number | null }) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 px-4 py-5 md:px-7 md:py-7">
+      <div className="flex flex-1 flex-col gap-3 px-4 py-5 md:px-7 md:py-7">
         <h4 className="font-heading text-lg font-semibold md:text-xl">What wasn&apos;t fully compliant</h4>
         {findings.length === 0 ? (
           <p className="text-ink-muted">All assessed regulations were compliant.</p>
