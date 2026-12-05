@@ -7,6 +7,8 @@ import { CONTACT_EMAIL } from "@/lib/contact";
 const FOOTER_LINKS = [
   ...NAV_ITEMS.flatMap((item) => (item.href ? [{ label: item.label, href: item.href, search: item.search }] : [])),
   { label: "National Figures", href: "/national-figures" },
+  // For the user evaluation (CCARE-147); taken out of the header in CCARE-357.
+  { label: "Survey", href: "/survey" },
   { label: "About ClearCare", href: "/about" },
   { label: "Privacy notice", href: "/privacy" },
 ];

@@ -25,8 +25,7 @@ export const NAV_ITEMS: NavEntry[] = [
   // contact ClearCare. The page lists other organisations. Its address stays /contacts.
   { label: "Support Services", href: "/support-services" },
   { label: "Resources", href: "/resources" },
-  // For the user evaluation (CCARE-147); the home page links to it too.
-  { label: "Survey", href: "/survey" },
+  // Survey (CCARE-147) is in the footer only since CCARE-357.
 ];
 
 // The ClearCare logo (CCARE-185), the link home, for the header and footer's blue brand band: the
