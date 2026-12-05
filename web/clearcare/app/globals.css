@@ -92,9 +92,6 @@
   /* The border round a heading: the grid's own line colour is lighter than --section, so it wouldn't
      show on it. */
   --section-line: light-dark(#bdb3a0, #475565);
-  /* A soft blue for the home page's invitation to the survey (CCARE-191). Muted text keeps 6.1:1
-     on it, and links 6.4:1. */
-  --invite: light-dark(#e1e8f3, #1d2738);
   /* The top of each page: a soft wash from blue to cream, so a page opens calmly rather than on a
      block of navy (welcome-band, below). Muted text keeps 5.9:1 or more across it, and links 6.2:1. */
   --welcome-from: light-dark(#dbe5ee, #17222e);
@@ -179,7 +176,6 @@
   --accent: var(--primary);
   --on-accent: var(--on-primary);
   --warm: var(--band);
-  --invite: var(--band);
   --section: var(--band);
   --section-line: var(--line);
   --welcome-from: var(--band);
@@ -333,14 +329,13 @@ th.grid-marked .grid-title {
   color: #ffd477;
 }
 
-/* The top of a page, and the home page carousel's text panels: the soft wash of --welcome-from
-   and --welcome-to, with the page's own text colours. Plain --band in the adult-centred design. */
-.welcome-band,
-:root:not([data-design="adult-centred"]) .feature-panel {
+/* The top of a page: the soft wash of --welcome-from and --welcome-to, with the page's own text
+   colours. Plain --band in the adult-centred design. */
+.welcome-band {
   background: linear-gradient(120deg, var(--welcome-from), var(--welcome-to));
 }
 
-/* The home page's welcome, under the carousel: the page's cream with a warm glow from its top
+/* The home page's first screen (home-hero.tsx): the page's cream with a warm glow from its top
    right corner and a gold one from its lower left, so the page opens on warmth rather than on
    bare page. Both are colours text already stands on (--warm, --tint-gold), thinned further.
    Plain --band in the adult-centred design. */
@@ -356,80 +351,6 @@ th.grid-marked .grid-title {
     radial-gradient(70rem 30rem at 100% 0%, color-mix(in srgb, var(--warm) 75%, transparent), transparent 70%),
     radial-gradient(50rem 26rem at 0% 60%, color-mix(in srgb, var(--tint-gold) 85%, transparent), transparent 70%),
     var(--page);
-}
-
-/* The icons of the home page's mission and vision cards (StatementCard, page.tsx, CCARE-258), which
-   play when their card is hovered: the target's rings draw themselves in from the outside and its
-   dot pops in; the light bulb jumps, and its rays burst outwards on the way up, fully out as it
-   lands (0.6s: the rays start at 0.15s and take 0.45s). The rays are hidden until then. With reduced
-   motion they simply appear (WCAG 2.3.3); the adult-centred design keeps the icons still. */
-.vision-rays {
-  opacity: 0;
-}
-
-:root:not([data-design="adult-centred"]) .group:hover .vision-rays {
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* Grown from the glass's centre, (12, 9): the middle of the rays' box across, and its foot, as the
-     side rays are level with the centre. From 80%, so even at the start their inner ends (8.5 units
-     out when full) stay clear of the glass (6 units). They sit in the bulb's group and jump with it. */
-  :root:not([data-design="adult-centred"]) .statement-icon .vision-rays {
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-    transform: scale(0.8);
-    transition:
-      opacity 0.2s ease-out,
-      transform 0.2s ease-out;
-  }
-
-  :root:not([data-design="adult-centred"]) .group:hover .statement-icon .vision-rays {
-    transform: scale(1);
-    transition:
-      opacity 0.3s ease-out 0.15s,
-      transform 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) 0.15s;
-  }
-
-  :root:not([data-design="adult-centred"]) .group:hover .vision-bulb {
-    animation: bulb-jump 0.6s ease-in-out;
-  }
-
-  :root:not([data-design="adult-centred"]) .group:hover .mission-ring {
-    animation: ring-draw 0.6s ease-out var(--ring-delay, 0s) both;
-  }
-
-  :root:not([data-design="adult-centred"]) .statement-icon .mission-dot {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-
-  :root:not([data-design="adult-centred"]) .group:hover .mission-dot {
-    animation: dot-pop 0.35s ease-out 0.6s both;
-  }
-}
-
-@keyframes ring-draw {
-  from {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes dot-pop {
-  0% {
-    transform: scale(0);
-  }
-  70% {
-    transform: scale(1.5);
-  }
-  100% {
-    transform: scale(1);
-  }
 }
 
 /* A step of The Process for Getting Long-Term Care, jumped to from the diagram or the tracker
@@ -584,19 +505,6 @@ th.grid-marked .grid-title {
   }
 }
 
-/* One jump: up quickly, then down to land, with no second bounce. */
-@keyframes bulb-jump {
-  0%,
-  100% {
-    transform: translateY(0);
-    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
-  }
-  40% {
-    transform: translateY(-3.5px);
-    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
-  }
-}
-
 /* A short mark in the warm accent under each page's main heading, the same on every page. Left
    out of the adult-centred design, which keeps decoration to a minimum. */
 :root:not([data-design="adult-centred"]) .welcome-band h1::after {
@@ -664,7 +572,6 @@ th.grid-marked .grid-title {
   --color-heart: var(--heart);
   --color-warm: var(--warm);
   --color-support: var(--support);
-  --color-invite: var(--invite);
   --color-section: var(--section);
   --color-section-line: var(--section-line);
   --radius-md: var(--radius-control);
@@ -779,7 +686,6 @@ gmp-advanced-marker:focus-visible,
    - reveal: a block that slides up.
    - reveal-stagger: a row of cards that slide up one after another. slide-up.tsx sets each card's
      --slide-delay from the order the cards come into view.
-   - reveal-pop: an icon that grows into place as its card arrives.
    - reveal-bar: a heading's accent bar, drawn out from its start (origin-left, or origin-center
      under a centred heading) as its block arrives. */
 @media (prefers-reduced-motion: no-preference) {
@@ -794,41 +700,12 @@ gmp-advanced-marker:focus-visible,
     translate: 0 1rem;
   }
 
-  :root[data-slide-up]:not([data-design="adult-centred"]) .reveal-pop {
-    transition:
-      opacity 0.3s ease-out calc(var(--slide-delay, 0s) + 0.15s),
-      scale 0.3s cubic-bezier(0.3, 1.4, 0.5, 1) calc(var(--slide-delay, 0s) + 0.15s);
-  }
-
-  :root[data-slide-up]:not([data-design="adult-centred"]) :is(.reveal, .reveal-stagger > *):not([data-shown]) .reveal-pop {
-    opacity: 0;
-    scale: 0.6;
-  }
-
   :root[data-slide-up]:not([data-design="adult-centred"]) .reveal-bar {
     transition: scale 0.4s ease-out calc(var(--slide-delay, 0s) + 0.15s);
   }
 
   :root[data-slide-up]:not([data-design="adult-centred"]) :is(.reveal, .reveal-stagger > *):not([data-shown]) .reveal-bar {
     scale: 0 1;
-  }
-}
-
-/* The support photo eases from slightly enlarged to its full view as it scrolls past (CCARE-186),
-   following the scroll position where the browser can. Its box clips the enlarged edges. */
-@keyframes zoom-out {
-  from {
-    scale: 1.12;
-  }
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    :root:not([data-design="adult-centred"]) .scroll-zoom {
-      animation: zoom-out linear both;
-      animation-timeline: view();
-      animation-range: cover 0% cover 55%;
-    }
   }
 }
 
@@ -982,21 +859,11 @@ gmp-advanced-marker:focus-visible,
     opacity: 1;
   }
 
-  :root:not([data-design="adult-centred"]) :is(.reveal, .reveal-stagger > *, .reveal-pop, .reveal-bar, .scroll-zoom) {
+  :root:not([data-design="adult-centred"]) :is(.reveal, .reveal-stagger > *, .reveal-bar) {
     animation: none !important;
     opacity: 1 !important;
     translate: none !important;
     scale: none !important;
-  }
-
-  /* A counting figure (count-up.tsx) prints the real figure, not the 0 it waits on until it scrolls
-     into view. */
-  .count-up-live {
-    visibility: hidden !important;
-  }
-
-  .count-up-sizer {
-    visibility: visible !important;
   }
 }
 

@@ -1,253 +1,231 @@
 // components/home/sample-centre.tsx
-// The start page's example home, under the page's "See what a home's page looks like"
-// heading, so its own headings are a level down. Rendered on the server inside <Suspense>, so the
-// rest of the page arrives first and this streams in when the home has been picked.
+// The start page's example home, beside the search on the first screen (CCARE-327), under the
+// heading "An example: one home's latest inspection", so its own headings are a level down. Rendered
+// on the server inside <Suspense>, so the rest of the page arrives first and this streams in when
+// the home has been picked.
 //
-// Laid out like a small record (CCARE-232). From desktop width the home and its latest inspection's
-// counts are on the left and what wasn't fully compliant on the right, rather than one column whose
-// rows were mostly empty; on narrower screens the two stack. Each finding is shown as the record
-// shows it on Issues found: the regulation's name first, then how it was judged as the
-// record's own chip (finding-bits.tsx). The quotes that page has are left to it, as reading them
-// here would take more requests on every visit to the home page. Each column ends in its buttons,
-// so no strip under the two is left half empty: the record and another home under the counts, and
-// under the findings, on a line that says they open its pages, one to each of the record's tabs, so
-// the example shows what a record holds.
+// The home, then its latest inspection: the three counts, and what wasn't fully compliant, each
+// regulation's name with its judgement in a column of its own, so every judgement starts at one
+// edge. Each judgement has one sign throughout, the counts' mark. Everything else is on the home's
+// own page.
+//
+// Every home takes the same space: each line that could grow with its home is reserved a fixed
+// number of text lines and cut there, and the findings are always three slots and an "and N more"
+// line, blank ones invisible. A minimum height can't do this, as text size and width both change
+// how tall the content is; this holds at any width and in Easier to read, so "Show another home"
+// moves nothing around the card. SampleCentreFallback below copies these bones by hand: a change
+// to the card's structure or classes goes there too, or the first load jumps again.
 import Link from "next/link";
-import { JudgementChip } from "@/components/centre/finding-bits";
-import { AmenityIcon } from "@/components/centre/amenity-icon";
-import { amenityTagClass } from "@/components/centre/centre-amenities";
-import { CentrePhoto } from "@/components/centre/centre-photo";
 import { JUDGEMENT_LABELS, JudgementIcon } from "@/components/centre/judgement-icon";
-import { RegulationThemeIcon } from "@/components/centre/regulation-theme-icon";
 import { ShowAnotherHome } from "@/components/home/show-another-home";
 import { actionLinkClass } from "@/components/ui/classes";
-import { Icon } from "@/components/ui/icons";
-import { AMENITY_ICON_PATHS } from "@/lib/amenity-icons";
-import { CENTRE_SECTIONS, CENTRE_SECTION_TITLES, homePath } from "@/lib/home-address";
-import { formatDate, type Change } from "@/lib/centres";
+import { Definition } from "@/components/ui/definition";
+import { formatDate, formatWeeklyPrice } from "@/lib/centres";
+import { judgementMeaning } from "@/lib/glossary";
+import { homePath } from "@/lib/home-address";
 import { getSampleCentre } from "@/lib/sample-centre";
 
-// Findings listed before "and N more".
-const SHORT_LIST = 5;
-
-// What the home offers, shown with their pictures before "and N more on its page".
-const OFFERS_SHOWN = 6;
+// Findings listed before "and N more". The card always holds three slots, so every home takes the
+// fullest home's height: at 1280 x 900 the heading, search and findings are on the first screen,
+// and the buttons sit just below it.
+const SHORT_LIST = 3;
 
 const COUNT_ORDER = ["not-compliant", "substantially-compliant", "compliant"] as const;
 
-// How a finding compares with the last time the regulation was judged.
-const CHANGE_WORDS: Record<Change, string> = {
-  worse: "Worse than last time",
-  better: "Better than last time",
-  same: "Same as last time",
-};
+// A finding's judgement as plain words in its own colour, beside its mark. Compliant is never a finding.
+const FINDING_COLOURS = {
+  "not-compliant": "text-not-compliant",
+  "substantially-compliant": "text-substantially",
+} as const;
 
-// updated: when ClearCare last downloaded HIQA's register (register_snapshot.fetched_at), if known.
-export async function SampleCentre({ total, updated }: { total: number | null; updated: string | null }) {
+// The home's name, two lines of its heading size: lh follows the heading's own line height, at
+// every width and text size. In Easier to read the link is an atomic tap-target box, so the clamp
+// sits on a span inside it, where it still counts lines.
+const NAME_LINE_CLASS = "min-h-[2lh] font-heading text-xl font-semibold md:text-2xl";
+
+// The county and price line: one line, except on narrow phones, where the longest county and
+// price can wrap in Easier to read, so a second line is reserved there.
+const PLACE_LINE_CLASS = "text-sm leading-6 text-ink-muted max-sm:min-h-12";
+
+// A finding slot: two leading-6 lines for the name, py-3, and a border (transparent when it
+// shouldn't show). A blank slot is built the same way, not given a height, so filled and blank
+// measure alike to the pixel.
+const SLOT_CLASS = "border-b py-3";
+const SLOT_SPACE_CLASS = "block min-h-12 leading-6";
+
+const MORE_LINE_CLASS = "py-3 text-sm leading-6 text-ink-muted";
+
+export async function SampleCentre({ total }: { total: number | null }) {
   const sample = await getSampleCentre(total);
   // Nothing could be read: leave the space empty rather than show a broken example.
   if (!sample) return null;
 
-  const { centre, latest, reportCount, firstYear, counts, findings, amenities } = sample;
-  const assessed = counts.compliant + counts["substantially-compliant"] + counts["not-compliant"];
+  const { centre, latest, counts, findings } = sample;
   const shown = findings.slice(0, SHORT_LIST);
-  // A few of what the home offers that have a picture, the facilities first, then activities and
-  // rooms. Care types have no pictures. The rest are on the home's page.
-  const offered = amenities ? [...amenities.facilities, ...amenities.activities, ...amenities.room_types] : [];
-  const pictured = offered.filter(({ item }) => AMENITY_ICON_PATHS[item]).slice(0, OFFERS_SHOWN);
-  const moreOffered = offered.length + (amenities?.care_types.length ?? 0) - pictured.length;
+  const extra = findings.length - shown.length;
+  // As the search card shows it (card-result.tsx); a home with no price listed has none here.
+  const price = centre.contract_price;
 
   return (
     <article
       aria-labelledby="sample-h"
-      className="reveal overflow-hidden rounded-2xl border border-line bg-surface shadow-sm adult:rounded-lg adult:shadow-none"
+      className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-sm adult:rounded-lg adult:shadow-none"
     >
-      <div className="grid lg:grid-cols-[2fr_3fr]">
-        {/* The home and its latest inspection in figures, on a muted panel so the two halves read
-            as the home and what was found there. */}
-        <div className="flex flex-col gap-5 border-b border-line-soft bg-surface-muted px-4 py-5 md:px-7 md:py-7 lg:border-r lg:border-b-0">
-          <div className="flex flex-col gap-1">
-            <h3 id="sample-h" className="font-heading text-xl font-semibold md:text-2xl">
-              {/* Underlined on hover only in the standard design (CCARE-214); always in Easier to read. */}
-              <Link href={homePath(centre)} className="text-ink no-underline tap-target hover:underline adult:underline">
-                {centre.centre_name}
-              </Link>
-            </h3>
-            <p className="text-sm text-ink-muted">
-              Co. {centre.county} · {reportCount} {reportCount === 1 ? "report" : "reports"} since {firstYear}
-            </p>
-          </div>
-
-          {/* The home's photo, as on its record (CCARE-258): in user testing (P2_1) the participant
-              passed over homes with no photo. The same component, so nothing is asked of Google until
-              the reader agrees, and once agreed the record's photos show without asking again. A little
-              wider than the record's 4:3, so the column doesn't grow too tall beside the findings. */}
-          {/* Keyed by the home, so "Show another home" starts its photo afresh rather than keeping the
-              last home's loaded or failed state. */}
-          <CentrePhoto
-            key={centre.centre_id}
-            placeId={centre.place_id ?? null}
-            apiKey={process.env.GOOGLE_MAPS_BROWSER_KEY || null}
-            className="aspect-[3/2]!"
-          />
-
-          <div className="flex flex-col gap-3">
-            {/* Two lines, the inspection and then how much it assessed, so neither breaks partway
-                through at the column's width (CCARE-258). */}
-            <div>
-              {/* Plain text, not a link to the report: the record, a button away, has the report's
-                  link (CCARE-258). */}
-              <p>
-                Latest inspection: {latest.type.toLowerCase()}, {formatDate(latest.date)}
-              </p>
-              <p className="text-ink-muted">
-                {assessed} {assessed === 1 ? "regulation" : "regulations"} assessed
-              </p>
-            </div>
-            {/* Each count large, over its judgement's mark and name. */}
-            <ul aria-label="Judgements at the latest inspection" className="grid grid-cols-3 gap-2 md:gap-3">
-              {COUNT_ORDER.map((judgement) => (
-                <li
-                  key={judgement}
-                  className="flex flex-col gap-1 rounded-xl border border-line bg-surface px-2.5 py-3 sm:px-3 adult:rounded-md"
-                >
-                  <span className="flex items-center gap-2 font-heading text-2xl font-semibold md:text-3xl">
-                    <JudgementIcon judgement={judgement} size={18} />
-                    {counts[judgement]}
-                  </span>
-                  <span className="text-sm leading-snug text-ink-muted">{JUDGEMENT_LABELS[judgement]}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* At the column's foot, level with the record's pages beside them: the record, and
-              another home, then how current ClearCare's data is. */}
-          <div className="mt-auto flex flex-col gap-3 pt-1">
-            <div className="flex flex-wrap items-center gap-2">
-              {/* The card's call to action, as a button (CCARE-214). */}
-              {/* "This home's page", not "full record": the word record threw a participant in user
-                  testing (P2_1, CCARE-258). */}
-              <Link href={homePath(centre)} className={actionLinkClass}>
-                See this home&apos;s page<span className="sr-only">: {centre.centre_name}</span>
-                <span aria-hidden>→</span>
-              </Link>
-              {/* Picks again on the server without reloading the page, so the reader keeps their place. */}
-              <ShowAnotherHome currentName={centre.centre_name} />
-            </div>
-            {/* When ClearCare last downloaded HIQA's register of homes (CCARE-258), as in "What
-                ClearCare currently has" above (site-figures.tsx). */}
-            {updated && (
-              <p className="flex items-center gap-2 text-sm text-ink-muted">
-                <Icon name="calendar" className="size-4 shrink-0" />
-                <span>
-                  ClearCare last updated its data on <time dateTime={updated}>{formatDate(updated)}</time>
-                </span>
-              </p>
+      {/* The home and its latest inspection in figures, on a muted panel over the findings. */}
+      <div className="flex flex-col gap-5 border-b border-line-soft bg-surface-muted px-4 py-5 md:px-7 md:py-7">
+        <div className="flex flex-col gap-1">
+          <h3 id="sample-h" className={NAME_LINE_CLASS}>
+            {/* Underlined on hover only in the standard design (CCARE-214); always in Easier to read.
+                A longer name is cut at two lines; it is in full on the home's page. */}
+            <Link href={homePath(centre)} className="text-ink no-underline tap-target hover:underline adult:underline">
+              <span className="line-clamp-2">{centre.centre_name}</span>
+            </Link>
+          </h3>
+          <p className={PLACE_LINE_CLASS}>
+            Co. {centre.county}
+            {typeof price === "number" && (
+              <>
+                {" "}
+                · Fair Deal price <strong className="font-semibold text-ink">{formatWeeklyPrice(price)}</strong> a week
+              </>
             )}
-          </div>
+          </p>
         </div>
 
-        <div className="flex flex-col gap-3 px-4 py-5 md:px-7 md:py-7">
-          <h4 className="font-heading text-lg font-semibold md:text-xl">What wasn&apos;t fully compliant</h4>
-          {findings.length === 0 ? (
-            <p className="text-ink-muted">All assessed regulations were compliant.</p>
-          ) : (
-            <>
-              <ul className="flex flex-col divide-y divide-line-soft">
-                {shown.map(({ regulation, judgement, change }) => (
-                  <li key={regulation.number} className="flex flex-col gap-1.5 py-3 first:pt-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                    {/* Its theme's icon first (CCARE-298), as on the record and the regulations page. */}
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <RegulationThemeIcon number={regulation.number} />
-                      <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-                        <span className="font-semibold">{regulation.title}</span>
-                        <span className="text-sm text-ink-muted">Regulation {regulation.number}</span>
-                      </span>
-                    </span>
-                    <span className="flex shrink-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-                      <JudgementChip judgement={judgement} />
-                      {change && <span className="text-sm text-ink-muted">{CHANGE_WORDS[change]}</span>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              {findings.length > shown.length && (
-                <p className="text-sm text-ink-muted">and {findings.length - shown.length} more.</p>
-              )}
-              {/* The rest of what was assessed, so a short list isn't read as the whole inspection. */}
-              {counts.compliant > 0 && (
-                <p className="flex items-center gap-2 text-sm text-ink-muted">
-                  <JudgementIcon judgement="compliant" />
-                  {counts.compliant === 1
-                    ? "The other regulation assessed was compliant."
-                    : `The other ${counts.compliant} regulations assessed were compliant.`}
-                </p>
-              )}
-            </>
-          )}
+        <div className="flex flex-col gap-3">
+          <p>Inspected {formatDate(latest.date)}</p>
+          {/* Equal thirds with a hairline between them. Each word opens its meaning, as the key over a
+              home's inspection history does (judgement-grid.tsx). */}
+          <ul aria-label="Judgements at the latest inspection" className="grid grid-cols-3">
+            {COUNT_ORDER.map((judgement) => (
+              <li key={judgement} className="flex flex-col gap-1 border-line not-first:border-l not-first:pl-3">
+                <span className="flex items-center gap-2 font-heading text-2xl font-semibold">
+                  <JudgementIcon judgement={judgement} size={18} />
+                  {counts[judgement]}
+                </span>
+                {/* "Substantially" is wider than a third on a narrow phone in Easier to read: hyphenated
+                    where the browser can, broken where it can't. */}
+                <span className="text-sm leading-snug wrap-anywhere text-ink-muted hyphens-auto">
+                  <Definition title={JUDGEMENT_LABELS[judgement]} meaning={judgementMeaning(judgement)}>
+                    {JUDGEMENT_LABELS[judgement]}
+                  </Definition>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
 
-          {/* A few of what the home offers, with their pictures, as on its record (CCARE-258): in user
-              testing (P2_1) the participant liked the amenity icons. Read by an AI tool and still being
-              checked, so it says so, as the record and Compare Homes do; change "We're now checking"
-              here too when the checking is done (CCARE-192, -193, privacy/page.tsx). Left out when
-              nothing with a picture has been read from the home's reports. */}
-          {pictured.length > 0 && (
-            <div className="flex flex-col gap-2 border-t border-line-soft pt-4">
-              <h4 className="font-heading text-lg font-semibold md:text-xl">What it offers</h4>
-              <ul className="flex flex-wrap gap-2">
-                {pictured.map(({ item }) => (
-                  <li key={item} className={`${amenityTagClass} flex items-center gap-1.5`}>
-                    <AmenityIcon item={item} className="size-4 adult:size-5" />
-                    {item}
-                  </li>
-                ))}
-                {moreOffered > 0 && (
-                  <li className="flex items-center px-1 text-sm text-ink-muted">and {moreOffered} more on its page</li>
-                )}
-              </ul>
-              <p className="text-sm text-ink-muted">
-                Read by an AI tool from its latest inspection report. It may make mistakes and we&apos;re now checking
-                these.
-              </p>
-            </div>
-          )}
-
-          {/* Each of the record's tabs by its own name, at the column's foot, each one's arrow the
-              site's mark for a link to a page. The same button as "See this home's page", as all the
-              card's links into the record look alike; only "Show another home", which stays on this
-              page, is outlined. In a grid of equal buttons, two to a row from tablet width, rather
-              than a ragged wrapping row, and without the line that introduced them (CCARE-258). The
-              grid is only as wide as it needs to be (w-fit), so each button is as wide as the
-              longest name, not stretched across the column. */}
-          <div className="mt-auto border-t border-line-soft pt-4">
-            <ul aria-label={`Pages of this home's record`} className="grid w-fit max-w-full gap-2 sm:grid-cols-2">
-              {CENTRE_SECTIONS.map((tab) => (
-                <li key={tab} className="flex">
-                  <Link href={homePath(centre, tab)} className={`${actionLinkClass} w-full justify-between`}>
-                    {CENTRE_SECTION_TITLES[tab]}
-                    <span className="sr-only"> for {centre.centre_name}</span>
-                    <span aria-hidden>→</span>
-                  </Link>
+      <div className="flex flex-1 flex-col gap-3 px-4 py-5 md:px-7 md:py-7">
+        <h4 className="font-heading text-lg font-semibold md:text-xl">What wasn&apos;t fully compliant</h4>
+        <ul className="flex flex-col">
+          {Array.from({ length: SHORT_LIST }, (_, i) => {
+            const finding = shown[i];
+            if (!finding) {
+              // The first slot of a home with nothing to list carries the sentence; the rest
+              // keep their space and say nothing.
+              return i === 0 ? (
+                <li key="all-compliant" className={`${SLOT_CLASS} border-transparent`}>
+                  <span className={`${SLOT_SPACE_CLASS} text-ink-muted`}>All assessed regulations were compliant.</span>
                 </li>
-              ))}
-            </ul>
-          </div>
+              ) : (
+                <li key={`blank-${i}`} aria-hidden className={`${SLOT_CLASS} border-transparent`}>
+                  <span className={SLOT_SPACE_CLASS} />
+                </li>
+              );
+            }
+            const { regulation, judgement } = finding;
+            // A line under a row only where something follows it in the list.
+            const divided = i < shown.length - 1 || extra > 0;
+            return (
+              // The judgement's column is one width for every row, so a long name wraps in its own
+              // column rather than pushing the judgement along.
+              <li
+                key={regulation.number}
+                className={`${SLOT_CLASS} grid grid-cols-[minmax(0,1fr)_7.5rem] gap-x-4 sm:grid-cols-[minmax(0,1fr)_12rem] ${divided ? "border-line-soft" : "border-transparent"}`}
+              >
+                {/* line-clamp sets its own display, so this doesn't share SLOT_SPACE_CLASS's block. */}
+                <span className="line-clamp-2 min-h-12 leading-6 font-semibold">{regulation.title}</span>
+                <span className={`flex items-start gap-2 text-sm leading-6 font-semibold ${FINDING_COLOURS[judgement]}`}>
+                  <span className="mt-1">
+                    <JudgementIcon judgement={judgement} size={16} />
+                  </span>
+                  {JUDGEMENT_LABELS[judgement]}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        {/* Not a link: the rest are on the home's page, a button below. Kept, invisibly, when
+            there is no rest, so it never changes the card's height. */}
+        <p className={`${MORE_LINE_CLASS} ${extra > 0 ? "" : "invisible"}`}>and {Math.max(extra, 1)} more</p>
+
+        <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line-soft pt-4">
+          {/* The card's call to action, as a button (CCARE-214). "This home's page", not "full
+              record": the word record threw a participant in user testing (P2_1, CCARE-258). */}
+          <Link href={homePath(centre)} className={actionLinkClass}>
+            See this home&apos;s page<span className="sr-only">: {centre.centre_name}</span>
+            <span aria-hidden>→</span>
+          </Link>
+          {/* Picks again on the server without reloading the page, so the reader keeps their place. */}
+          <ShowAnotherHome currentName={centre.centre_name} />
         </div>
       </div>
     </article>
   );
 }
 
-// Shown while the home is being picked.
+// Shown while the home is being picked: the card's own bones — the reserved name and place lines,
+// the counts, three blank slots, the "and N more" line and the buttons — invisible, with the
+// message over them. The same classes measure the same, so the card arrives at exactly this height
+// at any width and text size and nothing jumps.
 export function SampleCentreFallback() {
   return (
     <section
       aria-busy="true"
       aria-label="Randomly picked centre"
-      className="flex min-h-64 items-center justify-center rounded-2xl border border-line bg-surface p-6 text-sm text-ink-muted"
+      className="relative overflow-hidden rounded-2xl border border-line bg-surface shadow-sm adult:rounded-lg adult:shadow-none"
     >
-      Picking a home at random…
+      <div aria-hidden className="invisible">
+        <div className="flex flex-col gap-5 border-b border-line-soft bg-surface-muted px-4 py-5 md:px-7 md:py-7">
+          <div className="flex flex-col gap-1">
+            <p className={NAME_LINE_CLASS}>&nbsp;</p>
+            <p className={PLACE_LINE_CLASS}>&nbsp;</p>
+          </div>
+          <div className="flex flex-col gap-3">
+            <p>&nbsp;</p>
+            <ul className="grid grid-cols-3">
+              {COUNT_ORDER.map((judgement) => (
+                <li key={judgement} className="flex flex-col gap-1 border-line not-first:border-l not-first:pl-3">
+                  <span className="flex items-center gap-2 font-heading text-2xl font-semibold">0</span>
+                  <span className="text-sm leading-snug wrap-anywhere text-ink-muted hyphens-auto">{JUDGEMENT_LABELS[judgement]}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className="flex flex-col gap-3 px-4 py-5 md:px-7 md:py-7">
+          <p className="font-heading text-lg font-semibold md:text-xl">What wasn&apos;t fully compliant</p>
+          <ul className="flex flex-col">
+            {Array.from({ length: SHORT_LIST }, (_, i) => (
+              <li key={i} className={`${SLOT_CLASS} border-transparent`}>
+                <span className={SLOT_SPACE_CLASS} />
+              </li>
+            ))}
+          </ul>
+          <p className={MORE_LINE_CLASS}>&nbsp;</p>
+          <div className="flex flex-wrap items-center gap-2 border-t border-line-soft pt-4">
+            <span className={actionLinkClass}>
+              See this home&apos;s page<span aria-hidden>→</span>
+            </span>
+            <span className="inline-flex min-h-11 w-fit shrink-0 items-center gap-2 rounded-full border border-line px-4 text-sm font-semibold">
+              <span className="size-4 shrink-0" />
+              Show another home
+            </span>
+          </div>
+        </div>
+      </div>
+      <p className="absolute inset-0 flex items-center justify-center p-6 text-sm text-ink-muted">Picking a home at random…</p>
     </section>
   );
 }
