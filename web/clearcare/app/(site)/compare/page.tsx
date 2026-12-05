@@ -21,6 +21,8 @@ import { CompareSync } from "@/components/compare/compare-sync";
 import { NoneCompared, SavedHomes } from "@/components/compare/saved-homes";
 import { StickyHomeNames } from "@/components/compare/sticky-home-names";
 import { AmenityIcon } from "@/components/centre/amenity-icon";
+import { Passages } from "@/components/centre/amenity-tags";
+import { Definition } from "@/components/ui/definition";
 import { GuidesBand } from "@/components/guides/guide-ending";
 import { LastSearchLink } from "@/components/search/last-search";
 import { Alert } from "@/components/layout/alert";
@@ -42,6 +44,7 @@ import {
   HOME_TYPE_LABELS,
   fromLatestReport,
   noneFoundWords,
+  type AmenityEvidence,
   type CentreAmenities,
   type CentreDetail,
   type CentreReports,
@@ -324,6 +327,10 @@ function buildGroups(columns: Column[], showAllRegulations: boolean): Group[] {
   // common: the ones every home mentions, when there are 2 or more homes and all of their reports
   // have been read. A home not read yet might have the item too, so nothing is marked then.
   const readHomes = columns.filter((column) => column.status === "found" && column.amenities).length;
+  // Whether every home read was read from its latest report, so the group's intro can say "latest".
+  const allFromLatest = columns.every(
+    (column) => column.status !== "found" || !column.amenities || fromLatestReport(column.amenities, column.reports?.inspections),
+  );
   const amenityItems = (key: (typeof AMENITY_LISTS)[number]["key"]) => {
     const counts = new Map<string, number>();
     for (const column of columns) {
@@ -443,8 +450,8 @@ function buildGroups(columns: Column[], showAllRegulations: boolean): Group[] {
     },
     {
       // As on the centre page (CentreAmenitiesSection): what an AI tool read from one report, said
-      // before the values; the passages are on each home's full record. The first sentence is the
-      // disclosure the AI Act (Art. 50(4)) and the CC BY licence ask for, so it stays.
+      // before the values, and each item opens the passages it was read from (CCARE-358). The first
+      // sentence is the disclosure the AI Act (Art. 50(4)) and the CC BY licence ask for, so it stays.
       title: "What the home offers",
       icon: ICON_PATHS.beds,
       tint: "band",
@@ -452,8 +459,18 @@ function buildGroups(columns: Column[], showAllRegulations: boolean): Group[] {
         <>
           {/* The home's page's words (centre-amenities.tsx, CCARE-258), as one paragraph in the bar's own
               text. "We're now checking these" taken out here too. */}
-          Read by an AI tool from each home&apos;s inspection report. AI can make mistakes, so always call the home to
-          confirm, and to ask about anything not listed here.
+          {/* In bold, so it is read first. "Latest" only when it's true of every home read, as on the
+              home's page (fromLatestReport): an older report is named by its date in the lists. */}
+          <strong className="font-semibold text-ink">
+            {allFromLatest
+              ? "Read by an AI tool from the home's latest inspection report."
+              : "Read by an AI tool from each home's inspection report."}
+          </strong>{" "}
+          AI can make mistakes, so always call the home to confirm, and to ask about anything not listed here.
+          {/* As on the home's page: only where the items open, so not in Easier to read or on paper. */}
+          {AMENITY_LISTS.some(({ key }) => amenityItems(key).items.length > 0) && (
+            <span className="adult:hidden print:hidden"> Hover over or tap an item to see where the report says it.</span>
+          )}
           {/* The key to the green highlight, where the lists below have one. */}
           {AMENITY_LISTS.some(({ key }) => amenityItems(key).common.size > 0) && (
             <>
@@ -475,7 +492,8 @@ function buildGroups(columns: Column[], showAllRegulations: boolean): Group[] {
             label: <span className="text-base font-semibold text-ink">{label}</span>,
             cells: each(({ amenities, reports }) => {
               if (!amenities) return <Muted>Not read from its reports yet</Muted>;
-              const mentioned = new Set(amenities[key].map(({ item }) => item));
+              // Each item's passages, by its words, for the box it opens.
+              const mentioned = new Map(amenities[key].map(({ item, evidence }) => [item, evidence]));
               if (mentioned.size === 0) return <Muted>{noneFoundWords(amenities, fromLatestReport(amenities, reports?.inspections))}</Muted>;
               return (
                 <ul className="list-disc space-y-1 pl-4 text-sm marker:text-ink-muted">
@@ -484,6 +502,7 @@ function buildGroups(columns: Column[], showAllRegulations: boolean): Group[] {
                     .map((item) => {
                       // An item with a picture (CCARE-225) has it in place of the bullet.
                       const pictured = item in AMENITY_ICON_PATHS;
+                      const words = <AmenityWords item={item} evidence={mentioned.get(item)!} />;
                       return (
                         <li key={item} className={common.has(item) || pictured ? "-ml-4 list-none" : undefined}>
                           {common.has(item) ? (
@@ -491,17 +510,19 @@ function buildGroups(columns: Column[], showAllRegulations: boolean): Group[] {
                             // beside the first line when a long item wraps, rather than between two.
                             <span className={`${commonClass} inline-flex items-start gap-1.5`}>
                               <AmenityIcon item={item} />
-                              {item}
-                              <span className="sr-only"> (in every home)</span>
+                              <span>
+                                {words}
+                                <span className="sr-only"> (in every home)</span>
+                              </span>
                             </span>
                           ) : pictured ? (
                             // px-2, as the highlight's, so its words line up with a highlighted item's.
                             <span className="inline-flex items-start gap-1.5 px-2">
                               <AmenityIcon item={item} className="size-5 text-ink-muted adult:size-6" />
-                              {item}
+                              {words}
                             </span>
                           ) : (
-                            item
+                            words
                           )}
                         </li>
                       );
@@ -948,4 +969,24 @@ function Marker({ children }: { children: ReactNode }) {
 
 function Muted({ children }: { children: ReactNode }) {
   return <span className="text-sm text-ink-muted">{children}</span>;
+}
+
+// An amenity's words, opening the passages it was read from on hover, focus or tap (CCARE-358), as
+// the tags on the home's page do (AmenityTags) and with the same heading. Definition puts its box on
+// the page's top layer, as each cell here clips what overflows it (fold-cell, and the phone cards).
+// The box can't be clicked into, so the pages are plain words here; they link on the home's page.
+// Plain words in Easier to read, as on the home's page, where a box that comes and goes with the
+// pointer is harder to follow; on paper Definition prints as the words alone.
+function AmenityWords({ item, evidence }: { item: string; evidence: AmenityEvidence[] }) {
+  if (evidence.length === 0) return item;
+  return (
+    <>
+      <span className="adult:hidden">
+        <Definition title={`Where the report says “${item}”`} meaning={<Passages evidence={evidence} />}>
+          {item}
+        </Definition>
+      </span>
+      <span className="hidden adult:inline">{item}</span>
+    </>
+  );
 }
