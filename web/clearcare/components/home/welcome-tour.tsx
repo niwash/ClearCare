@@ -2,19 +2,18 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { primaryButtonClass, secondaryLinkClass } from "@/components/ui/classes";
+import { primaryButtonClass } from "@/components/ui/classes";
 import { MAX_COMPARED } from "@/lib/compare";
 
 // The welcome tour (CCARE-164): a short walk around the site from the home page, pointing at one
 // part at a time, in the order of the How to navigate ClearCare guide (/guides/using-clearcare).
 // Every visitor is offered it in a box in the bottom-left corner ("New to ClearCare?"), never
-// started on it; "Take a quick tour" in the welcome band starts it too, and the guide links to
-// /?tour, which starts it on arrival.
+// started on it, and the guide links to /?tour, which starts it on arrival. The home page has no
+// button of its own for it since CCARE-327, which took away the band that held one.
 //
 // It is a native modal <dialog>, like the leaving-site box: focus stays inside it, the page behind
 // can't be used, and Escape skips. Each step's heading takes focus, so screen readers read it.
-// Nothing moves on its own. Without JavaScript there is no tour and the button stays disabled,
-// like the Easier to read button.
+// Nothing moves on its own. Without JavaScript there is no tour.
 
 // Dismissing the offer, or finishing the tour, hides it for the rest of the visit (this tab), so
 // the tour stays an option on the next visit, for returning visitors too (CCARE-184).
@@ -160,11 +159,12 @@ const TOUR_STEPS: TourStep[] = [
     title: "That’s the tour",
     body: (
       <>
-        How to navigate ClearCare has these steps in writing, and you can take the tour again here. Lost? Select{" "}
-        <strong>ClearCare</strong> at the top of any page.
+        How to navigate ClearCare has these steps in writing. Lost? Select <strong>ClearCare</strong> at the top of
+        any page.
       </>
     ),
-    places: [{ selector: '[data-tour="guide-links"]' }],
+    // The home page's steps of getting long-term care (care-steps.tsx, CCARE-327).
+    places: [{ selector: '[data-tour="steps"]' }],
   },
 ];
 
@@ -290,7 +290,7 @@ function highlightPosition(rect: DOMRect): Box {
 const outlineButtonClass =
   "inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-5 font-semibold text-ink no-underline hover:border-primary hover:text-ink adult:rounded-md adult:px-4";
 
-// "Take a quick tour", for the welcome band, with the offer in the corner and the tour itself.
+// The offer in the corner and the tour itself.
 export function WelcomeTour() {
   // The server can't know whether the offer was dismissed, so it renders without it.
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
@@ -300,8 +300,6 @@ export function WelcomeTour() {
   const [rect, setRect] = useState<DOMRect | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const opened = useRef(false);
 
   function go(index: number) {
     const found = findTarget(TOUR_STEPS[index]);
@@ -329,21 +327,12 @@ export function WelcomeTour() {
     requestAnimationFrame(() => go(0));
   }, []);
 
-  // Open and close the dialog with the tour. Afterwards focus goes back to "Take a quick tour",
-  // also when the tour was started from the offer, which has gone by then.
+  // Open and close the dialog with the tour.
   useEffect(() => {
     const box = dialog.current;
     if (!box) return;
-    if (step !== null) {
-      if (!box.open) box.showModal();
-      opened.current = true;
-      return;
-    }
-    if (box.open) box.close();
-    if (opened.current) {
-      opened.current = false;
-      button.current?.focus();
-    }
+    if (step !== null && !box.open) box.showModal();
+    if (step === null && box.open) box.close();
   }, [step]);
 
   // Bring the part into view and keep the highlight on it while the page scrolls or resizes.
@@ -382,10 +371,6 @@ export function WelcomeTour() {
 
   return (
     <>
-      <button ref={button} type="button" onClick={() => go(0)} disabled={!hydrated} className={secondaryLinkClass}>
-        Take a quick tour
-      </button>
-
       {/* Asked, not started (CCARE-164). In the bottom-left corner, clear of the Menu button.
           Straight into <body> (CCARE-184): inside the welcome band it was fixed to the band's
           fade-in animation rather than to the window (an animated translate makes a containing

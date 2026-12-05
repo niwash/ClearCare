@@ -20,7 +20,7 @@ const sources = ["app", "components"]
 
 const named = [...new Set([...tour.matchAll(/\[data-tour="([^"]+)"\]/g)].map((match) => match[1]))];
 
-// display, nav, menu and guide-links.
+// display, nav, menu and steps.
 test("the tour names the parts it points at", () => {
   assert.ok(named.length >= 4, `only found ${named.join(", ")}`);
 });

@@ -620,11 +620,10 @@ export function Timeline({ events, reports }: { events: CentreEvent[]; reports?:
 }
 
 // Notes on the timeline's data, under the card it is on rather than in it (CCARE-278), so they read
-// as a footnote to the section and not as the timeline's last row: how current the timeline is, as
-// the home page's example says it (sample-centre.tsx), and, where the timeline has one, how a change
-// on the register is dated. The register doesn't say when a change happened, so it is dated by when
-// we first saw it (ADR-0031); a registration has its own date. Each is said only of a timeline with
-// a row it is about.
+// as a footnote to the section and not as the timeline's last row: how current the timeline is, and,
+// where the timeline has one, how a change on the register is dated. The register doesn't say when a
+// change happened, so it is dated by when we first saw it (ADR-0031); a registration has its own
+// date. Each is said only of a timeline with a row it is about.
 // updated: when ClearCare last downloaded HIQA's register, from which the register's changes come, if
 // known.
 export function TimelineNotes({ events, updated }: { events: CentreEvent[] | null; updated?: ISODate }) {
