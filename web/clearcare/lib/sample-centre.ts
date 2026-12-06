@@ -1,8 +1,7 @@
 // lib/sample-centre.ts
-// The start page's example: a home picked at random on every load, with what its latest
-// inspection found. Built from the same data as the centre page (getCentre, getCentreReports).
-import { getCentre, getCentreReports, type CentreDetail, type Inspection, type Judgement, type Regulation } from "./centres";
-import { SEVERITY } from "./judgements";
+// The start page's example: a home picked at random on every load, with its latest inspection's
+// judgement counts. Built from the same data as the centre page (getCentre, getCentreReports).
+import { getCentre, getCentreReports, type CentreDetail, type Inspection, type Judgement } from "./centres";
 import { searchCentres } from "./search";
 
 // Homes tried before giving up, in case the first picks have no reports loaded yet.
@@ -10,16 +9,10 @@ const ATTEMPTS = 5;
 
 type Judged = Exclude<Judgement, "not-assessed">;
 
-export interface SampleFinding {
-  regulation: Regulation;
-  judgement: Exclude<Judged, "compliant">;
-}
-
 export interface SampleCentre {
   centre: CentreDetail;
   latest: Inspection;
   counts: Record<Judged, number>;
-  findings: SampleFinding[]; // not fully compliant at the latest inspection, worst first
 }
 
 export async function getSampleCentre(total: number | null): Promise<SampleCentre | null> {
@@ -46,14 +39,10 @@ async function summarise(id: string): Promise<SampleCentre | null> {
   if (!latest) return null;
 
   const counts: Record<Judged, number> = { compliant: 0, "substantially-compliant": 0, "not-compliant": 0 };
-  const findings: SampleFinding[] = [];
   for (const row of reports.history) {
     const judgement = row.results[latest.id];
-    if (!judgement) continue;
-    counts[judgement]++;
-    if (judgement !== "compliant") findings.push({ regulation: row.regulation, judgement });
+    if (judgement) counts[judgement]++;
   }
-  findings.sort((a, b) => SEVERITY[b.judgement] - SEVERITY[a.judgement] || a.regulation.number - b.regulation.number);
 
-  return { centre: lookup.centre, latest, counts, findings };
+  return { centre: lookup.centre, latest, counts };
 }
