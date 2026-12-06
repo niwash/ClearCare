@@ -2,21 +2,25 @@
 
 // "Your saved homes" on Compare Homes (CCARE-329): every home saved with the heart, newest first,
 // each with a box to tick to put it in the comparison table below, up to five, and a heart to unsave
-// it. Ticking or unticking changes the table's homes, and CompareSync redraws the page with them.
-// With five ticked, the other boxes can't be ticked, and a note under the heading says why. Nothing
-// shows until the saved list is known, after hydration, and nothing at all with none saved: the page
-// then shows the steps to start (NoneCompared). Clear saved homes leaves an Undo in its place.
+// it. The last home unsaved here leaves an Undo in its place. Ticking or unticking changes the
+// table's homes, and CompareSync redraws the page with them. With five ticked, the other boxes
+// can't be ticked, and a note under the heading says why. With nothing saved or to undo, the page
+// shows the steps to start (NoneCompared).
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LastSearchLink } from "@/components/search/last-search";
 import { ICON_PATHS } from "@/components/ui/icons";
 import { formatWeeklyPrice } from "@/lib/centre-format";
 import { MAX_COMPARED, type ComparedHome } from "@/lib/compare";
-import { addToCompare, announce, clearSaved, fillDetails, removeFromCompare, restoreCleared, unsaveHome, useAddingHome, useComparedHomes, useSavedHomes, type Cleared } from "./compare-store";
+import {
+  addToCompare, announce, clearSaved, fillDetails, removeFromCompare, restoreCleared, restoreUnsaved,
+  savedPlace, unsaveHome, useAddingHome, useComparedHomes, useSavedHomes, type Cleared, type Unsaved,
+} from "./compare-store";
 import { fadeOutThen, showAgain } from "./fade-out";
 
 const FULL_NOTE_ID = "compare-full-note";
 const actionClass = "min-h-11 rounded-full px-3 py-1.5 text-center text-sm font-semibold sm:px-4 adult:rounded-md";
+const undoClass = "min-h-11 shrink-0 rounded-md px-3 font-semibold text-primary underline underline-offset-4 hover:bg-surface-muted";
 
 export function SavedHomes() {
   const saved = useSavedHomes();
@@ -26,15 +30,21 @@ export function SavedHomes() {
   // What Clear saved homes took away, for Undo: offered while the list is still empty.
   const [cleared, setCleared] = useState<Cleared | null>(null);
   const undoButton = useRef<HTMLButtonElement>(null);
+  const [removed, setRemoved] = useState<Unsaved | null>(null);
+  const undoRemovalButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (cleared) undoButton.current?.focus({ preventScroll: true });
   }, [cleared]);
+  useEffect(() => {
+    if (removed) undoRemovalButton.current?.focus({ preventScroll: true });
+  }, [removed]);
 
-  // Homes saved again some other way, such as in another tab: the Undo is for a list that's gone.
+  // A home can also be saved again through the drawer or in another tab.
   if (cleared && saved && saved.length > 0) setCleared(null);
+  if (removed && saved?.some((home) => home.id === removed.home.id)) setRemoved(null);
 
   if (!saved || !compared) return null;
-  if (saved.length === 0) {
+  if (saved.length === 0 && !removed) {
     if (!cleared) return null;
     return (
       // In place of the list, which went with the homes; NoneCompared, under it, says how to start.
@@ -52,7 +62,7 @@ export function SavedHomes() {
             // After the list is drawn again.
             requestAnimationFrame(() => document.getElementById("saved-h")?.focus({ preventScroll: true }));
           }}
-          className="min-h-11 rounded-md px-3 font-semibold text-primary underline underline-offset-4 hover:bg-surface-muted"
+          className={undoClass}
         >
           Undo
         </button>
@@ -62,17 +72,19 @@ export function SavedHomes() {
 
   const picked = new Set(compared.map((home) => home.id));
   const full = compared.length >= MAX_COMPARED;
+  const rows: (ComparedHome | Unsaved)[] = [...saved];
+  if (removed) rows.splice(removed.savedIndex, 0, removed);
 
   return (
     <section aria-labelledby="saved-h" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div className="flex min-w-0 flex-col gap-1">
-          {/* tabIndex -1: focus comes here when a heart takes its home, and itself, away. */}
+          {/* tabIndex -1: the comparison's Remove buttons and bulk Undo can move focus here. */}
           <h2 id="saved-h" tabIndex={-1} className="scroll-mt-[calc(var(--header-offset)+1rem)] font-heading text-xl font-semibold md:text-2xl">
             Your saved homes{" "}
             <span className="font-sans text-base font-normal text-ink-muted">· {saved.length}</span>
           </h2>
-          <div className="relative text-ink-muted">
+          <div hidden={saved.length === 0} className="relative text-ink-muted">
             {/* Keep the space for the instructions while the server redraws the table. */}
             <p className={addingHome ? "opacity-0" : undefined}>
               Tick up to {MAX_COMPARED} to see them side by side below.
@@ -90,7 +102,7 @@ export function SavedHomes() {
             </p>
           )}
         </div>
-        <div className="flex items-stretch gap-2">
+        <div hidden={saved.length === 0} className="flex items-stretch gap-2">
           <LastSearchLink className={`${actionClass} inline-flex items-center justify-center bg-primary text-on-primary no-underline hover:bg-primary-hover hover:text-on-primary`}>
             Search for other homes
           </LastSearchLink>
@@ -98,6 +110,7 @@ export function SavedHomes() {
             type="button"
             onClick={() => {
               // Undo takes their place, and focus, as this button goes with the list.
+              setRemoved(null);
               setCleared(clearSaved());
               announce("Your saved homes are cleared. Undo is next.");
             }}
@@ -109,7 +122,34 @@ export function SavedHomes() {
       </div>
 
       <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        {saved.map((home) => {
+        {rows.map((row) => {
+          if ("savedIndex" in row) {
+            return (
+              <li
+                key={row.home.id}
+                className="flex min-h-14 items-center justify-between gap-2 rounded-xl border-2 border-dashed border-line bg-surface px-2 text-sm adult:rounded-lg"
+              >
+                <span className="min-w-0 wrap-break-word py-2 pl-1">
+                  <strong>{row.home.name}</strong> removed from your saved homes.
+                </span>
+                <button
+                  ref={undoRemovalButton}
+                  type="button"
+                  onClick={() => {
+                    if (row.comparedIndex !== -1 && compared.length < MAX_COMPARED) showAgain(row.home.id);
+                    restoreUnsaved(row);
+                    setRemoved(null);
+                    announce(`${row.home.name} is saved again.`);
+                    requestAnimationFrame(() => document.getElementById(`saved-heart-${row.home.id}`)?.focus({ preventScroll: true }));
+                  }}
+                  className={undoClass}
+                >
+                  Undo<span className="sr-only"> removing {row.home.name}</span>
+                </button>
+              </li>
+            );
+          }
+          const home = row;
           const checked = picked.has(home.id);
           const blocked = full && !checked;
           return (
@@ -155,13 +195,17 @@ export function SavedHomes() {
                   <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />
                 </IconLink>
                 <button
+                  id={`saved-heart-${home.id}`}
                   type="button"
                   onClick={() => {
                     // Out of the table too, so its column fades out first if it's there.
-                    fadeOutThen(home.id, () => unsaveHome(home.id));
-                    announce(`${home.name} removed from your saved homes.`);
-                    // preventScroll: focus moves for keyboard users, but the page stays put.
-                    document.getElementById("saved-h")?.focus({ preventScroll: true });
+                    fadeOutThen(home.id, () => {
+                      const place = savedPlace(home.id);
+                      if (!place) return;
+                      unsaveHome(home.id);
+                      setRemoved(place);
+                      announce(`${home.name} removed from your saved homes. Undo is available.`);
+                    });
                   }}
                   aria-label={`Remove ${home.name} from your saved homes`}
                   title="Remove from your saved homes"
