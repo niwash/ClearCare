@@ -1,5 +1,5 @@
 // components/guides/guide-hero.tsx
-// The top of a guide, flush under the site header like the home page's carousel: the guide's
+// The top of a guide, flush under the site header: the guide's
 // title on a panel of the soft welcome colours whose slanted edge cuts into the guide's photo, the same photo
 // as its card on the resources page. On phones the panel sits under the photo. The words are never
 // over the photo, so it is the same in the adult-centred design. The guide's slide-ups further down
@@ -20,8 +20,8 @@ export function GuideHero({ guide }: { guide: Guide }) {
       <SlideUp slideOnOpen={false} />
 
       <header className={`${fullWidthClass} -mt-6 md:-mt-10`}>
-        {/* Kept short (CCARE-164: less scrolling): half photo and half words, like the home page's
-          carousel, and a shallow photo on phones. The words' panel sets the height, at least 18rem
+        {/* Kept short (CCARE-164: less scrolling): half photo and half words, and a shallow photo on
+          phones. The words' panel sets the height, at least 18rem
           (22rem from lg), so a long title and summary make it taller rather than overflow. */}
         <div className="relative flex flex-col md:block">
           {/* No photo on paper (CCARE-325). */}

@@ -84,11 +84,10 @@ export default function PrivacyPage() {
                 map's pictures as it is moved. The homes' positions come from ClearCare's API through the
                 site's server (ADR-0029) and are drawn in the browser. The home's photo (CCARE-209,
                 components/centre/centre-photo.tsx) is Google's Places UI Kit, whose library is not loaded
-                until the visitor presses "Photos" on the map. Where there is no map (the start page's
-                example home, and a home's page on a deployment that can't draw one), the frame waits
-                for "Show photos" instead, and that agreement lasts the visit (sessionStorage, key
-                "photos-agreed"). The photo comes from Google into the visitor's browser; nothing of
-                Google's is stored on our servers (ADR-0030).
+                until the visitor presses "Photos" on the map. Where there is no map (a home's page on a
+                deployment that can't draw one), the frame waits for "Show photos" instead, and that
+                agreement lasts the visit (sessionStorage, key "photos-agreed"). The photo comes from Google
+                into the visitor's browser; nothing of Google's is stored on our servers (ADR-0030).
                 Measured on 2 Dec 2026 in headless Chrome with an empty profile, on a local run of a
                 home's overview opened 1440px and 390px wide with nothing pressed: requests went to
                 maps.googleapis.com, maps.gstatic.com, fonts.googleapis.com and fonts.gstatic.com, and

@@ -5,9 +5,13 @@ export type Guide = {
   // Unset when the guide is finished. A draft is readable but still changing; a coming-soon
   // guide isn't written yet, so the resources page lists it without a link.
   status?: "draft" | "coming-soon";
-  // Sets the mood on the guide's card and at the top of its page; its alt text is empty. Credits
-  // are in components/home/feature-carousel.tsx, except navigate.jpg: Andrea Piacquadio,
-  // https://www.pexels.com/photo/cheerful-senior-mother-and-adult-daughter-using-smartphone-together-3791664/
+  // Sets the mood on the guide's card and at the top of its page; its alt text is empty. The photos
+  // are free to use without credit (Pexels licence), downloaded at 1600px wide:
+  // report.jpg     SHVETS production, https://www.pexels.com/photo/elderly-woman-reading-a-document-7545330/
+  // family.jpg     Kampus Production, https://www.pexels.com/photo/a-woman-and-an-elderly-man-in-the-living-room-7551665/
+  // fair-deal.jpg  Kampus Production, https://www.pexels.com/photo/elderly-couple-sitting-at-the-table-with-documents-and-using-a-smartphone-7477702/
+  // phone.jpg      Karolina Grabowska (kaboompics.com), https://www.pexels.com/photo/serious-lady-talking-on-smartphone-and-taking-notes-on-paper-4491477/
+  // navigate.jpg   Andrea Piacquadio, https://www.pexels.com/photo/cheerful-senior-mother-and-adult-daughter-using-smartphone-together-3791664/
   photo: string;
   // Which part of the photo to keep when a wide frame crops it (the guide's banner, its cards),
   // written out in full for Tailwind. Unset keeps the default, about a third of the way down.
