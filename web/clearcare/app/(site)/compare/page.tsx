@@ -463,7 +463,7 @@ function buildGroups(columns: Column[], showAllRegulations: boolean): Group[] {
               home's page (fromLatestReport): an older report is named by its date in the lists. */}
           <strong className="font-semibold text-ink">
             {allFromLatest
-              ? "Read by an AI tool from the home's latest inspection report."
+              ? "Read by an AI tool from each home's latest inspection report."
               : "Read by an AI tool from each home's inspection report."}
           </strong>{" "}
           AI can make mistakes, so always call the home to confirm, and to ask about anything not listed here.
