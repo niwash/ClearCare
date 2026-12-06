@@ -48,7 +48,7 @@ The mentors gave feedback at the weekly meetings (see [week_7.md](../../document
 
 ## Tickets and branches
 
-Every change above was merged into `main` through a pull request from the branch below.
+Every change above was merged into `main` through a pull request from the branch below. The GitHub repository is connected to Jira: each branch name starts with its ticket key, so the branch, its commits and its pull request show on that ticket in Jira.
 
 | Ticket | Branch | Pull request | Merged |
 | --- | --- | --- | --- |
