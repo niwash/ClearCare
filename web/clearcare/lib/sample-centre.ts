@@ -1,8 +1,8 @@
 // lib/sample-centre.ts
 // The start page's example: a home picked at random on every load, with what its latest
 // inspection found. Built from the same data as the centre page (getCentre, getCentreReports).
-import { getCentre, getCentreAmenities, getCentreReports, type CentreAmenities, type CentreDetail, type Inspection, type Judgement, type Regulation } from "./centres";
-import { changeFrom, SEVERITY, type Change } from "./judgements";
+import { getCentre, getCentreReports, type CentreDetail, type Inspection, type Judgement, type Regulation } from "./centres";
+import { SEVERITY } from "./judgements";
 import { searchCentres } from "./search";
 
 // Homes tried before giving up, in case the first picks have no reports loaded yet.
@@ -12,20 +12,14 @@ type Judged = Exclude<Judgement, "not-assessed">;
 
 export interface SampleFinding {
   regulation: Regulation;
-  judgement: Judged;
-  // Compared with the last inspection before this one that assessed the regulation.
-  change?: Change;
+  judgement: Exclude<Judged, "compliant">;
 }
 
 export interface SampleCentre {
   centre: CentreDetail;
   latest: Inspection;
-  reportCount: number;
-  firstYear: number;
   counts: Record<Judged, number>;
   findings: SampleFinding[]; // not fully compliant at the latest inspection, worst first
-  // What the home offers, as on its record (CCARE-258), or null when nothing has been read yet.
-  amenities: CentreAmenities | null;
 }
 
 export async function getSampleCentre(total: number | null): Promise<SampleCentre | null> {
@@ -46,12 +40,10 @@ async function randomCentreId(total: number | null): Promise<string | null> {
 }
 
 async function summarise(id: string): Promise<SampleCentre | null> {
-  const [lookup, reports, amenities] = await Promise.all([getCentre(id), getCentreReports(id), getCentreAmenities(id)]);
+  const [lookup, reports] = await Promise.all([getCentre(id), getCentreReports(id)]);
   if (lookup.status !== "found" || !reports) return null;
-  const judged = reports.inspections.filter((inspection) => inspection.regulationJudgements);
-  const latest = judged.at(-1);
+  const latest = reports.inspections.filter((inspection) => inspection.regulationJudgements).at(-1);
   if (!latest) return null;
-  const earlier = judged.slice(0, -1).reverse(); // most recent first
 
   const counts: Record<Judged, number> = { compliant: 0, "substantially-compliant": 0, "not-compliant": 0 };
   const findings: SampleFinding[] = [];
@@ -59,20 +51,9 @@ async function summarise(id: string): Promise<SampleCentre | null> {
     const judgement = row.results[latest.id];
     if (!judgement) continue;
     counts[judgement]++;
-    if (judgement === "compliant") continue;
-
-    const before = earlier.map((inspection) => row.results[inspection.id]).find(Boolean);
-    findings.push({ regulation: row.regulation, judgement, change: before && changeFrom(before, judgement) });
+    if (judgement !== "compliant") findings.push({ regulation: row.regulation, judgement });
   }
   findings.sort((a, b) => SEVERITY[b.judgement] - SEVERITY[a.judgement] || a.regulation.number - b.regulation.number);
 
-  return {
-    centre: lookup.centre,
-    latest,
-    reportCount: reports.inspections.length,
-    firstYear: new Date(reports.inspections[0].date).getUTCFullYear(),
-    counts,
-    findings,
-    amenities,
-  };
+  return { centre: lookup.centre, latest, counts, findings };
 }
