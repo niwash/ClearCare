@@ -3,7 +3,7 @@
 **Created:** 07 December 2026\
 **Modified:** 07 December 2026
 
-This file lists each possible ticket from the Phase 2 interviews, what was changed in response, and the Jira ticket and git branch for each change. It covers the 12 participants in [Phase_2](Phase_2/), interviewed from 16 November to 3 December 2026. P2_12 raised no possible tickets.
+This file lists each possible ticket from the Phase 2 interviews, what was changed in response, and the Jira ticket for each change. It covers the 12 participants in [Phase_2](Phase_2/), interviewed from 16 November to 3 December 2026. P2_12 raised no possible tickets.
 
 ## Summary
 
@@ -165,32 +165,6 @@ These were not in a participant's possible tickets, but the pull request or the 
 | P2_5 | Expected Easier to read to simplify the wording | The line under Easier to read says what it changes | CCARE-318 | 26 Nov |
 | P2_5 | Confused by "substantially compliant" | The home page's example card opens each judgement's meaning | CCARE-327 | 5 Dec |
 | P2_6 | Moved the map out of Dublin and saw no homes before noticing the county filter | The search map draws the searched county's boundary | CCARE-319 | 26 Nov |
-
-## Tickets and branches
-
-Every change above was merged into `main` through a pull request from the branch below. The GitHub repository is connected to Jira: each branch name starts with its ticket key, so the branch, its commits and its pull request show on that ticket in Jira.
-
-| Ticket | Branch | Pull request | Merged |
-| --- | --- | --- | --- |
-| CCARE-258 | `CCARE-258-address-p2-1-feedback-ux-ui` | #205 | 18 Nov |
-| CCARE-278 | `CCARE-278-address-p2-2-4-feedback-ux-ui` | #220 | 20 Nov |
-| CCARE-283 | `CCARE-283-glossary` | #232 | 23 Nov |
-| CCARE-297 | `CCARE-297-visual-changes` | #242 | 25 Nov |
-| CCARE-318 | `CCARE-318-address-p2-5-6-feedback-ux-ui` | #256 | 26 Nov |
-| CCARE-319 | `CCARE-319-county-outline` | #257 | 26 Nov |
-| CCARE-325 | `CCARE-325-guides-overhaul` | #264 | 30 Nov |
-| CCARE-329 | `CCARE-329-shortlist-to-favorite` | #266 | 30 Nov |
-| CCARE-332 | `CCARE-332-fix-breadcrumbing-and-redirects` | #267 | 30 Nov |
-| CCARE-343 | `CCARE-343-PEUI-what-to-ask` | #272 | 2 Dec |
-| CCARE-342 | `CCARE-342-PEUI-search-distance-api` | #273 | 2 Dec |
-| CCARE-342 | `CCARE-342-PEUI-search-distance` | #274 | 2 Dec |
-| CCARE-340 | `CCARE-340-PEUI-inspection-matrix` | #278 | 3 Dec |
-| CCARE-341 | `CCARE-341-PEUI-home-tabs` | #279 | 3 Dec |
-| CCARE-334 | `CCARE-334-PEUI-street-search` | #282 | 3 Dec |
-| CCARE-327 | `CCARE-327-home-page-shorter` | #293 | 5 Dec |
-| CCARE-359 | `CCARE-359-add-what-to-ask-questions` | #294 | 5 Dec |
-| CCARE-327 | `CCARE-327-example-card-counts` | #298 | 6 Dec |
-| CCARE-358 | `CCARE-358-hoverable-amenities-on-comparison` | #296 | 6 Dec |
 
 ## Changes made since, to the same features
 
