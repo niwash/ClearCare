@@ -760,7 +760,11 @@ function HomeHeading({ column, inline = false }: { column: Column; inline?: bool
       <div className="flex flex-col items-start gap-1">
         {column.status === "found" ? (
           <>
-            <Link href={homePath(column.centre)} className="font-heading text-base font-semibold leading-snug text-ink no-underline hover:underline lg:text-xl adult:text-xl adult:underline">
+            {/* wrap-anywhere, not only the cell's break-words: in this column of flex items a word
+                longer than the column, as "Kilmainhamwood" is with five homes on an iPad Pro, set the
+                name's width and ran into the next column. Safari won't hyphenate a capitalised name,
+                so it breaks there without a hyphen (CCARE-372). */}
+            <Link href={homePath(column.centre)} className="max-w-full font-heading text-base font-semibold leading-snug text-ink no-underline wrap-anywhere hover:underline lg:text-xl adult:text-xl adult:underline">
               {name}
             </Link>
             <span className="text-sm text-ink-muted">Co. {column.centre.county}</span>
