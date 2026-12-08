@@ -1,18 +1,18 @@
 # Changes made after the Phase 1 user evaluation
 
 **Created:** 06 December 2026\
-**Modified:** 06 December 2026
+**Modified:** 07 December 2026
 
-This file lists each piece of Phase 1 feedback, what was changed in response, and the Jira ticket and git branch for each change. It covers the 8 participants in [phase_1_responses.md](Phase_1/phase_1_responses.md) and the project mentors' weekly feedback over the same period (21 October to 7 November 2026).
+This file lists each piece of Phase 1 feedback, what was changed in response, and the Jira ticket for each change. It covers the 8 participants in [phase_1_responses.md](Phase_1/phase_1_responses.md) and the project mentors' weekly feedback since the first meeting on Friday 18 September 2026, the day the repository was set up. The meeting notes don't record the date each piece of mentor feedback was given.
 
 ## Summary
 
 | Source | Points raised | Done | Partly | Not taken up |
 | --- | --- | --- | --- | --- |
 | Participants | 10 | 7 | 1 | 2 |
-| Mentors | 6 | 6 | 0 | 0 |
+| Mentors | 9 | 9 | 0 | 0 |
 
-- **Done:** less text, softer wording about the HSE's financial assessment, Compare Homes, What to Ask and The Long-Term Care Checklist instead of an FAQ, amenity icons, "last checked" and "last updated" dates, and a printable visit checklist.
+- **Done:** less text, softer wording about the HSE's financial assessment, Compare Homes, What to Ask and The Long-Term Care Checklist instead of an FAQ, amenity icons, "last checked" and "last updated" dates, and a printable visit checklist. For the mentors: a warmer design, a wider page, a welcome tour, legal research, search by place with a map and landmarks, the move to AWS, user accounts with saved searches and alerts, and rewritten guides.
 - **Partly done:** the mix of serif headings and sans serif body text was kept on purpose. Easier to read now uses the same heading font as the standard design.
 - **Not taken up:** staff qualifications (not possible for legal reasons) and celebration services (no reliable data source; the "Social gatherings & celebrations" amenity filter partly covers it).
 
@@ -35,7 +35,7 @@ This file lists each piece of Phase 1 feedback, what was changed in response, an
 
 ## Mentor feedback and the changes made
 
-The mentors gave feedback at the weekly meetings (see [week_7.md](../../documentations/meetings/week_7.md)). Five of the six changes were live before 3 November.
+The mentors gave feedback at the weekly meetings. The first six themes are from the ClearCare User Evaluation Report. The rest are recorded in the meeting notes for [week 6](../../documentations/meetings/week_6.md) and [week 8](../../documentations/meetings/week_8.md), or were confirmed by the team. The guides feedback was given during Phase 2, but is listed here because it came from the weekly mentor meetings, not from a Phase 2 participant.
 
 | Mentor theme | Change made | Ticket | Date | Status |
 | --- | --- | --- | --- | --- |
@@ -44,46 +44,10 @@ The mentors gave feedback at the weekly meetings (see [week_7.md](../../document
 | Too much empty space on wide screens | Wider page column on large desktop screens | CCARE-190 | 2 Nov | Done |
 | No clear user flow | A welcome tour for new visitors, also offered to returning visitors and dismissible for the rest of the visit | CCARE-164, CCARE-184 | 28 Oct, 2 Nov | Done |
 | Is it legal to process public reports with an LLM? | HIQA's licence terms, GDPR and EU law researched. A privacy notice says how reports are processed and data is stored. The footer says ClearCare is independent and isn't affiliated with or endorsed by HIQA | CCARE-174, CCARE-139 | 29 Oct (research added 4 Dec) | Done |
-| Inconsistent search results | Typing a county name applies the county filter in both search boxes. A letter O in an Eircode is read as zero, in the register and in searches | CCARE-219, CCARE-223, CCARE-224 | 8 Nov, 9 Nov | Done |
-
-## Tickets and branches
-
-Every change above was merged into `main` through a pull request from the branch below. The GitHub repository is connected to Jira: each branch name starts with its ticket key, so the branch, its commits and its pull request show on that ticket in Jira.
-
-| Ticket | Branch | Pull request | Merged |
-| --- | --- | --- | --- |
-| CCARE-127 | `CCARE-127-comparison-grid-with-local-storage` | #120 | 29 Oct |
-| CCARE-139 | `CCARE-139-hiqa-llm-legality` | #110 | 4 Dec |
-| CCARE-146 | `CCARE-146-fair-deal-ui-overhaul` | #118 | 29 Oct |
-| CCARE-163 | `CCARE-163-show-amenities` | #140 | 4 Nov |
-| CCARE-164 | `CCARE-164-address-ui-feedback` | #105 | 28 Oct |
-| CCARE-164 | `CCARE-164-welcome-tutorial` | #108 | 28 Oct |
-| CCARE-174 | `CCARE-174-privacy-notice` | #112 | 29 Oct |
-| CCARE-174 | `CCARE-174-contact-address` | #121 | 29 Oct |
-| CCARE-179 | `CCARE-179-website-design-changes` | #122 | 30 Oct |
-| CCARE-184 | `CCARE-184-visual-bug-fixes` | #126 | 2 Nov |
-| CCARE-185 | `CCARE-185-clearcare-logo` | #151 | 5 Nov |
-| CCARE-189 | `CCARE-189-comparison-grid-ux-ui` | #147 | 6 Nov |
-| CCARE-190 | `CCARE-190-wider-view-for-desktops` | #129 | 2 Nov |
-| CCARE-207 | `CCARE-207-inspection-findings-promise-trails` | #149 | 6 Nov |
-| CCARE-208 | `CCARE-208-reword-check-money` | #152 | 5 Nov |
-| CCARE-212 | `CCARE-212-centre-details-subpages` | #170 | 12 Nov |
-| CCARE-219 | `CCARE-219-county-search` | #158 | 8 Nov |
-| CCARE-223 | `CCARE-223-eircode-o` | #166 | 9 Nov |
-| CCARE-224 | `CCARE-224-eircode-search` | #167 | 9 Nov |
-| CCARE-225 | `CCARE-225-amenities-iconography` | #168 | 9 Nov |
-| CCARE-232 | `CCARE-232-homepage-ux-ui` | #190 | 13 Nov |
-| CCARE-258 | `CCARE-258-address-p2-1-feedback-ux-ui` | #205 | 18 Nov |
-| CCARE-278 | `CCARE-278-address-p2-2-4-feedback-ux-ui` | #220 | 20 Nov |
-| CCARE-298 | `CCARE-298-regulation-theme-icons` | #243 | 25 Nov |
-| CCARE-325 | `CCARE-325-guides-overhaul` | #264 | 30 Nov |
-| CCARE-327 | `CCARE-327-home-page-shorter` | #293 | 5 Dec |
-| CCARE-336 | `CCARE-336-PEUI-fair-deal` | #271 | 2 Dec |
-| CCARE-338 | `CCARE-338-PEUI-update-process-of-long-term-care-diagram-and-checklist` | #275 | 2 Dec |
-| CCARE-339 | `CCARE-339-PEUI-compare-homes` | #277 | 3 Dec |
-| CCARE-340 | `CCARE-340-PEUI-inspection-matrix` | #278 | 3 Dec |
-| CCARE-343 | `CCARE-343-PEUI-what-to-ask` | #272 | 2 Dec |
-| CCARE-359 | `CCARE-359-add-what-to-ask-questions` | #294 | 5 Dec |
+| Inconsistent search results, and a search that doesn't fit how families search: a family may not search by county, and a nearer home can be in another county (weeks 6 and 8) | Typing a county name applies the county filter in both search boxes, and a letter O in an Eircode is read as zero (CCARE-219, CCARE-223, CCARE-224). Each home is geocoded, and a search from a place lists the nearest homes first (CCARE-221, CCARE-226, CCARE-228). Results show on a map, with one box for a name or a place (CCARE-229, CCARE-230). Picking a county's suggestion searches the county (CCARE-280). A town's search is measured from its landmark (CCARE-305, CCARE-320, CCARE-324, CCARE-322). A street can be searched (CCARE-334, GitHub issue #253). A place search lists the homes within a distance of it, whatever their county (CCARE-342) | CCARE-219, CCARE-223, CCARE-224, CCARE-221, CCARE-226, CCARE-228, CCARE-229, CCARE-230, CCARE-280, CCARE-305, CCARE-320, CCARE-324, CCARE-322, CCARE-334, CCARE-342 | 8 Nov to 3 Dec | Done |
+| Re-evaluate the system architecture (week 6) | ClearCare moved from the shared OCI VM to AWS: the site and the API on ECS Fargate behind one load balancer, PostgreSQL on RDS, raw files in S3, and the pipeline as scheduled Fargate tasks, all set up with Terraform (part of CCARE-149) | CCARE-151, CCARE-155, CCARE-177 | 27 Oct to 30 Oct | Done |
+| Make the site feel more personal, with user accounts (week 6) | Sign up, sign in and sign out with Amazon Cognito (CCARE-166, CCARE-167, CCARE-170, CCARE-178). A signed-in family's search filters are saved and open again on any device (CCARE-210). Email alerts for a home, a county or all homes when a new report is published (CCARE-264 to CCARE-271, CCARE-321). A profile menu and account pages (CCARE-354) | CCARE-166, CCARE-167, CCARE-170, CCARE-178, CCARE-210, CCARE-264 to CCARE-271, CCARE-321, CCARE-354 | 28 Oct to 4 Dec | Done |
+| The guides are out of date, confusing and hard to understand (during Phase 2) | Each guide shows when its facts were last checked against its sources (CCARE-310). Six statements that differed from their sources were corrected (CCARE-314). All five guides were rewritten in plainer sections, with numbered citations and step trackers (CCARE-325). Fair Deal Explained was reworked from the HSE's booklet (CCARE-336), and the long-term care steps and checklist were updated (CCARE-338) | CCARE-310, CCARE-314, CCARE-325, CCARE-336, CCARE-338 | 25 Nov to 2 Dec | Done |
 
 ## Changes made since, to the same features
 
@@ -98,6 +62,6 @@ Some Phase 1 changes were later reworked, mostly after Phase 2 testing. The tabl
 
 - Phase 1 responses: [Phase_1/phase_1_responses.md](Phase_1/phase_1_responses.md)
 - ClearCare User Evaluation Report, Sections 1.1 and 2.4.1 and Figure 6 (themes from Phase 1 feedback and the team's response)
-- Week 7 meeting minutes, 30 Oct 2026: [documentations/meetings/week_7.md](../../documentations/meetings/week_7.md)
+- Meeting minutes with mentor feedback: [week 6](../../documentations/meetings/week_6.md) (23 Oct 2026) and [week 8](../../documentations/meetings/week_8.md) (6 Nov 2026)
 - Easier to read design notes: [documentations/designs/easier-to-read-toggle.md](../../documentations/designs/easier-to-read-toggle.md)
-- Pull requests and commits on `main`, 21 Oct to 6 Dec 2026, checked against the code at `f9d1449`
+- Pull requests and commits on `main`, 27 Oct to 6 Dec 2026, checked against the code at `f9d1449`
