@@ -46,7 +46,6 @@ type CentreHighlightsProps = {
 
 export function CentreHighlights({ highlights, trails, inspections, trailsHref, inspectionsHref }: CentreHighlightsProps) {
   if (highlights.length === 0) return null;
-  const count = COUNT_WORDS[highlights.length] ?? String(highlights.length);
 
   return (
     <section id="first" aria-labelledby="first-h" className={`${sectionScrollMargin} flex flex-col gap-6`}>
@@ -54,7 +53,7 @@ export function CentreHighlights({ highlights, trails, inspections, trailsHref, 
         {/* Every regulation is on the inspection history, for anyone who wants more than these. */}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <h2 id="first-h" className={sectionHeadingClass}>
-            Key Issues
+            Key Issues Found
           </h2>
           <div className="flex flex-wrap items-center gap-2">
             <RecordPrintButton />
@@ -66,9 +65,11 @@ export function CentreHighlights({ highlights, trails, inspections, trailsHref, 
             </Link>
           </div>
         </div>
+        {/* What makes a key issue, in the order of the rules in addFindings (lib/findings.ts), so the
+            name isn't read as only repeats (CCARE-374). */}
         <p className="max-w-3xl text-ink">
-          {highlights.length === 1 ? "One thing" : `${count[0].toUpperCase()}${count.slice(1)} things`} from this
-          home&apos;s reports worth reading in full, in the inspector&apos;s or the home&apos;s own words.
+          Regulations that were found Not Compliant at the latest inspection, not fully compliant at two or more
+          inspections in a row, or have a promised fix that no inspection has yet checked.
         </p>
       </div>
 
