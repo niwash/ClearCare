@@ -62,7 +62,7 @@ Recommended action: record who created or contributed to each material component
 
 The team should review the current contractual terms for both OpenAI and Anthropic, including provisions on customer inputs, generated outputs, permitted use, intellectual-property claims, indemnities and any restrictions that apply to the relevant API service. Do not assume that an API provider’s terms give ClearCare exclusive ownership of every output or that an output is automatically protected by copyright. The legal position can depend on the degree of human creative contribution, the content generated and whether the output reproduces or closely resembles protected third-party material.
 
-The project’s implementation is located in `Research/Data Extraction/extractor.py`, and its architecture is documented in `docs/adr/0021-amenities-read-from-reports.md`. ADR 0021 records Anthropic Claude Haiku 5.5 as the default model and OpenAI GPT-4o-mini as an alternative selected with `--provider openai`. The model used is stored with each extraction result. This description follows the implementation configuration recorded in ADR 0021. Retain the underlying report reference and treat extracted fields as source-linked information rather than as an independently owned replacement for the report. Human review, source traceability and careful wording reduce the risk of presenting model-generated content as an official HIQA statement.
+The project’s implementation is located in `pipeline/src/clearcare_pipeline/amenities/manual.py`, and its architecture is documented in `docs/adr/0021-amenities-read-from-reports.md`. ADR 0021 records Anthropic Claude Haiku 5.5 as the default model and OpenAI GPT-4o-mini as an alternative selected with `--provider openai`. The model used is stored with each extraction result. This description follows the implementation configuration recorded in ADR 0021. Retain the underlying report reference and treat extracted fields as source-linked information rather than as an independently owned replacement for the report. Human review, source traceability and careful wording reduce the risk of presenting model-generated content as an official HIQA statement.
 
 ### 3.4 IP checks before publication or wider deployment
 
@@ -78,7 +78,7 @@ Verification point: this section identifies the IP issues relevant to ClearCare 
 
 ### 4.1 Amenity extraction — Anthropic Claude Haiku
 
-The implementation is located at `Research/Data Extraction/extractor.py`; its design and operating assumptions are documented in `docs/adr/0021-amenities-read-from-reports.md`. ADR 0021 identifies Anthropic Claude Haiku 5.5 as the default model. OpenAI GPT-4o-mini is available as an alternative only when `--provider openai` is selected. The extractor reads HIQA report text and produces structured amenity data, recording the model used with each extraction result.
+The implementation is located at `pipeline/src/clearcare_pipeline/amenities/manual.py`; its design and operating assumptions are documented in `docs/adr/0021-amenities-read-from-reports.md`. ADR 0021 identifies Anthropic Claude Haiku 5.5 as the default model. OpenAI GPT-4o-mini is available as an alternative only when `--provider openai` is selected. The extractor reads HIQA report text and produces structured amenity data, recording the model used with each extraction result.
 
 The amenity schema covers care types, room types, outdoor space, activities, transport, chapel or religious services, special units, dining notes and other notes. The field definitions should be kept aligned with the schema in `extractor.py`.
 
@@ -178,7 +178,7 @@ The responsible roles and target dates below are proposed project assignments fo
 | Sections 53A / 53B | Current revised Act contains the research and commercial TDM provisions; 53B wording was amended in September 2026. | Review how third-party API transfer interacts with the 53A research-copy restriction; obtain legal advice if needed. | Project lead with data-protection lead | 11 December 2026 |
 | HIQA TDM reservation | Team review reported no GPTBot/ClaudeBot rule and no `tdmrep.json` file. | Repeat checks of `robots.txt`, relevant metadata, terms and report paths; save dated evidence. | Technical lead | 11 December 2026 |
 | OpenAI / Anthropic API terms and DPAs | Provider terms are relevant to inputs, outputs, retention and transfers. | Confirm the provider actually used, endpoint, account configuration, DPA, ZDR status, sub-processors and transfer route; retain dated evidence. | Technical lead with data-protection lead | 11 December 2026 |
-| Extractor implementation | `Research/Data Extraction/extractor.py` is the amenity-extraction implementation; ADR 0021 records Claude Haiku 5.5 as the default model and GPT-4o-mini via `--provider openai` as the alternative. | Maintain the implementation and ADR documentation as the workflow evolves. | Technical lead | Ongoing |
+| Extractor implementation | `pipeline/src/clearcare_pipeline/amenities/manual.py` is the amenity-extraction implementation; ADR 0021 records Claude Haiku 5.5 as the default model and GPT-4o-mini via `--provider openai` as the alternative. | Maintain the implementation and ADR documentation as the workflow evolves. | Technical lead | Ongoing |
 | GDPR transparency / Article 14 | Reports can contain personal data about identifiable providers, persons in charge and residents. | Publish the Article 14 notice; send direct notice where reasonably available; document any person-specific Article 14(5) exemption before relying on it. | Data-protection lead | 11 December 2026 |
 | GDPR health data | Report details may permit indirect identification even where residents are not named. | Complete a data inventory, Article 6 assessment and separate Article 9 condition assessment where relevant; screen for DPIA. | Data-protection lead | 11 December 2026 |
 | AI Act transparency | Article 50 generally applies from 2 August 2026; Article 111(4) provides a 2 December 2026 transition for qualifying providers’ Article 50(2) marking obligations. | Confirm the provider-side transition and assess ClearCare’s separate deployer duties for each public-facing output; document human review/editorial responsibility where relied upon. | Project lead with technical lead | 11 December 2026 |
@@ -186,7 +186,7 @@ The responsible roles and target dates below are proposed project assignments fo
 
 ## 9. Conclusion
 
-ClearCare is a non-commercial academic project, and the amenity-extraction workflow is already being run as part of that project. The implementation is `Research/Data Extraction/extractor.py`, documented in `docs/adr/0021-amenities-read-from-reports.md`. ADR 0021 identifies Anthropic Claude Haiku 5.5 as the default model, with OpenAI GPT-4o-mini available as an alternative through `--provider openai`.
+ClearCare is a non-commercial academic project, and the amenity-extraction workflow is already being run as part of that project. The implementation is `pipeline/src/clearcare_pipeline/amenities/manual.py`, documented in `docs/adr/0021-amenities-read-from-reports.md`. ADR 0021 identifies Anthropic Claude Haiku 5.5 as the default model, with OpenAI GPT-4o-mini available as an alternative through `--provider openai`.
 
 The project’s immediate compliance work is to document its non-commercial research purpose and safeguards; confirm the applicable HIQA reuse licence and TDM reservation evidence; assess the section 53A conditions in light of the use of external APIs; verify provider contracts, DPAs, retention and transfer arrangements; publish the Article 14 notice, provide direct notice where reasonably available and document any person-specific exemption before relying on it; determine whether identifiable health data is processed and, if so, identify an Article 9 condition; and record the Article 50 transparency assessment. ClearCare should also clarify ownership and permitted use of its code, prompts, dataset and AI-assisted outputs while respecting HIQA and third-party rights. These are project checks, not assumptions that public availability or academic status resolves every legal issue.
 
@@ -194,7 +194,7 @@ This document is preliminary research and a project compliance working note for 
 
 ## References and Sources
 
-ClearCare — `docs/adr/0021-amenities-read-from-reports.md`, architecture decision describing the HIQA amenity-extraction workflow and model configuration. Repository implementation: `Research/Data Extraction/extractor.py`.
+ClearCare — `docs/adr/0021-amenities-read-from-reports.md`, architecture decision describing the HIQA amenity-extraction workflow and model configuration. Repository implementation: `pipeline/src/clearcare_pipeline/amenities/manual.py`.
 
 HIQA — Disclaimer and reuse policy — https://www.hiqa.ie/disclaimer (HIQA’s reuse statement and general copyright notice.)
 

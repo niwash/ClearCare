@@ -1,30 +1,4 @@
-"""
-extractor.py
-------------
-Extracts structured amenities data from HIQA inspection reports with a
-model's structured outputs: Claude Haiku 5.5 by default, or GPT-4o-mini with
---provider openai.
-
-The pipeline already downloads and stores every HIQA report, so this script
-does not download anything. It reads parsed database reports to find the
-latest report for each home, opens that PDF from the pipeline's raw store,
-and writes one JSON file per home.
-
-    PostgreSQL inspection_report and source_file  report catalogue
-    <data-dir>/raw/sha256/<2 hex>/<digest>          the stored PDFs
-    <data-dir>/amenities/amenities-v2/<centre_id>/<sha256>.json           the output
-
-Usage (from the repository root, so that the root .env is found)
------
-    python "Research/Data Extraction/extractor.py"
-    python "Research/Data Extraction/extractor.py" --dry-run
-    python "Research/Data Extraction/extractor.py" --centre-id 1 --centre-id 13
-    python "Research/Data Extraction/extractor.py" --force
-    python "Research/Data Extraction/extractor.py" --provider openai
-
-A home is skipped only for a valid output from the same report and version.
-If HIQA has published a newer report since, the home is extracted again.
-"""
+"""Extract amenities on demand from stored HIQA reports."""
 
 from __future__ import annotations
 
@@ -34,56 +8,45 @@ import logging
 import os
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from amenities_v2 import EvidenceCheck
-from clearcare_pipeline.amenities import extractor as shared
+import psycopg
 from dotenv import load_dotenv
+
+from clearcare_pipeline.amenities.catalogue import reports
+from clearcare_pipeline.amenities.extractor import (
+    EVIDENCE_LOG,
+    MODELS,
+    already_done,
+    log,
+    output_file,
+    process_centre,
+)
 
 if TYPE_CHECKING:
     from anthropic import Anthropic
     from openai import OpenAI
 
-load_dotenv()
-
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s  %(levelname)-8s %(message)s",
-    datefmt="%H:%M:%S",
-)
-log = shared.log
-
-# The model asked for on each provider. The output file records the model the
-# API reports instead.
-MODELS = shared.MODELS
-# Stored with every output file. Change it when the prompt or the schema
-# changes; the model is recorded in every output file.
-EXTRACTOR_VERSION = shared.EXTRACTOR_VERSION
-
 MANIFEST_NAME = "inspection-reports.jsonl"
 
 
-# ---------------------------------------------------------------------------
-# Finding the latest report for each home
-# ---------------------------------------------------------------------------
-
-
-def latest_reports(manifest_path: Path) -> dict[str, dict]:
-    """Returns the latest stored report of each centre, by centre_id.
+def latest_reports(manifest_path: Path) -> dict[str, dict[str, str]]:
+    """Return the latest stored report of each centre, by centre ID.
 
     The manifest gets a line per centre every time the pipeline crawls, so a
     centre appears many times. Later lines win. Within a line, the report with
     the latest inspection date that has a stored PDF is used.
     """
-    latest: dict[str, dict] = {}
+    latest: dict[str, dict[str, str]] = {}
     with manifest_path.open(encoding="utf-8") as handle:
         for line in handle:
             if not line.strip():
                 continue
-            record = json.loads(line)
+            record: dict[str, Any] = json.loads(line)
+            reports_on_line: list[dict[str, str]] = record.get("reports", [])
             stored = [
                 report
-                for report in record.get("reports", [])
+                for report in reports_on_line
                 if report.get("sha256") and not report.get("error")
             ]
             if stored:
@@ -93,73 +56,40 @@ def latest_reports(manifest_path: Path) -> dict[str, dict]:
     return latest
 
 
-def database_reports() -> dict[str, dict]:
+def database_reports() -> dict[str, dict[str, str]]:
     """Select the latest parsed report per centre using the API's ordering."""
-    import psycopg
-    from clearcare_pipeline.amenities.catalogue import reports
-
     with psycopg.connect() as connection:
         return reports(connection)
 
 
-def stored_pdf(data_dir: Path, sha256: str) -> Path:
-    """Returns where the pipeline's raw store keeps a file with this hash."""
-    return data_dir / "raw" / "sha256" / sha256[:2] / sha256
-
-
-# ---------------------------------------------------------------------------
-# Extraction
-# ---------------------------------------------------------------------------
-
-# The whole report is sent. Reports run from about 19,000 to 49,000 characters
-# (up to ~12,000 tokens), well inside either model's context, and amenity
-# detail turns up all over: the provider's description near the start, the
-# inspectors' observations, and "Regulation 9: Residents' rights". MAX_CHARS is
-# only a safety cap for an unusually long report.
-MAX_CHARS = shared.MAX_CHARS
-SYSTEM_PROMPT = shared.SYSTEM_PROMPT
-USER_PROMPT_TEMPLATE = shared.USER_PROMPT_TEMPLATE
-extract_text_from_pdf = shared.extract_text_from_pdf
-call_llm = shared.call_llm
-already_done = shared.already_done
-output_file = shared.output_file
-EVIDENCE_LOG = shared.EVIDENCE_LOG
-
-
-def process_centre(
-    client, provider, centre_id, report, data_dir, output_dir, force
-) -> EvidenceCheck | None:
-    """Use the packaged extractor while retaining the standalone CLI."""
-    return shared.process_centre(
-        client,
-        provider,
-        centre_id,
-        report,
-        data_dir,
-        output_dir,
-        force,
-        extract=call_llm,
-        read_pdf=extract_text_from_pdf,
-    )
-
-
 def centre_ids_from_file(path: Path) -> list[str]:
-    """Reads centre IDs from a JSON list of IDs or of objects with centre_id."""
-    items = json.loads(path.read_text(encoding="utf-8"))
+    """Read centre IDs from a JSON list of IDs or objects with centre_id."""
+    items: list[str | int | dict[str, str | int]] = json.loads(
+        path.read_text(encoding="utf-8")
+    )
     return [
-        str(item["centre_id"] if isinstance(item, dict) else item) for item in items
+        str(item["centre_id"] if isinstance(item, dict) else item)
+        for item in items
     ]
 
 
 def main() -> None:
+    """Run manual extraction from the repository root."""
+    load_dotenv()
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s  %(levelname)-8s %(message)s",
+        datefmt="%H:%M:%S",
+    )
     parser = argparse.ArgumentParser(
-        description="Extract amenities from the latest HIQA report of each home."
+        description="Extract amenities from the latest stored HIQA reports."
     )
     parser.add_argument(
         "--data-dir",
         type=Path,
         default=Path(os.environ.get("CLEARCARE_DATA_DIR", "data")),
-        help="the pipeline's data directory (default: CLEARCARE_DATA_DIR or ./data)",
+        help="the pipeline's data directory "
+        "(default: CLEARCARE_DATA_DIR or ./data)",
     )
     parser.add_argument(
         "--output-dir",
@@ -234,7 +164,8 @@ def main() -> None:
         for centre_id in centres:
             report = latest[centre_id]
             done = already_done(
-                output_file(output_dir, centre_id, report["sha256"]), report["sha256"]
+                output_file(output_dir, centre_id, report["sha256"]),
+                report["sha256"],
             )
             print(
                 f"{centre_id}\t{report['inspection_date']}\t{report['file_name']}"
@@ -253,7 +184,7 @@ def main() -> None:
         from openai import OpenAI
 
         client = OpenAI()
-    failed = []
+    failed: list[str] = []
     items_kept = items_dropped = evidence_corrected = evidence_dropped = 0
     for centre_id in centres:
         check = process_centre(
@@ -281,7 +212,11 @@ def main() -> None:
         evidence_corrected,
         evidence_dropped,
     )
-    log.info("Done. %d succeeded, %d failed.", len(centres) - len(failed), len(failed))
+    log.info(
+        "Done. %d succeeded, %d failed.",
+        len(centres) - len(failed),
+        len(failed),
+    )
     if failed:
         log.warning("Failed centre IDs: %s", failed)
         sys.exit(1)
