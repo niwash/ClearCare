@@ -224,7 +224,7 @@ export default function PrivacyPage() {
               signing in; the link uses a random code for your account, not your address. Asking us by email to
               delete your account removes them too.
             </li>
-            {/* There's no delete route yet: an operator follows documentations/operations/account_deletion.md.
+            {/* There's no delete route yet: an operator follows docs/operations/account_deletion.md.
                 The database's automatic backups are kept for 7 days (infra/aws/live/rds.tf). */}
             <li>
               We keep your account until you ask us by email to delete it. Once we have, copies left in our database

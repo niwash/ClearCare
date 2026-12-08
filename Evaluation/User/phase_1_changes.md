@@ -35,7 +35,7 @@ This file lists each piece of Phase 1 feedback, what was changed in response, an
 
 ## Mentor feedback and the changes made
 
-The mentors gave feedback at the weekly meetings (see [week_7.md](../../documentations/meetings/week_7.md)). Five of the six changes were live before 3 November.
+The mentors gave feedback at the weekly meetings (see [week_7.md](../../docs/project/meetings/week_7.md)). Five of the six changes were live before 3 November.
 
 | Mentor theme | Change made | Ticket | Date | Status |
 | --- | --- | --- | --- | --- |
@@ -98,6 +98,6 @@ Some Phase 1 changes were later reworked, mostly after Phase 2 testing. The tabl
 
 - Phase 1 responses: [Phase_1/phase_1_responses.md](Phase_1/phase_1_responses.md)
 - ClearCare User Evaluation Report, Sections 1.1 and 2.4.1 and Figure 6 (themes from Phase 1 feedback and the team's response)
-- Week 7 meeting minutes, 30 Oct 2026: [documentations/meetings/week_7.md](../../documentations/meetings/week_7.md)
-- Easier to read design notes: [documentations/designs/easier-to-read-toggle.md](../../documentations/designs/easier-to-read-toggle.md)
+- Week 7 meeting minutes, 30 Oct 2026: [docs/project/meetings/week_7.md](../../docs/project/meetings/week_7.md)
+- Easier to read design notes: [docs/design/easier-to-read-toggle.md](../../docs/design/easier-to-read-toggle.md)
 - Pull requests and commits on `main`, 21 Oct to 6 Dec 2026, checked against the code at `f9d1449`

@@ -2,16 +2,18 @@
 
 ## Layout
 
-Each part of the project has its own top-level folder:
+Each part of the project has its own folder.
 
 | Folder | Contents |
 | --- | --- |
 | `pipeline/` | Python pipeline |
 | `db/` | SQL migrations, applied by Flyway ([ADR-0010](docs/adr/0010-schema-in-sql-migrations.md)) |
-| `infra/` | VM setup: the Compose file for the VM, the deploy script and install notes |
+| `infra/aws/` | AWS Terraform and deployment tooling |
+| `infra/deploy/` | VM Compose override, deployment script, and setup notes |
 | `infra/postgres/` | PostGIS and the database roles, set up once before the first migration |
 | `web/` | Next.js site |
 | `api/` | Spring Boot API |
+| [`docs/`](docs/README.md) | Architecture decisions, runbooks, design notes, and project records |
 
 ## Branches
 
