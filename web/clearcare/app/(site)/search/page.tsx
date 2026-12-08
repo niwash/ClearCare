@@ -354,9 +354,20 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               // Text from the home page box, still to be settled in the browser (SearchFilters): a
               // town is looked up with Google first. Said here, in place of the prompt and the ways
               // to start, which showed for a moment before the results replaced them (CCARE-373).
-              <p role="status" className="text-lg text-ink-muted">
-                Searching for &ldquo;{arrivedWith}&rdquo;…
-              </p>
+              // Broken anywhere: the box takes 100 characters, and text without spaces ran off a
+              // phone. Only the page's script replaces the line, so without scripts (a direct link
+              // to /search?q=…, as the home page's form says when they're off) it offers the
+              // search the server can do: the text as a name.
+              <div className="flex flex-col items-start gap-2">
+                <p role="status" className="text-lg wrap-anywhere text-ink-muted">
+                  Searching for &ldquo;{arrivedWith}&rdquo;…
+                </p>
+                <noscript>
+                  <Link href={`/search?${new URLSearchParams({ q: arrivedWith, scripts: "off" })}`} className="font-semibold">
+                    Search by name
+                  </Link>
+                </noscript>
+              </div>
             ) : result === null ? (
               <>
                 {/* The prompt, and from xl up the ways to start in its place, when there is a map

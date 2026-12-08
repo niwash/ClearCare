@@ -21,6 +21,26 @@ import { getSampleCentre } from "@/lib/sample-centre";
 
 const COUNT_ORDER = ["not-compliant", "substantially-compliant", "compliant"] as const;
 
+// The one count whose label may break, and that shrinks first when the three don't fit.
+const SHRINKS = "substantially-compliant";
+
+// Each count in the row. From sm the other two don't shrink, so they stay on one line beside the
+// example's 40% column. On a phone that would squeeze "Substantially" to a sliver, so there they
+// share the shrinking, but no narrower than their longest word (the flex default): "Not / compliant"
+// breaks between its words.
+function judgementItemClass(judgement: (typeof COUNT_ORDER)[number]) {
+  const base = "flex flex-col gap-1 border-line pr-4 last:pr-0 not-first:border-l not-first:pl-4";
+  return judgement === SHRINKS ? `${base} min-w-0` : `${base} sm:shrink-0`;
+}
+
+// "Substantially" is wider than its share on a narrow phone, more so in Easier to read: hyphenated
+// where the browser can, broken where it can't (Safari won't hyphenate a capitalised word). The
+// other two labels break only between words.
+function judgementLabelClass(judgement: (typeof COUNT_ORDER)[number]) {
+  const base = "text-sm leading-snug text-ink-muted";
+  return judgement === SHRINKS ? `${base} wrap-anywhere hyphens-auto` : base;
+}
+
 export async function SampleCentre({ total }: { total: number | null }) {
   const sample = await getSampleCentre(total);
   // Nothing could be read: leave the space empty rather than show a broken example.
@@ -58,19 +78,19 @@ export async function SampleCentre({ total }: { total: number | null }) {
         </p>
         <p>Inspected {formatDate(latest.date)}</p>
         {/* Side by side with a hairline between them, each as wide as its words, so the short "Not
-            compliant" doesn't leave a gap before the next (CCARE-373). min-w-0 lets them shrink on a
-            narrow phone, where the words break. Each word opens its meaning, as the key over a home's
-            inspection history does (judgement-grid.tsx). */}
+            compliant" doesn't leave a gap before the next (CCARE-373). Only "Substantially compliant"
+            gives way when they don't fit (judgementItemClass): the other two keep at least their
+            longest word, as each shrinking by its share broke them mid-word ("Compli / ant") in
+            review. Each word opens its meaning, as the key over a home's inspection history does
+            (judgement-grid.tsx). */}
         <ul aria-label="Judgements at the latest inspection" className="flex">
           {COUNT_ORDER.map((judgement) => (
-            <li key={judgement} className="flex min-w-0 flex-col gap-1 border-line pr-4 last:pr-0 not-first:border-l not-first:pl-4">
+            <li key={judgement} className={judgementItemClass(judgement)}>
               <span className="flex items-center gap-2 font-heading text-2xl font-semibold">
                 <JudgementIcon judgement={judgement} size={18} />
                 {counts[judgement]}
               </span>
-              {/* "Substantially" is wider than a third on a narrow phone in Easier to read: hyphenated
-                  where the browser can, broken where it can't. */}
-              <span className="text-sm leading-snug wrap-anywhere text-ink-muted hyphens-auto">
+              <span className={judgementLabelClass(judgement)}>
                 <Definition title={JUDGEMENT_LABELS[judgement]} meaning={judgementMeaning(judgement)}>
                   {JUDGEMENT_LABELS[judgement]}
                 </Definition>
@@ -114,9 +134,9 @@ export function SampleCentreFallback() {
           <p>&nbsp;</p>
           <ul className="flex">
             {COUNT_ORDER.map((judgement) => (
-              <li key={judgement} className="flex min-w-0 flex-col gap-1 border-line pr-4 last:pr-0 not-first:border-l not-first:pl-4">
+              <li key={judgement} className={judgementItemClass(judgement)}>
                 <span className="flex items-center gap-2 font-heading text-2xl font-semibold">0</span>
-                <span className="text-sm leading-snug wrap-anywhere text-ink-muted hyphens-auto">{JUDGEMENT_LABELS[judgement]}</span>
+                <span className={judgementLabelClass(judgement)}>{JUDGEMENT_LABELS[judgement]}</span>
               </li>
             ))}
           </ul>
