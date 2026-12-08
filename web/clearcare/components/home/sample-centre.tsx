@@ -57,11 +57,13 @@ export async function SampleCentre({ total }: { total: number | null }) {
           )}
         </p>
         <p>Inspected {formatDate(latest.date)}</p>
-        {/* Equal thirds with a hairline between them. Each word opens its meaning, as the key over a
-            home's inspection history does (judgement-grid.tsx). */}
-        <ul aria-label="Judgements at the latest inspection" className="grid grid-cols-3">
+        {/* Side by side with a hairline between them, each as wide as its words, so the short "Not
+            compliant" doesn't leave a gap before the next (CCARE-373). min-w-0 lets them shrink on a
+            narrow phone, where the words break. Each word opens its meaning, as the key over a home's
+            inspection history does (judgement-grid.tsx). */}
+        <ul aria-label="Judgements at the latest inspection" className="flex">
           {COUNT_ORDER.map((judgement) => (
-            <li key={judgement} className="flex flex-col gap-1 border-line not-first:border-l not-first:pl-3">
+            <li key={judgement} className="flex min-w-0 flex-col gap-1 border-line pr-4 last:pr-0 not-first:border-l not-first:pl-4">
               <span className="flex items-center gap-2 font-heading text-2xl font-semibold">
                 <JudgementIcon judgement={judgement} size={18} />
                 {counts[judgement]}
@@ -78,11 +80,14 @@ export async function SampleCentre({ total }: { total: number | null }) {
         </ul>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 px-4 py-5 md:px-7 md:py-7">
-        {/* The card's call to action, as a button (CCARE-214). "This home's page", not "full
-            record": the word record threw a participant in user testing (P2_1, CCARE-258). */}
+      <div className="flex flex-wrap items-center gap-2 px-4 py-4 md:px-7 md:py-5 [&>*]:grow [&>*]:justify-center">
+        {/* Each button grows to fill its row, side by side where both fit and one to a row where
+            they don't, so neither leaves a gap beside it in the example's narrower column (CCARE-373). */}
+        {/* The card's call to action, as a button (CCARE-214). "Home details", shorter than
+            "This home's page" (CCARE-373), and not "full record": the word record threw a participant
+            in user testing (P2_1, CCARE-258). */}
         <Link href={homePath(centre)} className={actionLinkClass}>
-          See this home&apos;s page<span className="sr-only">: {centre.centre_name}</span>
+          See home details<span className="sr-only">: {centre.centre_name}</span>
           <span aria-hidden>→</span>
         </Link>
         {/* Picks again on the server without reloading the page, so the reader keeps their place. */}
@@ -107,18 +112,18 @@ export function SampleCentreFallback() {
           <p className="font-heading text-xl font-semibold md:text-2xl">&nbsp;</p>
           <p className="text-sm">&nbsp;</p>
           <p>&nbsp;</p>
-          <ul className="grid grid-cols-3">
+          <ul className="flex">
             {COUNT_ORDER.map((judgement) => (
-              <li key={judgement} className="flex flex-col gap-1 border-line not-first:border-l not-first:pl-3">
+              <li key={judgement} className="flex min-w-0 flex-col gap-1 border-line pr-4 last:pr-0 not-first:border-l not-first:pl-4">
                 <span className="flex items-center gap-2 font-heading text-2xl font-semibold">0</span>
                 <span className="text-sm leading-snug wrap-anywhere text-ink-muted hyphens-auto">{JUDGEMENT_LABELS[judgement]}</span>
               </li>
             ))}
           </ul>
         </div>
-        <div className="flex flex-wrap items-center gap-2 px-4 py-5 md:px-7 md:py-7">
+        <div className="flex flex-wrap items-center gap-2 px-4 py-4 md:px-7 md:py-5 [&>*]:grow [&>*]:justify-center">
           <span className={actionLinkClass}>
-            See this home&apos;s page<span aria-hidden>→</span>
+            See home details<span aria-hidden>→</span>
           </span>
           <span className="inline-flex min-h-11 w-fit shrink-0 items-center gap-2 rounded-full border border-line px-4 text-sm font-semibold">
             <span className="size-4 shrink-0" />
