@@ -124,7 +124,7 @@ const COMPARE = {
       src: `${PICTURES}/step3-clearcare-finding.png`,
       width: 1576,
       height: 771,
-      alt: "The same finding on ClearCare's Repeating Issues tab: Residents' rights, Regulation 9, Substantially compliant, with the inspector's words quoted and the page of the report they are on. The judgement from that inspection, Substantially compliant, is outlined.",
+      alt: "The same finding on ClearCare's Key Issues tab: Residents' rights, Regulation 9, Substantially compliant, with the inspector's words quoted and the page of the report they are on. The judgement from that inspection, Substantially compliant, is outlined.",
     },
     clearcareNote: (
       <>

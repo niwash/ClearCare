@@ -54,7 +54,7 @@ export function CentreHighlights({ highlights, trails, inspections, trailsHref, 
         {/* Every regulation is on the inspection history, for anyone who wants more than these. */}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <h2 id="first-h" className={sectionHeadingClass}>
-            Repeating Issues
+            Key Issues
           </h2>
           <div className="flex flex-wrap items-center gap-2">
             <RecordPrintButton />

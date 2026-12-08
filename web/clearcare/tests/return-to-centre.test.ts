@@ -20,7 +20,7 @@ describe("the way back to a home from a guide", () => {
   test("is offered from the other home tabs with their current labels", () => {
     assert.equal(back(returnQuery("4447"))?.href, "/centres/4447");
     assert.equal(back(returnQuery("4447", "inspections"))?.label, "Back to the home: Inspection History");
-    assert.equal(back(returnQuery("4447", "issues-found"))?.label, "Back to the home: Repeating Issues");
+    assert.equal(back(returnQuery("4447", "issues-found"))?.label, "Back to the home: Key Issues");
     assert.equal(back(returnQuery("4447", "how-the-home-responded"))?.label, "Back to the home: Nursing Home Responses");
   });
 
