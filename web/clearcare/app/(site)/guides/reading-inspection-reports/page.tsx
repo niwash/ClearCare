@@ -124,7 +124,7 @@ const COMPARE = {
       src: `${PICTURES}/step3-clearcare-finding.png`,
       width: 1576,
       height: 771,
-      alt: "The same finding on ClearCare's Repeating Issues tab: Residents' rights, Regulation 9, Substantially compliant, with the inspector's words quoted and the page of the report they are on. The judgement from that inspection, Substantially compliant, is outlined.",
+      alt: "The same finding on ClearCare's Key Issues Found tab: Residents' rights, Regulation 9, Substantially compliant, with the inspector's words quoted and the page of the report they are on. The judgement from that inspection, Substantially compliant, is outlined.",
     },
     clearcareNote: (
       <>
@@ -162,9 +162,9 @@ const COMPARE = {
     hiqaNote: "The home's compliance plan, at the end of the report",
     clearcare: {
       src: `${PICTURES}/step5-clearcare-response.png`,
-      width: 1572,
-      height: 1574,
-      alt: "The same plan on ClearCare's Nursing Home Responses tab: Premises, Regulation 17, found 3 October 2025, Not compliant again, and under it what the home said it would do. The name of a part of the building is blacked out.",
+      width: 1558,
+      height: 1562,
+      alt: "The same plan on ClearCare's Nursing Home Responses tab: Premises, Regulation 17, Not compliant, found 3 October 2025, then Not compliant again, and under it what the home said it would do. The name of a part of the building is blacked out.",
     },
     clearcareNote: (
       <>

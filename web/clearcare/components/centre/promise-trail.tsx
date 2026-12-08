@@ -9,7 +9,7 @@ import { ShowHide } from "@/components/ui/chevron";
 import { ShowLess } from "@/components/ui/show-less";
 import type { ReactNode } from "react";
 import { askTheHome, inspectionDate, JudgementChip, OutcomePill, Quotes, RiskRating, SourceLink, trailOutcome } from "./finding-bits";
-import { JUDGEMENT_LABELS } from "./judgement-icon";
+import { RegulationThemeIcon } from "./regulation-theme-icon";
 import { sectionCardClass, sectionScrollMargin } from "./section-icon";
 
 // One step of the timeline: a dot on the line, a heading with its date, and what happened.
@@ -56,15 +56,24 @@ export function PromiseTrail({ trail, inspections, highlightsHref, questionsHref
     // own pages (CCARE-212); SectionAccordion opens it on arrival. "group/section" keeps Show/Hide to it.
     <details id={trailAnchor(regulation)} className={`group/section ${sectionScrollMargin} ${sectionCardClass}`}>
       <summary className="flex cursor-pointer list-none flex-col gap-3 px-5 py-5 sm:flex-row sm:items-center sm:justify-between md:px-7 [&::-webkit-details-marker]:hidden">
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <h3 className="font-heading text-lg font-semibold md:text-xl">{regulation.title}</h3>
-          <p className="text-sm text-ink-muted">
-            Regulation {regulation.number}
-            {findingDate && ` · found ${findingDate}`}
-            <span className="sr-only">
-              , {JUDGEMENT_LABELS[finding.judgement]}, then {outcome.label}
-            </span>
-          </p>
+        {/* The same heading as the regulation's card on Key Issues Found (centre-highlights.tsx), so the
+            two read as the same regulation: its theme's icon, the title with its number beside it, and
+            the judgement with when it was found under them. */}
+        <div className="flex min-w-0 flex-col gap-2.5">
+          <div className="flex items-start gap-3">
+            <RegulationThemeIcon number={regulation.number} size="small" className="md:mt-0.5" />
+            <h3 className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+              <span className="font-heading text-xl font-semibold text-ink md:text-2xl">{regulation.title}</span>
+              <span className="text-sm font-medium text-ink-muted">Regulation {regulation.number}</span>
+            </h3>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <JudgementChip judgement={finding.judgement} />
+            <p className="font-semibold text-ink">
+              {findingDate && `Found ${findingDate}`}
+              <span className="sr-only">, then {outcome.label}</span>
+            </p>
+          </div>
         </div>
         {/* flex-wrap (CCARE-287): on a phone in Easier to Read, a long outcome ("To be checked at
             next inspection") left no room for Show, which ran out of the card. */}
