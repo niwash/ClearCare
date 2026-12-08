@@ -21,25 +21,28 @@ import { getSampleCentre } from "@/lib/sample-centre";
 
 const COUNT_ORDER = ["not-compliant", "substantially-compliant", "compliant"] as const;
 
-// The one count whose label may break, and that shrinks first when the three don't fit.
-const SHRINKS = "substantially-compliant";
+// The three counts sit in one row, divided by hairlines, only where the row is at least 22.5em of
+// the labels' text wide: room for "Not compliant" and "Compliant" on one line each and
+// "Substantially compliant" on two, with the padding, measured at 22.2em in the standard design and
+// 21.9em in Easier to read. The row is a container in the labels' font size (text-sm), so the
+// threshold follows Easier to read's larger text. Narrower, on a phone or in the 40% column at
+// about 1024px, the counts wrap onto a second row with a gap between them instead of hairlines, as
+// a hairline would otherwise open the second row. Squeezing them into one row broke
+// "Substantially" mid-word ("Substantiall / y" at 1024px, four places at 320px) (CCARE-373).
+// Tailwind reads class names whole from the source, so the @min-[22.5em]: prefix is written out.
+const judgementListClass = "flex flex-wrap gap-x-5 gap-y-3 @min-[22.5em]:flex-nowrap @min-[22.5em]:gap-x-0";
 
-// Each count in the row. From sm the other two don't shrink, so they stay on one line beside the
-// example's 40% column. On a phone that would squeeze "Substantially" to a sliver, so there they
-// share the shrinking, but no narrower than their longest word (the flex default): "Not / compliant"
-// breaks between its words.
+// In the row, "Not compliant" and "Compliant" keep one line and "Substantially compliant" gives way,
+// down to its longest word. Wrapped, each is as wide as its words.
 function judgementItemClass(judgement: (typeof COUNT_ORDER)[number]) {
-  const base = "flex flex-col gap-1 border-line pr-4 last:pr-0 not-first:border-l not-first:pl-4";
-  return judgement === SHRINKS ? `${base} min-w-0` : `${base} sm:shrink-0`;
+  const base =
+    "flex flex-col gap-1 @min-[22.5em]:border-line @min-[22.5em]:pr-4 @min-[22.5em]:last:pr-0 @min-[22.5em]:not-first:border-l @min-[22.5em]:not-first:pl-4";
+  return judgement === "substantially-compliant" ? base : `${base} @min-[22.5em]:shrink-0`;
 }
 
-// "Substantially" is wider than its share on a narrow phone, more so in Easier to read: hyphenated
-// where the browser can, broken where it can't (Safari won't hyphenate a capitalised word). The
-// other two labels break only between words.
-function judgementLabelClass(judgement: (typeof COUNT_ORDER)[number]) {
-  const base = "text-sm leading-snug text-ink-muted";
-  return judgement === SHRINKS ? `${base} wrap-anywhere hyphens-auto` : base;
-}
+// Labels break between words. break-words, unlike wrap-anywhere or hyphenation, doesn't let a label
+// shrink below its longest word, so a word breaks only if it can't fit on a line of its own.
+const judgementLabelClass = "text-sm leading-snug text-ink-muted break-words";
 
 export async function SampleCentre({ total }: { total: number | null }) {
   const sample = await getSampleCentre(total);
@@ -77,27 +80,28 @@ export async function SampleCentre({ total }: { total: number | null }) {
           )}
         </p>
         <p>Inspected {formatDate(latest.date)}</p>
-        {/* Side by side with a hairline between them, each as wide as its words, so the short "Not
-            compliant" doesn't leave a gap before the next (CCARE-373). Only "Substantially compliant"
-            gives way when they don't fit (judgementItemClass): the other two keep at least their
-            longest word, as each shrinking by its share broke them mid-word ("Compli / ant") in
-            review. Each word opens its meaning, as the key over a home's inspection history does
-            (judgement-grid.tsx). */}
-        <ul aria-label="Judgements at the latest inspection" className="flex">
-          {COUNT_ORDER.map((judgement) => (
-            <li key={judgement} className={judgementItemClass(judgement)}>
-              <span className="flex items-center gap-2 font-heading text-2xl font-semibold">
-                <JudgementIcon judgement={judgement} size={18} />
-                {counts[judgement]}
-              </span>
-              <span className={judgementLabelClass(judgement)}>
-                <Definition title={JUDGEMENT_LABELS[judgement]} meaning={judgementMeaning(judgement)}>
-                  {JUDGEMENT_LABELS[judgement]}
-                </Definition>
-              </span>
-            </li>
-          ))}
-        </ul>
+        {/* Side by side with a hairline between them where they fit, each as wide as its words, so
+            the short "Not compliant" doesn't leave a gap before the next (CCARE-373); wrapped where
+            they don't (judgementListClass). Each shrinking by its share broke them mid-word
+            ("Compli / ant") in review. Each word opens its meaning, as the key over a home's
+            inspection history does (judgement-grid.tsx). */}
+        <div className="@container text-sm">
+          <ul aria-label="Judgements at the latest inspection" className={judgementListClass}>
+            {COUNT_ORDER.map((judgement) => (
+              <li key={judgement} className={judgementItemClass(judgement)}>
+                <span className="flex items-center gap-2 font-heading text-2xl font-semibold">
+                  <JudgementIcon judgement={judgement} size={18} />
+                  {counts[judgement]}
+                </span>
+                <span className={judgementLabelClass}>
+                  <Definition title={JUDGEMENT_LABELS[judgement]} meaning={judgementMeaning(judgement)}>
+                    {JUDGEMENT_LABELS[judgement]}
+                  </Definition>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 px-4 py-4 md:px-7 md:py-5 [&>*]:grow [&>*]:justify-center">
@@ -132,14 +136,16 @@ export function SampleCentreFallback() {
           <p className="font-heading text-xl font-semibold md:text-2xl">&nbsp;</p>
           <p className="text-sm">&nbsp;</p>
           <p>&nbsp;</p>
-          <ul className="flex">
-            {COUNT_ORDER.map((judgement) => (
-              <li key={judgement} className={judgementItemClass(judgement)}>
-                <span className="flex items-center gap-2 font-heading text-2xl font-semibold">0</span>
-                <span className={judgementLabelClass(judgement)}>{JUDGEMENT_LABELS[judgement]}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="@container text-sm">
+            <ul className={judgementListClass}>
+              {COUNT_ORDER.map((judgement) => (
+                <li key={judgement} className={judgementItemClass(judgement)}>
+                  <span className="flex items-center gap-2 font-heading text-2xl font-semibold">0</span>
+                  <span className={judgementLabelClass}>{JUDGEMENT_LABELS[judgement]}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 px-4 py-4 md:px-7 md:py-5 [&>*]:grow [&>*]:justify-center">
           <span className={actionLinkClass}>
