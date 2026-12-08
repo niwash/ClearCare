@@ -1,7 +1,7 @@
 # Changes made after the Phase 2 user evaluation
 
 **Created:** 07 December 2026\
-**Modified:** 07 December 2026
+**Modified:** 08 December 2026
 
 This file lists each possible ticket from the Phase 2 interviews, what was changed in response, and the Jira ticket for each change. It covers the 12 participants in [Phase_2](Phase_2/), interviewed from 16 November to 3 December 2026. P2_12 raised no possible tickets.
 
@@ -9,12 +9,12 @@ This file lists each possible ticket from the Phase 2 interviews, what was chang
 
 | Participants | Possible tickets | Done | Partly | Not doing (team decision) | Not taken up |
 | --- | --- | --- | --- | --- | --- |
-| 11 of 12 | 44 | 29 | 4 | 3 | 8 |
+| 11 of 12 | 44 | 30 | 4 | 3 | 7 |
 
-- **Done:** clearer wording across the site ("Support Services", "Maximum occupancy", "See HIQA inspection report", the home's tabs), a redesigned home page and search box, meanings shown when hovering over judgements and regulations, a glossary, Fair Deal made easier to find and explained more clearly, the display settings and sign-in under fewer header buttons, saving homes with a note that says where they are, a way back to the search results, street search, a place search that lists only the homes within a distance, plainer What to Ask questions, and where Compare's amenities were read from.
+- **Done:** clearer wording across the site ("Support Services", "Maximum occupancy", "See HIQA inspection report", the home's tabs), a redesigned home page and search box, meanings shown when hovering over judgements and regulations, a glossary, Fair Deal made easier to find and explained more clearly, the display settings and sign-in under fewer header buttons, saving homes with a note that says where they are, a way back to the search results, street search, a place search that lists only the homes within a distance, plainer What to Ask questions, where Compare's amenities were read from, and long home names kept within their column on Compare.
 - **Partly done:** the Inspection History tab now shows each judgement's meaning and date on hover, and links the timeline to the grid, but its layout was not simplified (P2_7, P2_8). The price terms are explained in the glossary but not where they appear on a home's page or on Compare. A home with no price says "No price listed" on the search results, but still "Not available" on its page and on Compare.
 - **Not doing (team decision):** "Substantially compliant" was not renamed to "Partially compliant". ClearCare keeps HIQA's term so the site matches HIQA's reports, and its meaning shows on hover and in the glossary. Light mode is not named on the dark mode button, which keeps one button with fewer words for the same function.
-- **Not taken up:** the 8 points listed under [Not taken up](#not-taken-up).
+- **Not taken up:** the 7 points listed under [Not taken up](#not-taken-up).
 
 Dates are when the pull request merged into `main`.
 
@@ -124,9 +124,8 @@ P2_9's other point is listed under [Not taken up](#not-taken-up).
 | Make clear on Fair Deal Explained whether the value of the home goes to the HSE or to the nursing home | The nursing home loan section starts with the two ways to pay the part based on the home: to a private home directly or to the HSE for a public or voluntary home, or through the loan. Checked against the HSE's pages and application form | CCARE-325 | 30 Nov | Done |
 | Make clear who carries out the care needs assessment | How to Apply says only a healthcare professional sent by the HSE can do it | CCARE-325 | 30 Nov | Done |
 | Show an alert when a home has been added to the shortlist, and where the shortlist is | Saving a home shows a note with the home's name, how many are saved, and "View saved homes" | CCARE-329 | 30 Nov | Done |
+| Fix Compare, where a long home name runs into the next column | A home's name breaks within its column when a word is too long for it, in the table and in the sticky bar of names. Checked with five homes, including Kilmainhamwood Nursing Home, at 1024px (iPad Pro 13) | CCARE-372 | 9 Dec | Done |
 | Name light mode too, so it's clear which one is on | None. The button keeps "Dark mode" with On or Off and a sun or moon icon: one button, with fewer words for the same function | – | – | Not doing (team decision) |
-
-P2_10's other point is listed under [Not taken up](#not-taken-up).
 
 ### P2_11 (3 December)
 
@@ -144,7 +143,6 @@ P2_11's other three points are listed under [Not taken up](#not-taken-up).
 | P2_6 | Point to a home's What to Ask tab from the general "Questions to ask" guide | Left out to keep the guides simple, as it would add one more link between pages. The guide is now The Long-Term Care Checklist (CCARE-325) |
 | P2_8 | Make each type of care hoverable on Compare, showing what it means | The glossary has the 18 care types (CCARE-283). On Compare, hovering over a care type now shows where the report mentions it (CCARE-358), not what it means |
 | P2_9 | Explain what the judgement counts mean in the inspection history | No ticket names this point |
-| P2_10 | Fix Compare, where a long home name runs into the next column | No ticket names this point. Not checked on the interviewer's laptop since |
 | P2_11 | Explain what "Not compliant at the latest inspection: none" means on Compare | No ticket names this point |
 | P2_11 | Explain the regulation numbers on Compare | No ticket names this point |
 | P2_11 | Show when a home was established, or how old its building is | ClearCare's data doesn't include it. It would need research to find, and possibly several data sources to combine |
