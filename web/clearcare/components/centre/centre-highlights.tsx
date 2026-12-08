@@ -68,8 +68,9 @@ export function CentreHighlights({ highlights, trails, inspections, trailsHref, 
         {/* What makes a key issue, in the order of the rules in addFindings (lib/findings.ts), so the
             name isn't read as only repeats (CCARE-374). */}
         <p className="max-w-3xl text-ink">
-          Regulations that were found Not Compliant at the latest inspection, not fully compliant at two or more
-          inspections in a row, or have a promised fix that no inspection has yet checked.
+          Regulations that were found Not compliant at the latest inspection, not fully compliant at the last two or
+          more inspections in a row, or have a promised fix that was due before the latest inspection and that no
+          inspection has checked since.
         </p>
       </div>
 

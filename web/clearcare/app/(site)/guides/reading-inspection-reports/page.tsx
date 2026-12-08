@@ -162,9 +162,9 @@ const COMPARE = {
     hiqaNote: "The home's compliance plan, at the end of the report",
     clearcare: {
       src: `${PICTURES}/step5-clearcare-response.png`,
-      width: 1572,
-      height: 1574,
-      alt: "The same plan on ClearCare's Nursing Home Responses tab: Premises, Regulation 17, found 3 October 2025, Not compliant again, and under it what the home said it would do. The name of a part of the building is blacked out.",
+      width: 1558,
+      height: 1562,
+      alt: "The same plan on ClearCare's Nursing Home Responses tab: Premises, Regulation 17, Not compliant, found 3 October 2025, then Not compliant again, and under it what the home said it would do. The name of a part of the building is blacked out.",
     },
     clearcareNote: (
       <>
