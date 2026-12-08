@@ -1,10 +1,10 @@
 # Town boundaries
 
-One GeoJSON file for each town on the landmark list (`Research/City Landmarks/`) that the CSO has an area for: 113 of the list's 115 places. `townBoundaryFile` names a town's file (`lib/town-boundaries.ts`): the town's name on the list without a bracketed part, so "Dublin City" is `dublin-city.json` and "Dingle (Daingean Uí Chúis)" is `dingle.json`. The search page's map draws the one for the town a search measures from, when the search is from the town's landmark (`lib/landmarks.ts`, `components/search/boundary-line.tsx`), and only while the line reads as the town's shape on the map: neither too small to see nor larger than the map (`townLineReads` in `lib/town-boundaries.ts`).
+One GeoJSON file for each town on the landmark list ([`data/landmarks/`](../../data/landmarks/README.md)) that the CSO has an area for: 113 of the list's 115 places. `townBoundaryFile` names a town's file (`lib/town-boundaries.ts`): the town's name on the list without a bracketed part, so "Dublin City" is `dublin-city.json` and "Dingle (Daingean Uí Chúis)" is `dingle.json`. The search page's map draws the one for the town a search measures from, when the search is from the town's landmark (`lib/landmarks.ts`, `components/search/boundary-line.tsx`), and only while the line reads as the town's shape on the map: neither too small to see nor larger than the map (`townLineReads` in `lib/town-boundaries.ts`).
 
 ## Source
 
-- Dataset: CSO, "Census 2022 - Table 1.2 - Population by sex and marital status by Built Up Urban Areas", the map layer `CensusHub2022_T1_2_BUA`. `Research/City Landmarks/check_rules.py` reads the same layer for where each town is.
+- Dataset: CSO, "Census 2022 - Table 1.2 - Population by sex and marital status by Built Up Urban Areas", the map layer `CensusHub2022_T1_2_BUA`. [`check_rules.py`](../../data/landmarks/check_rules.py) reads the same layer for where each town is.
 - Page: <https://censushub-ie-cso.hub.arcgis.com/datasets/IE-CSO::census-2022-table-1-2-population-by-sex-and-marital-status-by-built-up-urban-areas>, on the CSO's Census Hub.
 - Downloaded: 27 November 2026.
 - Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit: © CSO/Tailte Éireann, which is the layer's own credit line. The site gives the credit on its About page (`app/(site)/about/page.tsx`).
@@ -27,7 +27,7 @@ curl -o built-up-areas.geojson 'https://services-eu1.arcgis.com/BuS9rtTsYEV5C0xh
 (cd "$WEB" && node --input-type=module -e '
 import { readFileSync } from "node:fs";
 import { addressWords } from "./lib/home-address.ts";
-const list = readFileSync("../../Research/City Landmarks/how-places-were-chosen.md", "utf8");
+const list = readFileSync("./data/landmarks/how-places-were-chosen.md", "utf8");
 console.log("slug,population");
 for (const [, place, population] of list.matchAll(/^\| [A-Z][a-z]+ +\| ([^|]+?) +\| [^|]+\| ([0-9,]+) +\|/gm)) {
   console.log(`${addressWords(place.replace(/ \(.*\)$/, ""))},${population.replaceAll(",", "")}`);
