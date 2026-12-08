@@ -65,7 +65,7 @@ const FEATURES: Feature[] = [
     // A home's tabs, captured from a home's page without its name (CCARE-325). Retake it if they change.
     picture: {
       src: "/guides/navigate-home-tabs.png",
-      width: 1678,
+      width: 1753,
       height: 144,
       alt: "The row of tabs on a home's page: Overview, Inspection History, Key Issues Found, Nursing Home Responses and What to Ask, each in its own colour, like folder tabs.",
     },
