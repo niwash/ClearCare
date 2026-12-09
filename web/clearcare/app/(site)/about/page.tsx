@@ -56,7 +56,7 @@ export default function AboutPage() {
             <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
           </p>
           {/* The credit the landmarks' two sources ask for (CCARE-322, lib/landmarks.ts). Each row of
-              Research/City Landmarks cites the one its coordinates are from. */}
+              web/clearcare/data/landmarks/ cites the one its coordinates are from. */}
           <p>
             For 115 cities and towns, a search from the town measures distances from a landmark in it. The
             landmarks&apos; coordinates are from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, © OpenStreetMap
