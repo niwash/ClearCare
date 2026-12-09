@@ -228,8 +228,10 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const mapOffered = mapPossible && Boolean(data && (data.total > 0 || nothingWithin));
   const mapView = mapOffered && search.view === "map";
   // Before anything is searched, every home on a map, with no switch: there is no list to switch
-  // to. It is under the prompt, or from xl up beside the ways to start (WaysToStart).
-  const mapOfEveryHome = mapPossible && !searched;
+  // to. It is under the prompt, or from xl up beside the ways to start (WaysToStart). Not while text
+  // from the home page box is being settled in the browser: the page is about to be replaced by its
+  // search, and the map would only flash up first (CCARE-373).
+  const mapOfEveryHome = mapPossible && !searched && arrivedWith === null;
   // The points are every matching home's, not this page of the list's, and every home's when nothing
   // is searched. They are read on the server and handed to the map as props. That is for every
   // search with results, whatever the view: a wide screen has the map beside the list, and the
@@ -348,7 +350,25 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               <AlertStrip target={{ kind: "all" }} followedId={followedAllId} signedIn={Boolean(signedIn)} />
             )}
 
-            {result === null ? (
+            {result === null && arrivedWith !== null ? (
+              // Text from the home page box, still to be settled in the browser (SearchFilters): a
+              // town is looked up with Google first. Said here, in place of the prompt and the ways
+              // to start, which showed for a moment before the results replaced them (CCARE-373).
+              // Broken anywhere: the box takes 100 characters, and text without spaces ran off a
+              // phone. Only the page's script replaces the line, so without scripts (a direct link
+              // to /search?q=…, as the home page's form says when they're off) it offers the
+              // search the server can do: the text as a name.
+              <div className="flex flex-col items-start gap-2">
+                <p role="status" className="text-lg wrap-anywhere text-ink-muted">
+                  Searching for &ldquo;{arrivedWith}&rdquo;…
+                </p>
+                <noscript>
+                  <Link href={`/search?${new URLSearchParams({ q: arrivedWith, scripts: "off" })}`} className="font-semibold">
+                    Search by name
+                  </Link>
+                </noscript>
+              </div>
+            ) : result === null ? (
               <>
                 {/* The prompt, and from xl up the ways to start in its place, when there is a map
                     to put beside them. The server can't know the screen's width, so both are in

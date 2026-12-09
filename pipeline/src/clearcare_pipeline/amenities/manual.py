@@ -7,11 +7,11 @@ import json
 import logging
 import os
 import sys
+from importlib.util import find_spec
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import psycopg
-from dotenv import load_dotenv
 
 from clearcare_pipeline.amenities.catalogue import reports
 from clearcare_pipeline.amenities.extractor import (
@@ -63,10 +63,11 @@ def database_reports() -> dict[str, dict[str, str]]:
 
 
 def centre_ids_from_file(path: Path) -> list[str]:
-    """Read centre IDs from a JSON list of IDs or objects with centre_id."""
-    items: list[str | int | dict[str, str | int]] = json.loads(
-        path.read_text(encoding="utf-8")
-    )
+    """Read centre IDs from a non-empty JSON list."""
+    data: object = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, list) or not data:
+        raise ValueError("expected a non-empty JSON list of centre IDs")
+    items = cast(list[str | int | dict[str, str | int]], data)
     return [
         str(item["centre_id"] if isinstance(item, dict) else item)
         for item in items
@@ -75,7 +76,10 @@ def centre_ids_from_file(path: Path) -> list[str]:
 
 def main() -> None:
     """Run manual extraction from the repository root."""
-    load_dotenv()
+    if find_spec("dotenv") is not None:
+        from dotenv import load_dotenv
+
+        load_dotenv()
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s  %(levelname)-8s %(message)s",
@@ -105,7 +109,7 @@ def main() -> None:
     parser.add_argument(
         "--centres-file",
         type=Path,
-        help="only centres in this JSON file (IDs or objects with centre_id)",
+        help="only centres in this non-empty JSON list",
     )
     parser.add_argument(
         "--provider",
@@ -119,7 +123,9 @@ def main() -> None:
         default="database",
         help="report catalogue (default: database via libpq)",
     )
-    parser.add_argument("--limit", type=int, help="stop after this many homes")
+    parser.add_argument(
+        "--limit", type=int, help="maximum homes (positive integer)"
+    )
     parser.add_argument(
         "--force",
         action="store_true",
@@ -131,6 +137,14 @@ def main() -> None:
         help="list the report that would be used for each home, and stop",
     )
     args = parser.parse_args()
+    if args.limit is not None and args.limit < 1:
+        parser.error("--limit must be a positive integer")
+    wanted = list(args.centre_id)
+    if args.centres_file:
+        try:
+            wanted.extend(centre_ids_from_file(args.centres_file))
+        except (OSError, ValueError, KeyError) as error:
+            parser.error(f"--centres-file: {error}")
 
     manifest_path = args.data_dir / "manifests" / MANIFEST_NAME
     if args.report_source == "manifest" and not manifest_path.exists():
@@ -147,16 +161,13 @@ def main() -> None:
         if args.report_source == "database"
         else latest_reports(manifest_path)
     )
-    wanted = list(args.centre_id)
-    if args.centres_file:
-        wanted += centre_ids_from_file(args.centres_file)
     if wanted:
         unknown = sorted(set(wanted) - set(latest))
         if unknown:
             log.warning("No stored report for centre IDs: %s", unknown)
         latest = {key: latest[key] for key in wanted if key in latest}
     centres = sorted(latest, key=int)
-    if args.limit:
+    if args.limit is not None:
         centres = centres[: args.limit]
     log.info("%d homes to consider.", len(centres))
 

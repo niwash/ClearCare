@@ -4,6 +4,8 @@ import hashlib
 import json
 import sys
 import unittest
+from contextlib import redirect_stderr
+from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -442,6 +444,33 @@ class AnthropicTests(unittest.TestCase):
                 ):
                     manual.main()
                     getattr(fake, client_class).assert_called_once_with()
+
+
+class ManualSelectionTests(unittest.TestCase):
+    def test_invalid_selection_fails_before_reading_catalogue(self) -> None:
+        with TemporaryDirectory() as folder:
+            empty_list = Path(folder, "empty-list.json")
+            empty_list.write_text("[]", encoding="utf-8")
+            empty_file = Path(folder, "empty-file.json")
+            empty_file.touch()
+            cases = [
+                (["--limit", "0"], "--limit must be a positive integer"),
+                (["--limit", "-1"], "--limit must be a positive integer"),
+                (["--centres-file", str(empty_list)], "non-empty JSON list"),
+                (["--centres-file", str(empty_file)], "--centres-file:"),
+            ]
+            for arguments, message in cases:
+                with (
+                    self.subTest(arguments=arguments),
+                    patch.object(sys, "argv", ["manual", *arguments]),
+                    patch.object(manual, "database_reports") as catalogue,
+                    redirect_stderr(StringIO()) as stderr,
+                    self.assertRaises(SystemExit) as exited,
+                ):
+                    manual.main()
+                self.assertEqual(exited.exception.code, 2)
+                self.assertIn(message, stderr.getvalue())
+                catalogue.assert_not_called()
 
 
 class DatabaseSelectionTests(unittest.TestCase):

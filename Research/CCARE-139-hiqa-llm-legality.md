@@ -80,7 +80,7 @@ Verification point: this section identifies the IP issues relevant to ClearCare 
 
 The implementation is located at `pipeline/src/clearcare_pipeline/amenities/manual.py`; its design and operating assumptions are documented in `docs/adr/0021-amenities-read-from-reports.md`. ADR 0021 identifies Anthropic Claude Haiku 5.5 as the default model. OpenAI GPT-4o-mini is available as an alternative only when `--provider openai` is selected. The extractor reads HIQA report text and produces structured amenity data, recording the model used with each extraction result.
 
-The amenity schema covers care types, room types, outdoor space, activities, transport, chapel or religious services, special units, dining notes and other notes. The field definitions should be kept aligned with the schema in `extractor.py`.
+The [amenities v2 schema](../pipeline/tests/fixtures/amenities-v2.schema.json) groups results under `care_types`, `room_types`, `activities`, and `facilities`. Each selected item includes its supporting quote and page range.
 
 This pipeline is primarily intended to identify facts recorded in the inspection report. ClearCare should preserve the source meaning, retain the report URL and inspection date, and display the supporting quotation/page reference. It should not infer that an amenity is absent merely because a report does not mention it.
 
@@ -138,7 +138,7 @@ Article 6(1)(f) does not, by itself, authorise processing special-category healt
 
 ### 6.3 Data minimisation and purpose limitation
 
-- Amenity extraction: the extractor currently sends the whole report text, and this is deliberate. Amenity details appear not only in the “About the designated centre” section but also in the inspectors’ observations and under Regulation 9 (Residents’ rights), so sending that section alone would likely miss information and make the extracted amenities less accurate (see the comment above `MAX_CHARS` in `extractor.py`). The whole report is therefore treated as necessary for the purpose, weighed against data minimisation. Revisit this when the pipeline stores the “About the designated centre” section separately (ADR 0021), and measure any narrower input against the hand-labelled sample before adopting it.
+- Amenity extraction: the extractor currently sends the whole report text, and this is deliberate. Amenity details appear not only in the “About the designated centre” section but also in the inspectors’ observations and under Regulation 9 (Residents’ rights), so sending that section alone would likely miss information and make the extracted amenities less accurate (see `MAX_CHARS` in the [shared extractor](../pipeline/src/clearcare_pipeline/amenities/extractor.py)). The whole report is therefore treated as necessary for the purpose, weighed against data minimisation. Revisit this when the pipeline stores the “About the designated centre” section separately (ADR 0021), and measure any narrower input against the hand-labelled sample before adopting it.
 - Keep the processing purpose narrow: send only the report material needed for amenity extraction, and avoid unrelated report sections and personal details that are not necessary for that task.
 
 ### 6.4 Processor terms, international transfers and retention

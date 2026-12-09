@@ -74,10 +74,10 @@ remain separate from scheduling.
 
 Run the manual command from the repository root with `uv`. It reads stored
 reports and writes JSON for testing. Loading those files is a separate step.
-The pipeline project sets up Python 3.13 and the local dependencies, including
-the optional OpenAI provider. Set `ANTHROPIC_API_KEY` in the environment or
-root `.env` for Claude Haiku 5.5, or set `OPENAI_API_KEY` when using
-`--provider openai` for GPT-4o-mini.
+The pipeline project sets up Python 3.13. Its development dependencies enable
+loading the root `.env` and using `--provider openai` for GPT-4o-mini. With an
+installation made using `--no-dev`, set configuration in the environment.
+Set `ANTHROPIC_API_KEY` for Claude Haiku 5.5 or `OPENAI_API_KEY` for GPT-4o-mini.
 
 By default, the command selects each centre's latest parsed database report.
 Configure standard libpq settings (`PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`,
@@ -98,8 +98,8 @@ results you intend to load. PDFs must be present in the content-addressed raw
 store. The extractor checks the PDF against its recorded SHA-256 before sending
 text to the model. The output records the returned model ID and a UTC timestamp.
 
-- Repeat `--centre-id` or use `--centres-file` with a JSON list of IDs or
-  objects containing `centre_id`. Use `--limit` to cap the batch.
+- Repeat `--centre-id` or use `--centres-file` with a non-empty JSON list of IDs
+  or objects containing `centre_id`. Use a positive `--limit` to cap the batch.
 - `--data-dir` defaults to `CLEARCARE_DATA_DIR` or `./data`.
   `--output-dir` defaults to `<data-dir>/amenities`.
 - Results go under `<output-dir>/amenities-v2/<centre_id>/<sha256>.json`.
