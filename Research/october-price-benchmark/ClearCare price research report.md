@@ -94,7 +94,7 @@ All amounts in the table are euros per week. Positive improvement means lower er
 
 For shuffled folds, adding garden increased MAE by €0.07. Expressed as improvement, the estimate was −€0.07, with an interval of −€0.47 to €0.31. With grouped providers, MAE increased by €0.36, giving an improvement estimate of −€0.36 and an interval of −€0.78 to €0.04. There is no supported incremental improvement. The selected Dublin subset and the distinction between documented and unmentioned facilities restrict generalisation.
 
-![Model comparison](../october-price-benchmark/model-comparison.png)
+![Model comparison](model-comparison.png)
 
 Figure 1. Held-out regression errors for the national capacity comparison and the selected Dublin garden comparison. Error bars are provider-group bootstrap intervals for MAE. The paired improvement intervals in the text assess differences between models. They answer a different question from the intervals around individual MAEs.
 

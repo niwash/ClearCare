@@ -80,7 +80,7 @@ The earlier Not compliant group was reassessed in 385 distinct homes, and its 94
 
 Of the 2,419 reassessed observations that began Not compliant, 787 were subsequently Compliant and 687 Substantially compliant. Those two categories together account for 60.9% of reassessments in that group. This describes the next recorded judgement and does not prove that an intervention caused improvement or that it was sustained.
 
-![Earlier judgement and follow up](../solo-reassessment/earlier-judgment.png)
+![Earlier judgement and follow up](earlier-judgment.png)
 
 Figure 1. The left panel includes omitted regulations among observations with follow-up. The right panel conditions on reassessment. Home counts overlap between categories. All findings refer to the next loaded eligible report.
 
