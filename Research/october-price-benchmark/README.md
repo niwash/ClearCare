@@ -1,5 +1,7 @@
 # October 2026 Fair Deal price benchmark
 
+Full research report ([Markdown](ClearCare%20price%20research%20report.md), [PDF](ClearCare%20price%20research%20report%20updated.pdf)).
+
 Across 411 private and voluntary nursing homes, a county median with a sparse-county fallback reduced mean absolute error by €6.03 per week (22.8%) relative to the Dublin/outside-Dublin median. Each centre was held out once, with equal weight. The outcome is the maximum agreed weekly contract price printed in HSE Section 40 list 231, dated 14 October 2026. Individual residents' payments are outside the scope of this estimate. [HSE list](https://www.hse.ie/documents/3223/HSE_Section40_List_231_Published_List_14.10.2026.pdf)
 
 | Training median used to estimate held-out rate | Homes scored | Mean absolute error (€/week) | Error reduction vs Dublin/outside (€/week, 95% paired interval) |

@@ -10,7 +10,7 @@ Across 2,019 loaded reports, 1,484 starting reports had paired judgements. Of 27
 
 ## Sources and reproduction
 
-The study follows [ADR-0015](../../docs/adr/0015-re-assessment-view.md) and the inspection section of [the full research report](../Research%20Questions/ClearCare%20inspection%20research%20report.md). The 9 November public centre-report inventory covers the 8 November register of 547 homes. Public report details and the [view-backed matrix](https://api.clearcare.ie/statistics/re-assessment) were checked on 17 November. Latest loaded inspection was 19 August 2026. This is a read-window export. It represents loaded reports and can pass over thematic or otherwise unloaded visits.
+The study follows [ADR-0015](../../docs/adr/0015-re-assessment-view.md) and the inspection section of [the full research report](ClearCare%20inspection%20research%20report.md) ([PDF](ClearCare%20inspection%20research%20report%20updated.pdf)). The 9 November public centre-report inventory covers the 8 November register of 547 homes. Public report details and the [view-backed matrix](https://api.clearcare.ie/statistics/re-assessment) were checked on 17 November. Latest loaded inspection was 19 August 2026. This is a read-window export. It represents loaded reports and can pass over thematic or otherwise unloaded visits.
 
 From the repository root (the directory containing Research), using Python 3.14 in PowerShell:
 
