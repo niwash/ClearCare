@@ -107,3 +107,7 @@ On Linux, create the data directory before the first start, and set `CLEARCARE_P
 The amenities stage follows the report/text stages at startup and after report
 crawls. It is disabled by default. See [Amenities](docs/amenities.md) for enabling
 an authorized run, inspecting pending reports and retrying incomplete work.
+
+## Licence
+
+The project is licensed under the [Apache License 2.0](LICENSE). By opening a pull request you agree that your contribution is licensed under the same terms. See [NOTICE](NOTICE) for the attributions and the material the licence does not cover.
