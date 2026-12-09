@@ -10,7 +10,10 @@ from clearcare_pipeline.parser.fields import (
     load_fields,
 )
 from clearcare_pipeline.parser.parser import Parser, TextBlock
-from tests.report_fixtures import write_report_pdf
+from tests.report_fixtures import (
+    write_plan_with_blank_cells_pdf,
+    write_report_pdf,
+)
 
 PARSER = Path(__file__).parents[1] / "src" / "clearcare_pipeline" / "parser"
 MAPPING = PARSER / "mapper.csv"
@@ -161,6 +164,126 @@ def test_a_row_that_runs_over_a_page_break_is_joined(report: Report) -> None:
         "The provider shall ensure that the premises are kept clean."
     )
     assert records[-1]["judgment"] == "Substantially Compliant"
+
+
+def test_a_plan_row_with_a_blank_cell_is_read(tmp_path: Path) -> None:
+    # A provider can leave the date blank, and some rows print no risk
+    # rating. The row is still an item, with that value left empty.
+    path = tmp_path / "plan.pdf"
+    write_plan_with_blank_cells_pdf(path)
+    sections = Parser(path, MAPPING).parse()
+
+    records = extract(path, sections, load_fields(FIELDS)).records[
+        "compliance_items"
+    ]
+
+    assert records[:3] == [
+        {
+            "regulation": "Regulation 16(1)(a)",
+            "requirement": "Staff receive appropriate training.",
+            "judgment": "Not Compliant",
+            "risk_rating": "Orange",
+            "date_to_comply": "01/09/2026",
+        },
+        {
+            "regulation": "Regulation 17(2)",
+            "requirement": "The premises suit the residents' needs.",
+            "judgment": "Substantially Compliant",
+            "risk_rating": "Yellow",
+            "date_to_comply": "",
+        },
+        {
+            "regulation": "Regulation 23(c)",
+            "requirement": "Management systems are in place.",
+            "judgment": "Not Compliant",
+            "risk_rating": "",
+            "date_to_comply": "21/02/2027",
+        },
+    ]
+
+
+def test_a_plan_row_with_a_blank_cell_carries_on_over_a_page_break(
+    tmp_path: Path,
+) -> None:
+    # The blank cell is kept in its place, so what the next page prints under
+    # a column joins the value of that column.
+    path = tmp_path / "plan.pdf"
+    write_plan_with_blank_cells_pdf(path)
+    sections = Parser(path, MAPPING).parse()
+
+    records = extract(path, sections, load_fields(FIELDS)).records[
+        "compliance_items"
+    ]
+
+    assert records[3:] == [
+        {
+            "regulation": "Regulation 28(1)",
+            "requirement": "Fire safety arrangements are kept under review.",
+            "judgment": "Not Compliant",
+            "risk_rating": "Orange",
+            "date_to_comply": "30/06/2027",
+        },
+        {
+            "regulation": "Regulation 29(5)",
+            "requirement": "Medicines are stored safely.",
+            "judgment": "Substantially Compliant",
+            "risk_rating": "Yellow",
+            "date_to_comply": "31/03/2027",
+        },
+    ]
+
+
+def test_a_row_that_starts_a_record_does_not_carry_on_the_one_above(
+    tmp_path: Path,
+) -> None:
+    # Drawn a little to the right, the next row leaves the column that starts
+    # a record empty in PyMuPDF's split of the page. It still prints its own
+    # regulation, so it is a record of its own.
+    path = tmp_path / "plan.pdf"
+    write_plan_with_blank_cells_pdf(
+        path, after_edges=(12.0, 110.0, 230.0, 330.0, 400.0, 520.0)
+    )
+    sections = Parser(path, MAPPING).parse()
+
+    records = extract(path, sections, load_fields(FIELDS)).records[
+        "compliance_items"
+    ]
+
+    assert [record["regulation"] for record in records[3:]] == [
+        "Regulation 28(1)",
+        "Regulation 29(5)",
+    ]
+    assert records[3]["requirement"] == (
+        "Fire safety arrangements are kept under review."
+    )
+
+
+def test_a_group_told_by_its_width_alone_takes_no_row_with_a_blank_cell(
+    tmp_path: Path,
+) -> None:
+    # With no pattern for its rows, a group knows a record by how many cells
+    # it fills, as the thematic overall judgment does. A row with a blank cell
+    # could be a caption, so it is not read as a record.
+    path = tmp_path / "plan.pdf"
+    write_plan_with_blank_cells_pdf(path)
+    keys = ("regulation", "requirement", "judgment", "risk", "date")
+    mapping = tmp_path / "fields.csv"
+    mapping.write_text(
+        HEADER
+        + "".join(
+            f"record,items,{key},section_2,table_row,,{index},strip\n"
+            for index, key in enumerate(keys)
+        )
+    )
+    sections = Parser(path, MAPPING).parse()
+
+    records = extract(path, sections, load_fields(mapping)).records["items"]
+
+    assert [record["regulation"] for record in records] == [
+        "Regulation",
+        "Regulation 16(1)(a)",
+        "Regulation 29(5)",
+    ]
 
 
 def test_a_value_the_report_does_not_have_is_none(tmp_path: Path) -> None:
