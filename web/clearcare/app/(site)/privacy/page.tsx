@@ -258,7 +258,7 @@ export default function PrivacyPage() {
           </ul>
 
           <PrivacySubheading>How we use them</PrivacySubheading>
-          {/* Amenities: Research/Data Extraction/extractor.py, Anthropic (Claude Haiku 5.5) by default since
+          {/* Amenities: pipeline/src/clearcare_pipeline/amenities/manual.py, Anthropic (Claude Haiku 5.5) by default since
               CCARE-198 (#135), OpenAI (GPT-4o-mini) with --provider openai; the rows loaded before it were
               read by GPT-4o-mini. Research: the outcome pilot, pipeline/src/clearcare_pipeline/outcome_pilot.py
               (Anthropic), run by hand and not served by the API. Everything else the site shows from reports
@@ -308,8 +308,8 @@ export default function PrivacyPage() {
               the EU with its safeguards. Categories, by the team's choice (PR #112). Checked against the
               code on 20 Nov 2026, after CCARE-228, CCARE-209 and CCARE-270: AWS in eu-north-1 (infra/aws),
               which also delivers the alert emails through SES, Vercel for previews of the site, Anthropic
-              (Research/Data Extraction/extractor.py by default, and
-              pipeline/src/clearcare_pipeline/outcome_pilot.py) and OpenAI (extractor.py with --provider
+              (pipeline/src/clearcare_pipeline/amenities/manual.py by default, and
+              pipeline/src/clearcare_pipeline/outcome_pilot.py) and OpenAI (manual.py with --provider
               openai, and the amenities loaded before CCARE-198), the last three in the US, and Google (the
               search box's place suggestions, components/search/google-places.tsx, since CCARE-229 the search
               page's map, components/search/results-map.tsx, the map on a home's page,

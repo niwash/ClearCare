@@ -6,7 +6,8 @@
 // (CCARE-186).
 //
 // On a warm band of its own, the full width of the window, meeting the header (home-welcome,
-// globals.css). Side by side from desktop width; the example under the search on smaller screens.
+// globals.css). Side by side from desktop width, the search taking 60% and the example 40%
+// (CCARE-373); the example under the search on smaller screens.
 import { Suspense } from "react";
 import { SampleCentre, SampleCentreFallback } from "@/components/home/sample-centre";
 import { fullWidthClass } from "@/components/ui/classes";
@@ -18,11 +19,11 @@ export function HomeHero({ homes }: { homes: number | null }) {
   return (
     // The negative top margin cancels the page's padding, so the band meets the header.
     <section aria-labelledby="home-h" className={`${fullWidthClass} home-welcome -mt-6 md:-mt-10`}>
-      <div className="page-column grid gap-8 px-4 py-10 md:px-8 md:py-12 lg:grid-cols-2 lg:gap-10">
+      <div className="page-column grid gap-8 px-4 py-10 md:px-8 md:py-12 lg:grid-cols-[60fr_40fr] lg:gap-10">
         <div className="reveal flex min-w-0 flex-col items-start justify-center gap-5">
           {/* On two lines beside the example at 1280. */}
           <h1 id="home-h" className="font-heading text-3xl leading-tight font-semibold tracking-tight md:text-[2.5rem]">
-            See what inspectors found at any nursing home in Ireland
+            Read what inspectors found at nursing homes across Ireland
           </h1>
           {/* The same mark as under the other pages' headings (welcome-band, globals.css). */}
           <span aria-hidden className="reveal-bar -mt-2 h-1 w-12 origin-left rounded-full bg-accent adult:hidden" />
@@ -50,7 +51,7 @@ export function HomeHero({ homes }: { homes: number | null }) {
           >
             {/* How many homes there are, from the register the page has read. */}
             <label htmlFor="start-search" className="font-semibold">
-              Search {homes === null ? "" : `${homes} `}nursing homes by name, town, county or Eircode
+              Search {homes === null ? "" : `${homes} `}registered nursing homes by name, town, county or Eircode
             </label>
             <div className="flex flex-col gap-2 sm:flex-row">
               {/* The site's text field (textInputClass), taller, with a thicker border and larger text.
@@ -88,7 +89,9 @@ export function HomeHero({ homes }: { homes: number | null }) {
 
         {/* What a home's latest inspection looks like on ClearCare: a new home on every load. */}
         <div className="reveal flex min-w-0 flex-col gap-3 self-center [--slide-delay:0.08s]">
-          <h2 id="example-h" className="text-ink-muted">
+          {/* A heading in look as well as in markup (CCARE-373): it was small muted text. A step below
+              the home's name in the card (text-2xl from md). */}
+          <h2 id="example-h" className="font-heading text-lg font-semibold text-ink md:text-xl">
             An example: one home&apos;s latest inspection
           </h2>
           <Suspense fallback={<SampleCentreFallback />}>

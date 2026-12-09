@@ -16,6 +16,7 @@ dependencies = [
 dev = [
     "boto3-stubs[s3,cognito-idp,sesv2]>=1.43.103",
     "httpx2>=2.14.0",
+    "openai==3.37.0",
     "pyright>=1.1.414",
     "pytest>=8.4",
     "python-dotenv>=1.2.4",
@@ -34,7 +35,7 @@ build-backend = "hatchling.build"
 packages = ["src/clearcare_pipeline"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "../Research/Data Extraction"]
+testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "--cov=clearcare_pipeline --cov-report=term-missing --cov-fail-under=80"
 markers = [

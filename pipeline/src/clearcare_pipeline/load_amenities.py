@@ -1,7 +1,7 @@
 """Load extracted amenities: python -m clearcare_pipeline.load_amenities.
 
 The input is either a folder of the extractor's output files (one JSON file per
-centre, as Research/Data Extraction/extractor.py writes them) or one JSON file
+centre, as written by the manual amenities command) or one JSON file
 holding a list of such records. A record names the report by the SHA-256 of its
 PDF (db/V1's source_file), which is how the extraction and the database agree
 on which report was read, and carries the model and extractor version:

@@ -110,7 +110,9 @@ export function StickyHomeNames({
                 <td className={`${labelCellClass} py-2.5 text-sm font-normal`}>{corner}</td>
                 {names.map((name, i) => (
                   <td key={i} className={`${homeCellClass} py-2.5 font-heading text-base font-semibold leading-snug text-ink lg:text-lg`}>
-                    <span className="line-clamp-2">{name}</span>
+                    {/* Broken anywhere, as atop the table's columns (HomeHeading): a word longer
+                        than the column was cut off at its edge (CCARE-372). */}
+                    <span className="line-clamp-2 wrap-anywhere">{name}</span>
                   </td>
                 ))}
               </tr>
