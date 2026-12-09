@@ -1,7 +1,7 @@
 // lib/landmarks.ts
 // The landmark a search from a town measures from (CCARE-322). Google has several suggestions for
 // one town, at different points: "Dublin City, County Dublin" is in the Phoenix Park, 3.8 km from
-// "Dublin" on O'Connell Street. So a search from one of the towns in Research/City Landmarks
+// "Dublin" on O'Connell Street. So a search from one of the towns in web/clearcare/data/landmarks/
 // measures from the landmark the research took as the town's centre, whichever suggestion it was.
 // The tests load this file as it is, so its import is named with its extension.
 import { nearFrom } from "./near.ts";

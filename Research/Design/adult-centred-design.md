@@ -2,7 +2,7 @@
 
 **Created:** 15 October 2026 · **Last modified:** 19 October 2026
 
-This document covers the research background for ClearCare's design. It discusses who we design for, how ageing affects web use, what the guides and standards recommend, and how these are applied to ClearCare. What we actually changed is in [sprint-6-ui-changes.md](../../Documentations/Design/sprint-6-ui-changes.md), and how the two designs differ is in [easier-to-read-toggle.md](../../Documentations/Design/easier-to-read-toggle.md).
+This document covers the research background for ClearCare's design. It discusses who we design for, how ageing affects web use, what the guides and standards recommend, and how these are applied to ClearCare. What we actually changed is in [sprint-6-ui-changes.md](../../docs/design/sprint-6-ui-changes.md), and how the two designs differ is in [easier-to-read-toggle.md](../../docs/design/easier-to-read-toggle.md).
 
 ---
 
@@ -147,7 +147,7 @@ The WCAG 2.2 Understanding document for 1.4.8 lists sufficient techniques but no
 
 ClearCare has two designs, switched with the **Easier to read: Off / On** button in the header. Off, the default, is for families and confident older adults and meets WCAG 2.2 Level AA, which W3C says covers most older users' needs [[2]](#ref-2), [[3]](#ref-3). On is for older adults who struggle, and adds the AAA criteria above and the older-adult guidance.
 
-What each design does, and the guidance not yet applied, are in [easier-to-read-toggle.md](../../Documentations/Design/easier-to-read-toggle.md): see [What changes](../../Documentations/Design/easier-to-read-toggle.md#what-changes) and [Known gaps](../../Documentations/Design/easier-to-read-toggle.md#known-gaps-as-of-19-october-2026).
+What each design does, and the guidance not yet applied, are in [easier-to-read-toggle.md](../../docs/design/easier-to-read-toggle.md): see [What changes](../../docs/design/easier-to-read-toggle.md#what-changes) and [Known gaps](../../docs/design/easier-to-read-toggle.md#known-gaps-as-of-19-october-2026).
 
 ---
 
