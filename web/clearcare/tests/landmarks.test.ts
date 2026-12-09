@@ -14,7 +14,7 @@ import { nearFrom } from "../lib/near.ts";
 function research() {
   const rows = [];
   for (const province of ["leinster", "munster", "connacht", "ulster-roi"]) {
-    const file = new URL(`../../../Research/City Landmarks/${province}.md`, import.meta.url);
+    const file = new URL(`../data/landmarks/${province}.md`, import.meta.url);
     let county = "";
     for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
       county = line.match(/^## Co\. (.+)$/)?.[1] ?? county;
