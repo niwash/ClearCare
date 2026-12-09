@@ -505,11 +505,14 @@ def write_ruled_table_pdf(
 
 
 def write_plan_with_blank_cells_pdf(
-    path: Path, after_edges: Sequence[float] = PLAN_HEADER_EDGES
+    path: Path,
+    after_edges: Sequence[float] = PLAN_HEADER_EDGES,
+    rows: Rows = PLAN_WITH_BLANK_CELLS,
 ) -> None:
     """Writes a compliance plan whose Section 2 rows leave a cell blank.
 
-    after_edges are the cell edges of the row after the page break.
+    after_edges are the cell edges of the row after the page break, and rows
+    are the rows before the one the page break splits.
     """
     document = pymupdf.open()
     try:
@@ -520,7 +523,7 @@ def write_plan_with_blank_cells_pdf(
         plan = document.new_page(width=_WIDTH, height=_HEIGHT)
         plan.insert_text((_X, _TOP), "Section 2", fontsize=11)
         _ruled_row(plan, 90, 30, PLAN_HEADER_EDGES, PLAN_HEADER)
-        for index, row in enumerate((*PLAN_WITH_BLANK_CELLS, PLAN_ROW_SPLIT)):
+        for index, row in enumerate((*rows, PLAN_ROW_SPLIT)):
             _ruled_row(plan, 120 + index * 36, 36, PLAN_ROW_EDGES, row)
         following = document.new_page(width=_WIDTH, height=_HEIGHT)
         _ruled_row(following, _TOP, 36, PLAN_ROW_EDGES, PLAN_ROW_CONTINUED)
