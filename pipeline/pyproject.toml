@@ -2,6 +2,7 @@
 name = "clearcare-pipeline"
 version = "0.1.0"
 description = "ClearCare data pipeline"
+license = "Apache-2.0"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "anthropic>=1.15.0",
