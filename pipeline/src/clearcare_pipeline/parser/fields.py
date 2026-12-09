@@ -861,11 +861,12 @@ def _matches(patterns: Sequence[re.Pattern[str]], line: Sequence[str]) -> bool:
 def _printed(row: Sequence[str | None], hidden: Sequence[int]) -> list[str]:
     """Returns the cells a table row prints, the blank ones included.
 
-    PyMuPDF gives None for the space a merged cell spans and "" for a cell
-    printed empty, such as a compliance plan date the provider left blank.
-    Leaving out only the None keeps that blank in its place, so the values
-    after it are not shifted. A merged cell's repeated value is left out, as
-    in _compact.
+    In many reports PyMuPDF gives None for the space a merged cell spans and
+    "" for a cell printed empty, such as a compliance plan date the provider
+    left blank. Leaving out only the None keeps that blank in its place, so
+    the values after it are not shifted. In other reports it gives "" for the
+    spanned space too; the row then stays another width and is not read. A
+    merged cell's repeated value is left out, as in _compact.
     """
     kept: list[str] = []
     for index, cell in enumerate(row):

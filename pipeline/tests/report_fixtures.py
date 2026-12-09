@@ -480,6 +480,30 @@ def _ruled_row(
             page.insert_textbox(box, text, fontsize=7)
 
 
+def write_ruled_table_pdf(
+    path: Path,
+    heading: str,
+    header: tuple[Sequence[float], Sequence[str | None]],
+    rows: tuple[Sequence[float], Rows],
+) -> None:
+    """Writes one page: a heading, then a table drawn as HIQA draws it.
+
+    header and rows each pair the cell edges with the texts, and the header's
+    edges are not the rows', as in write_plan_with_blank_cells_pdf.
+    """
+    document = pymupdf.open()
+    try:
+        page = document.new_page(width=_WIDTH, height=_HEIGHT)
+        page.insert_text((_X, _TOP), heading, fontsize=11)
+        _ruled_row(page, 90, 30, *header)
+        row_edges, texts = rows
+        for index, row in enumerate(texts):
+            _ruled_row(page, 120 + index * 36, 36, row_edges, row)
+        document.save(str(path))
+    finally:
+        document.close()
+
+
 def write_plan_with_blank_cells_pdf(
     path: Path, after_edges: Sequence[float] = PLAN_HEADER_EDGES
 ) -> None:

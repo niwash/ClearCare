@@ -13,6 +13,7 @@ from clearcare_pipeline.parser.parser import Parser, TextBlock
 from tests.report_fixtures import (
     write_plan_with_blank_cells_pdf,
     write_report_pdf,
+    write_ruled_table_pdf,
 )
 
 PARSER = Path(__file__).parents[1] / "src" / "clearcare_pipeline" / "parser"
@@ -256,6 +257,67 @@ def test_a_row_that_starts_a_record_does_not_carry_on_the_one_above(
     assert records[3]["requirement"] == (
         "Fire safety arrangements are kept under review."
     )
+
+
+def test_an_inspector_row_with_a_blank_name_is_read_with_the_name_blank(
+    tmp_path: Path,
+) -> None:
+    # The row is kept, so that the transform, which requires a name, fails
+    # the report and logs it, instead of the row being lost unseen.
+    path = tmp_path / "inspectors.pdf"
+    write_ruled_table_pdf(
+        path,
+        "How we inspect",
+        (
+            (0.0, 130.0, 270.0, 400.0, 520.0),
+            ("Date", "Times of Inspection", "Inspector", "Role"),
+        ),
+        (
+            (0.0, 120.0, 260.0, 410.0, 520.0),
+            (("Wednesday 13 May 2026", "08:50hrs to 18:20hrs", None, "Lead"),),
+        ),
+    )
+    sections = Parser(path, MAPPING).parse()
+
+    records = extract(path, sections, load_fields(FIELDS)).records["inspectors"]
+
+    assert records == [
+        {
+            "date": "Wednesday 13 May 2026",
+            "times": "08:50hrs to 18:20hrs",
+            "inspector": "",
+            "role": "Lead",
+        }
+    ]
+
+
+def test_an_appendix_row_with_a_blank_judgment_is_not_a_regulation(
+    tmp_path: Path,
+) -> None:
+    # A row with one value is read as a dimension heading before any blank
+    # cell is kept, so the blank judgment never reaches the transform.
+    path = tmp_path / "appendix.pdf"
+    write_ruled_table_pdf(
+        path,
+        "Appendix 1 - Full list of regulations considered",
+        ((0.0, 330.0, 520.0), ("Regulation Title", "Judgment")),
+        (
+            (0.0, 320.0, 520.0),
+            (
+                ("Regulation 15: Staffing", "Compliant"),
+                ("Regulation 16: Training and staff development", None),
+            ),
+        ),
+    )
+    sections = Parser(path, MAPPING).parse()
+
+    records = extract(path, sections, load_fields(FIELDS)).records[
+        "regulations"
+    ]
+
+    assert [record["regulation"] for record in records] == [
+        "Regulation 15: Staffing"
+    ]
 
 
 def test_a_group_told_by_its_width_alone_takes_no_row_with_a_blank_cell(
