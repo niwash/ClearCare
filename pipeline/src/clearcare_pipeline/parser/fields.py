@@ -600,7 +600,10 @@ def _read_records(
     Each field comes from its own column, so a blank cell stays blank and
     does not shift the fields after it. A ``table_row`` group is read
     compacted instead, because the report merges cells: empty and repeated
-    cells are left out, and a row of another width is not a record.
+    cells are left out. In a group with a pattern for its rows, a row of
+    another width is read again with the cells it prints blank kept in place;
+    if it is still another width, or its first value is blank, it is not a
+    record. In a group without one, a row of another width is not a record.
     """
     carried = next((field for field in group if field.index is None), None)
     hidden = sorted(field.index for field in labels if field.index is not None)
@@ -619,6 +622,7 @@ def _read_records(
     record: Record | None = None
     # How the row above holds its values, for a row that carries on from it.
     widths: Sequence[int] = ()
+    positional = False
     for row in rows:
         cells = _cells(row)
         found = {
@@ -634,8 +638,15 @@ def _read_records(
             _continues(cells, first)
             and above is not None
             and record is not None
+            # A row whose split leaves its first column empty, but which
+            # prints a record's start, is a record of its own.
+            and not (positional and _matches(patterns, _compact(cells)))
         ):
-            _extend(above, cells, widths)
+            printed = _printed(row, hidden)
+            if positional and len(printed) == size:
+                _extend(above, printed, range(size))
+            else:
+                _extend(above, cells, widths)
             record.update(_read(group, above, marker, hidden, carried_labels))
             continue
         above = None
@@ -650,10 +661,16 @@ def _read_records(
         if len(filled) == 1 and carried is not None:
             marker = filled[0]
             continue
-        if compact and len(line) != size:
-            continue
-        text = "\n".join(line)
-        if any(not pattern.search(text) for pattern in patterns):
+        kept_blank = compact and len(line) != size
+        if kept_blank:
+            # Without a pattern, a group knows a record by how many cells it
+            # fills, so a row with a blank cell may be a caption.
+            if not patterns:
+                continue
+            line = _printed(row, hidden)
+            if len(line) != size or not line[first]:
+                continue
+        if not _matches(patterns, line):
             continue
         for key, value in found.items():
             if value:
@@ -661,6 +678,9 @@ def _read_records(
         record = _read(group, line, marker, hidden, carried_labels)
         records.append(record)
         above = list(line)
+        # A row read with its blank cells kept holds each value in its own
+        # column, so a row that carries on from it is read the same way.
+        positional = kept_blank
         widths = _columns(cells) if compact else range(len(cells))
     return records
 
@@ -830,6 +850,33 @@ def _read(
             read = cells[_adjusted(index, hidden)]
         record[field.key] = TRANSFORMS[field.transform](read)
     return record
+
+
+def _matches(patterns: Sequence[re.Pattern[str]], line: Sequence[str]) -> bool:
+    """Whether a row's values hold every pattern of the group."""
+    text = "\n".join(line)
+    return all(pattern.search(text) for pattern in patterns)
+
+
+def _printed(row: Sequence[str | None], hidden: Sequence[int]) -> list[str]:
+    """Returns the cells a table row prints, the blank ones included.
+
+    In many reports PyMuPDF gives None for the space a merged cell spans and
+    "" for a cell printed empty, such as a compliance plan date the provider
+    left blank. Leaving out only the None keeps that blank in its place, so
+    the values after it are not shifted. In other reports it gives "" for the
+    spanned space too; the row then stays another width and is not read. A
+    merged cell's repeated value is left out, as in _compact.
+    """
+    kept: list[str] = []
+    for index, cell in enumerate(row):
+        if cell is None or index in hidden:
+            continue
+        text = " ".join(cell.split())
+        if text and kept and kept[-1] == text:
+            continue
+        kept.append(text)
+    return kept
 
 
 def _compact(row: Sequence[str | None]) -> list[str]:

@@ -184,6 +184,42 @@ def _thematic(
     return ParsedReport(fields=fields, records={"overall_judgment": described})
 
 
+@pytest.mark.parametrize(
+    ("group", "record", "key"),
+    [
+        (
+            "inspectors",
+            {
+                "date": "Friday 5 December 2025",
+                "times": "09:00hrs to 17:20hrs",
+                "inspector": "",
+                "role": "Lead",
+            },
+            "inspector",
+        ),
+        (
+            "compliance_items",
+            {
+                "regulation": "Regulation 16(1)(a)",
+                "requirement": "",
+                "judgment": "Not Compliant",
+                "risk_rating": "Orange",
+                "date_to_comply": "01/09/2026",
+            },
+            "requirement",
+        ),
+    ],
+)
+def test_a_record_printed_without_a_required_value_is_rejected(
+    group: str, record: Record, key: str
+) -> None:
+    # The parser keeps a row printed with a blank cell (CCARE-377). A report
+    # whose row lacks a required value fails and is logged, rather than being
+    # stored without that row.
+    with pytest.raises(TransformError, match=f"a record has no {key}"):
+        to_inspection_report(_parsed(records={group: [record]}), SOURCE_FILE_ID)
+
+
 def test_thematic_report_becomes_one_row() -> None:
     report = to_thematic_report(_thematic(), SOURCE_FILE_ID)
 

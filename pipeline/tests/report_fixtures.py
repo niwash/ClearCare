@@ -9,6 +9,7 @@
 # pyright: reportUnknownMemberType=false, reportUnknownArgumentType=false
 
 from collections.abc import Sequence
+from itertools import pairwise
 from pathlib import Path
 
 import pymupdf
@@ -397,6 +398,133 @@ def write_thematic_report_pdf(
             row_height=24,
         )
 
+        document.save(str(path))
+    finally:
+        document.close()
+
+
+# A Section 2 table drawn as HIQA draws it: the header's cell edges are not the
+# rows' cell edges, so PyMuPDF splits the table into more columns than it has
+# and gives None for the parts a cell spans. A cell the provider left blank is
+# still a cell, which PyMuPDF gives as "".
+PLAN_HEADER_EDGES = (0.0, 110.0, 230.0, 330.0, 400.0, 520.0)
+PLAN_ROW_EDGES = (0.0, 100.0, 220.0, 320.0, 410.0, 520.0)
+PLAN_HEADER = (
+    "Regulation",
+    "Regulatory requirement",
+    "Judgment",
+    "Risk rating",
+    "Date to be complied with",
+)
+PLAN_WITH_BLANK_CELLS: Rows = (
+    (
+        "Regulation 16(1)(a)",
+        "Staff receive appropriate training.",
+        "Not Compliant",
+        "Orange",
+        "01/09/2026",
+    ),
+    # The provider gave no date.
+    (
+        "Regulation 17(2)",
+        "The premises suit the residents' needs.",
+        "Substantially Compliant",
+        "Yellow",
+        None,
+    ),
+    # No risk rating is printed.
+    (
+        "Regulation 23(c)",
+        "Management systems are in place.",
+        "Not Compliant",
+        None,
+        "21/02/2027",
+    ),
+)
+# A row the page break splits: the rest of its requirement, and its risk
+# rating, are printed on the next page.
+PLAN_ROW_SPLIT = (
+    "Regulation 28(1)",
+    "Fire safety arrangements are",
+    "Not Compliant",
+    None,
+    "30/06/2027",
+)
+PLAN_ROW_CONTINUED = (None, "kept under review.", None, "Orange", None)
+# The row after it is drawn with other cell edges, so PyMuPDF splits that
+# page's table into more columns too.
+PLAN_ROW_AFTER = (
+    "Regulation 29(5)",
+    "Medicines are stored safely.",
+    "Substantially Compliant",
+    "Yellow",
+    "31/03/2027",
+)
+
+
+def _ruled_row(
+    page: pymupdf.Page,
+    top: float,
+    height: float,
+    edges: Sequence[float],
+    texts: Sequence[str | None],
+) -> None:
+    """Draws one table row whose cells start and end at the given edges."""
+    for (start, end), text in zip(pairwise(edges), texts, strict=True):
+        cell = pymupdf.Rect(_X + start, top, _X + end, top + height)
+        page.draw_rect(cell)
+        if text:
+            box = pymupdf.Rect(
+                cell.x0 + 2, cell.y0 + 1, cell.x1 - 2, cell.y1 - 2
+            )
+            page.insert_textbox(box, text, fontsize=7)
+
+
+def write_ruled_table_pdf(
+    path: Path,
+    heading: str,
+    header: tuple[Sequence[float], Sequence[str | None]],
+    rows: tuple[Sequence[float], Rows],
+) -> None:
+    """Writes one page: a heading, then a table drawn as HIQA draws it.
+
+    header and rows each pair the cell edges with the texts, and the header's
+    edges are not the rows', as in write_plan_with_blank_cells_pdf.
+    """
+    document = pymupdf.open()
+    try:
+        page = document.new_page(width=_WIDTH, height=_HEIGHT)
+        page.insert_text((_X, _TOP), heading, fontsize=11)
+        _ruled_row(page, 90, 30, *header)
+        row_edges, texts = rows
+        for index, row in enumerate(texts):
+            _ruled_row(page, 120 + index * 36, 36, row_edges, row)
+        document.save(str(path))
+    finally:
+        document.close()
+
+
+def write_plan_with_blank_cells_pdf(
+    path: Path, after_edges: Sequence[float] = PLAN_HEADER_EDGES
+) -> None:
+    """Writes a compliance plan whose Section 2 rows leave a cell blank.
+
+    after_edges are the cell edges of the row after the page break.
+    """
+    document = pymupdf.open()
+    try:
+        plan_header = document.new_page(width=_WIDTH, height=_HEIGHT)
+        plan_header.insert_text(
+            (_X, _TOP), "Compliance Plan for Fern Valley", fontsize=11
+        )
+        plan = document.new_page(width=_WIDTH, height=_HEIGHT)
+        plan.insert_text((_X, _TOP), "Section 2", fontsize=11)
+        _ruled_row(plan, 90, 30, PLAN_HEADER_EDGES, PLAN_HEADER)
+        for index, row in enumerate((*PLAN_WITH_BLANK_CELLS, PLAN_ROW_SPLIT)):
+            _ruled_row(plan, 120 + index * 36, 36, PLAN_ROW_EDGES, row)
+        following = document.new_page(width=_WIDTH, height=_HEIGHT)
+        _ruled_row(following, _TOP, 36, PLAN_ROW_EDGES, PLAN_ROW_CONTINUED)
+        _ruled_row(following, _TOP + 36, 36, after_edges, PLAN_ROW_AFTER)
         document.save(str(path))
     finally:
         document.close()
