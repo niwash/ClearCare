@@ -44,7 +44,7 @@ export default async function LookFirstPage({ params }: LookFirstPageProps) {
         <section aria-labelledby="first-h" className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <h2 id="first-h" className={sectionHeadingClass}>
-              Repeating Issues
+              Key Issues Found
             </h2>
             <RecordPrintButton />
           </div>

@@ -1,25 +1,41 @@
-"""Offline regression checks for the v2 extraction contract and failure handling."""
+"""Offline checks for the amenities contract and extraction failures."""
 
 import hashlib
 import json
 import sys
 import unittest
+from contextlib import redirect_stderr
+from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
+from typing import Any, cast
 from unittest.mock import Mock, patch
 
 import anthropic
-import extractor
-from amenities_v2 import CATEGORY_ORDER, Amenities, AmenitiesResult, ExtractionFile
 from pydantic import ValidationError
 
+from clearcare_pipeline.amenities import extractor, manual
+from clearcare_pipeline.amenities_v2 import (
+    CATEGORY_ORDER,
+    Amenities,
+    AmenitiesResult,
+    ExtractionFile,
+)
 
-def payload():
-    return {"care_types": [], "room_types": [], "activities": [], "facilities": []}
+
+def payload() -> dict[str, list[object]]:
+    return {
+        "care_types": [],
+        "room_types": [],
+        "activities": [],
+        "facilities": [],
+    }
 
 
-def garden(start=1, end=1, quote="An accessible garden."):
+def garden(
+    start: int = 1, end: int = 1, quote: str = "An accessible garden."
+) -> dict[str, Any]:
     return {
         "item": "Garden",
         "evidence": [{"quote": quote, "page_start": start, "page_end": end}],
@@ -27,36 +43,34 @@ def garden(start=1, end=1, quote="An accessible garden."):
 
 
 class ContractTests(unittest.TestCase):
-    def test_categories_match_the_approved_schema(self):
+    def test_categories_match_the_approved_schema(self) -> None:
         # Keep the implementation aligned with the frozen approved contract.
+        fixtures = Path(__file__).parent / "fixtures"
         schema = json.loads(
-            Path(__file__)
-            .with_name("amenities-v2.schema.json")
-            .read_text(encoding="utf-8")
+            (fixtures / "amenities-v2.schema.json").read_text(encoding="utf-8")
         )
+        properties = schema["properties"]["amenities"]["properties"]
         actual = Amenities.model_json_schema()
         for field, choices in CATEGORY_ORDER.items():
-            approved = schema["properties"]["amenities"]["properties"][field]["items"][
-                "properties"
-            ]["item"]["enum"]
+            approved = properties[field]["items"]["properties"]["item"]["enum"]
             self.assertEqual(choices, approved)
-            reference = actual["properties"][field]["items"]["$ref"].split("/")[-1]
-            self.assertEqual(
-                actual["$defs"][reference]["properties"]["item"]["enum"], approved
-            )
+            reference = actual["properties"][field]["items"]["$ref"]
+            definition = actual["$defs"][reference.split("/")[-1]]
+            self.assertEqual(definition["properties"]["item"]["enum"], approved)
         self.assertEqual(sum(map(len, CATEGORY_ORDER.values())), 93)
 
-    def test_response_schema_omits_unsupported_string_length_constraints(self):
+    def test_response_schema_omits_string_length_constraints(self) -> None:
         schema = AmenitiesResult.model_json_schema()
 
-        def check(value):
+        def check(value: Any) -> None:
             if isinstance(value, dict):
-                self.assertNotIn("minLength", value)
-                self.assertNotIn("maxLength", value)
-                for child in value.values():
+                properties = cast(dict[str, Any], value)
+                self.assertNotIn("minLength", properties)
+                self.assertNotIn("maxLength", properties)
+                for child in properties.values():
                     check(child)
             elif isinstance(value, list):
-                for child in value:
+                for child in cast(list[Any], value):
                     check(child)
 
         check(schema)
@@ -68,7 +82,7 @@ class ContractTests(unittest.TestCase):
                     dict(payload(), facilities=[garden(quote=text)])
                 )
 
-    def test_exact_fields_and_required_lists(self):
+    def test_exact_fields_and_required_lists(self) -> None:
         for bad in (
             {},
             dict(payload(), other_notes="extra"),
@@ -76,17 +90,22 @@ class ContractTests(unittest.TestCase):
         ):
             with self.subTest(bad=bad), self.assertRaises(ValidationError):
                 Amenities.model_validate(bad)
-        self.assertEqual(Amenities.model_validate(payload()).model_dump(), payload())
+        self.assertEqual(
+            Amenities.model_validate(payload()).model_dump(), payload()
+        )
 
-    def test_invalid_evidence_and_categories_are_rejected(self):
-        cases = [
+    def test_invalid_evidence_and_categories_are_rejected(self) -> None:
+        cases: list[dict[str, object]] = [
             garden(2, 1),
             garden(0, 1),
             garden(1, 1, " "),
             garden(True, 1),
             {"item": "Garden", "evidence": []},
             {"item": "Unknown", "evidence": garden()["evidence"]},
-            {"item": "Garden", "evidence": [{"quote": "words", "page_start": 1}]},
+            {
+                "item": "Garden",
+                "evidence": [{"quote": "words", "page_start": 1}],
+            },
             dict(garden(), extra=True),
         ]
         for entry in cases:
@@ -95,12 +114,15 @@ class ContractTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             Amenities.model_validate(dict(payload(), care_types=[garden()]))
 
-    def test_page_bounds_duplicates_and_multiple_passages(self):
+    def test_page_bounds_duplicates_and_multiple_passages(self) -> None:
         with self.assertRaises(ValidationError):
-            Amenities.model_validate(dict(payload(), facilities=[garden(), garden()]))
+            Amenities.model_validate(
+                dict(payload(), facilities=[garden(), garden()])
+            )
         entry = garden(1, 2)
         entry["evidence"] += (
-            garden(1, 2)["evidence"] + garden(3, 3, "Staff assist access.")["evidence"]
+            garden(1, 2)["evidence"]
+            + garden(3, 3, "Staff assist access.")["evidence"]
         )
         result = Amenities.model_validate(dict(payload(), facilities=[entry]))
         self.assertEqual(len(result.facilities[0].evidence), 2)
@@ -108,15 +130,17 @@ class ContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             result.validate_pages(2)
 
-    def test_original_pdf_pages_include_blank_pages(self):
+    def test_original_pdf_pages_include_blank_pages(self) -> None:
         pdf = Mock()
         pdf.__enter__ = Mock(return_value=pdf)
         pdf.__exit__ = Mock(return_value=False)
         pdf.pages = [
-            Mock(extract_text=Mock(return_value=t)) for t in ("cover", None, "garden")
+            Mock(extract_text=Mock(return_value=t))
+            for t in ("cover", None, "garden")
         ]
         with patch.dict(
-            "sys.modules", {"pdfplumber": SimpleNamespace(open=Mock(return_value=pdf))}
+            "sys.modules",
+            {"pdfplumber": SimpleNamespace(open=Mock(return_value=pdf))},
         ):
             text, pages = extractor.extract_text_from_pdf(Path("source.pdf"))
         self.assertEqual(pages, ["cover", "", "garden"])
@@ -124,7 +148,7 @@ class ContractTests(unittest.TestCase):
             text, "[PDF PAGE 1]\ncover\n[PDF PAGE 2]\n\n[PDF PAGE 3]\ngarden"
         )
 
-    def test_model_failures_and_oversized_input(self):
+    def test_model_failures_and_oversized_input(self) -> None:
         client = Mock()
         for reason, refusal, parsed in [
             ("length", None, None),
@@ -147,12 +171,18 @@ class ContractTests(unittest.TestCase):
         client.reset_mock()
         self.assertIsNone(
             extractor.call_llm(
-                client, "openai", "1", "2026-01-01", "x" * (extractor.MAX_CHARS + 1)
+                client,
+                "openai",
+                "1",
+                "2026-01-01",
+                "x" * (extractor.MAX_CHARS + 1),
             )
         )
         client.beta.chat.completions.parse.assert_not_called()
 
-    def test_provenance_requires_exact_keys_date_and_utc_timestamp(self):
+    def test_provenance_requires_exact_keys_date_and_utc_timestamp(
+        self,
+    ) -> None:
         valid = {
             "centre_id": "1",
             "inspection_date": "2026-01-01",
@@ -177,10 +207,13 @@ class ContractTests(unittest.TestCase):
             {"extracted_at": "2026-11-03T01:00:00"},
             {"extracted_at": "2026-11-03T01:00:00+01:00"},
         ):
-            with self.subTest(change=change), self.assertRaises(ValidationError):
+            with (
+                self.subTest(change=change),
+                self.assertRaises(ValidationError),
+            ):
                 ExtractionFile.model_validate_json(json.dumps(valid | change))
 
-    def test_successful_model_response_records_actual_model(self):
+    def test_successful_model_response_records_actual_model(self) -> None:
         client = Mock()
         client.beta.chat.completions.parse.return_value = SimpleNamespace(
             usage=None,
@@ -198,10 +231,11 @@ class ContractTests(unittest.TestCase):
             ],
         )
         result = extractor.call_llm(client, "openai", "1", "2026-01-01", "text")
+        assert result is not None
         self.assertEqual(result[0].model_dump(), payload())
         self.assertEqual(result[1], "gpt-4o-mini-2024-07-18")
 
-    def test_history_cache_and_failure_preserve_good_output(self):
+    def test_history_cache_and_failure_preserve_good_output(self) -> None:
         with TemporaryDirectory() as folder:
             root = Path(folder)
             raw = b"source PDF bytes"
@@ -254,7 +288,9 @@ class ContractTests(unittest.TestCase):
                     )
                 )
                 self.assertEqual(call.call_count, 1)
-                with patch.object(Path, "replace", side_effect=OSError("write failed")):
+                with patch.object(
+                    Path, "replace", side_effect=OSError("write failed")
+                ):
                     self.assertIsNone(
                         extractor.process_centre(
                             Mock(), "openai", "1", report, root, root, True
@@ -270,7 +306,8 @@ class ContractTests(unittest.TestCase):
                 )
                 self.assertEqual(output.read_bytes(), before)
             self.assertEqual(
-                json.loads(legacy.read_text())["extractor_version"], "amenities-v1"
+                json.loads(legacy.read_text())["extractor_version"],
+                "amenities-v1",
             )
             wrong_version = json.loads(before)
             wrong_version["extractor_version"] = "amenities-v1"
@@ -278,7 +315,9 @@ class ContractTests(unittest.TestCase):
             self.assertFalse(extractor.already_done(output, digest))
 
 
-def claude_reply(stop_reason="end_turn", parsed_output=None):
+def claude_reply(
+    stop_reason: str = "end_turn", parsed_output: AmenitiesResult | None = None
+) -> SimpleNamespace:
     return SimpleNamespace(
         stop_reason=stop_reason,
         parsed_output=parsed_output,
@@ -287,21 +326,25 @@ def claude_reply(stop_reason="end_turn", parsed_output=None):
     )
 
 
-def result(*facilities):
+def result(*facilities: dict[str, Any]) -> AmenitiesResult:
     return AmenitiesResult(
-        amenities=Amenities.model_validate(dict(payload(), facilities=list(facilities)))
+        amenities=Amenities.model_validate(
+            dict(payload(), facilities=list(facilities))
+        )
     )
 
 
 class AnthropicTests(unittest.TestCase):
-    def test_complete_response_records_the_reported_model(self):
+    def test_complete_response_records_the_reported_model(self) -> None:
         client = Mock()
         client.messages.parse.return_value = claude_reply(
             parsed_output=result(garden())
         )
-        amenities, model = extractor.call_llm(
+        extracted = extractor.call_llm(
             client, "anthropic", "1", "2026-01-01", "text"
         )
+        assert extracted is not None
+        amenities, model = extracted
         self.assertEqual(amenities.facilities[0].item, "Garden")
         self.assertEqual(model, "model-as-reported")
         request = client.messages.parse.call_args.kwargs
@@ -311,7 +354,7 @@ class AnthropicTests(unittest.TestCase):
         self.assertNotIn("temperature", request)
         client.beta.chat.completions.parse.assert_not_called()
 
-    def test_truncated_refused_or_invalid_output_fails(self):
+    def test_truncated_refused_or_invalid_output_fails(self) -> None:
         for name, reply in {
             "truncated": claude_reply("max_tokens", result(garden())),
             "refused": claude_reply("refusal"),
@@ -321,42 +364,49 @@ class AnthropicTests(unittest.TestCase):
             client.messages.parse.return_value = reply
             with self.subTest(name):
                 self.assertIsNone(
-                    extractor.call_llm(client, "anthropic", "1", "2026-01-01", "text")
+                    extractor.call_llm(
+                        client, "anthropic", "1", "2026-01-01", "text"
+                    )
                 )
 
-    def test_output_cut_off_mid_json_fails(self):
+    def test_output_cut_off_mid_json_fails(self) -> None:
         # parse validates the text itself, so it raises before returning. The
         # model is asked once more, and the centre fails on the second reply.
+        def parse(**_: Any) -> AmenitiesResult:
+            return AmenitiesResult.model_validate_json('{"amenities": {')
+
         client = Mock()
-        client.messages.parse.side_effect = lambda **_: (
-            AmenitiesResult.model_validate_json('{"amenities": {')
-        )
+        client.messages.parse.side_effect = parse
         self.assertIsNone(
             extractor.call_llm(client, "anthropic", "1", "2026-01-01", "text")
         )
         self.assertEqual(client.messages.parse.call_count, 2)
 
-    def test_a_reply_outside_the_contract_is_asked_for_once_more(self):
-        try:
-            Amenities.model_validate(dict(payload(), facilities=[garden(), garden()]))
-        except ValidationError as error:
-            duplicate_item = error
+    def test_a_reply_outside_the_contract_is_asked_for_once_more(self) -> None:
+        with self.assertRaises(ValidationError) as error:
+            Amenities.model_validate(
+                dict(payload(), facilities=[garden(), garden()])
+            )
         client = Mock()
         client.messages.parse.side_effect = [
-            duplicate_item,
+            error.exception,
             claude_reply(parsed_output=result(garden())),
         ]
         with self.assertLogs(extractor.log, "WARNING"):
-            amenities, _ = extractor.call_llm(
+            extracted = extractor.call_llm(
                 client, "anthropic", "1", "2026-01-01", "text"
             )
+        assert extracted is not None
+        amenities, _ = extracted
         self.assertEqual(amenities.facilities[0].item, "Garden")
         self.assertEqual(client.messages.parse.call_count, 2)
 
-    def test_api_errors_fail_the_centre(self):
+    def test_api_errors_fail_the_centre(self) -> None:
         for error in (
             anthropic.APIStatusError(
-                "bad request", response=Mock(status_code=400, headers={}), body=None
+                "bad request",
+                response=Mock(status_code=400, headers={}),
+                body=None,
             ),
             anthropic.APIConnectionError(request=Mock()),
         ):
@@ -364,12 +414,14 @@ class AnthropicTests(unittest.TestCase):
             client.messages.parse.side_effect = error
             with self.subTest(error=type(error).__name__):
                 self.assertIsNone(
-                    extractor.call_llm(client, "anthropic", "1", "2026-01-01", "text")
+                    extractor.call_llm(
+                        client, "anthropic", "1", "2026-01-01", "text"
+                    )
                 )
 
-    def test_main_builds_the_client_of_the_chosen_provider(self):
+    def test_main_builds_the_client_of_the_chosen_provider(self) -> None:
         with TemporaryDirectory() as folder:
-            manifest = Path(folder, "manifests", extractor.MANIFEST_NAME)
+            manifest = Path(folder, "manifests", manual.MANIFEST_NAME)
             manifest.parent.mkdir()
             manifest.write_text("")
             for options, module, client_class in (
@@ -378,7 +430,7 @@ class AnthropicTests(unittest.TestCase):
             ):
                 fake = SimpleNamespace(**{client_class: Mock()})
                 argv = [
-                    "extractor.py",
+                    "clearcare_pipeline.amenities.manual",
                     "--report-source",
                     "manifest",
                     "--data-dir",
@@ -390,12 +442,39 @@ class AnthropicTests(unittest.TestCase):
                     patch.dict("sys.modules", {module: fake}),
                     patch.object(sys, "argv", argv),
                 ):
-                    extractor.main()
+                    manual.main()
                     getattr(fake, client_class).assert_called_once_with()
 
 
+class ManualSelectionTests(unittest.TestCase):
+    def test_invalid_selection_fails_before_reading_catalogue(self) -> None:
+        with TemporaryDirectory() as folder:
+            empty_list = Path(folder, "empty-list.json")
+            empty_list.write_text("[]", encoding="utf-8")
+            empty_file = Path(folder, "empty-file.json")
+            empty_file.touch()
+            cases = [
+                (["--limit", "0"], "--limit must be a positive integer"),
+                (["--limit", "-1"], "--limit must be a positive integer"),
+                (["--centres-file", str(empty_list)], "non-empty JSON list"),
+                (["--centres-file", str(empty_file)], "--centres-file:"),
+            ]
+            for arguments, message in cases:
+                with (
+                    self.subTest(arguments=arguments),
+                    patch.object(sys, "argv", ["manual", *arguments]),
+                    patch.object(manual, "database_reports") as catalogue,
+                    redirect_stderr(StringIO()) as stderr,
+                    self.assertRaises(SystemExit) as exited,
+                ):
+                    manual.main()
+                self.assertEqual(exited.exception.code, 2)
+                self.assertIn(message, stderr.getvalue())
+                catalogue.assert_not_called()
+
+
 class DatabaseSelectionTests(unittest.TestCase):
-    def test_database_metadata_and_undated_reports(self):
+    def test_database_metadata_and_undated_reports(self) -> None:
         from datetime import date
 
         connection = Mock()
@@ -412,13 +491,13 @@ class DatabaseSelectionTests(unittest.TestCase):
         context.__enter__ = Mock(return_value=connection)
         context.__exit__ = Mock(return_value=False)
         with patch("psycopg.connect", return_value=context):
-            reports = extractor.database_reports()
+            reports = manual.database_reports()
         self.assertEqual(list(reports), ["659"])
         self.assertEqual(reports["659"]["inspection_date"], "2026-01-09")
         self.assertEqual(reports["659"]["file_name"], "report name.pdf")
 
 
-def stored_report(root):
+def stored_report(root: Path) -> tuple[str, dict[str, str]]:
     """Stores a source PDF in the raw store and returns its hash and report."""
     raw = b"source PDF bytes"
     digest = hashlib.sha256(raw).hexdigest()
@@ -434,12 +513,16 @@ def stored_report(root):
 
 
 class EvidenceCheckTests(unittest.TestCase):
-    def test_output_keeps_the_quotes_found_and_logs_the_dropped_one(self):
+    def test_output_keeps_found_quotes_and_logs_the_dropped_one(self) -> None:
         with TemporaryDirectory() as folder:
             root = Path(folder)
             digest, report = stored_report(root)
             page = "An accessible garden."
-            bingo = {"quote": "Bingo every Friday.", "page_start": 1, "page_end": 1}
+            bingo = {
+                "quote": "Bingo every Friday.",
+                "page_start": 1,
+                "page_end": 1,
+            }
             reply = AmenitiesResult(
                 amenities=Amenities.model_validate(
                     dict(
@@ -450,7 +533,9 @@ class EvidenceCheckTests(unittest.TestCase):
                 )
             )
             client = Mock()
-            client.messages.parse.return_value = claude_reply(parsed_output=reply)
+            client.messages.parse.return_value = claude_reply(
+                parsed_output=reply
+            )
             with (
                 patch.object(
                     extractor,
@@ -464,18 +549,23 @@ class EvidenceCheckTests(unittest.TestCase):
                 )
             self.assertEqual(
                 logs.output,
-                [f"WARNING:{extractor.log.name}:  dropped quote: Bingo: Bingo every Friday."],
+                [
+                    f"WARNING:{extractor.log.name}:  dropped quote: Bingo: "
+                    "Bingo every Friday."
+                ],
             )
             stored = ExtractionFile.model_validate_json(
                 extractor.output_file(root, "1", digest).read_bytes()
             )
             self.assertEqual(
-                [entry.item for entry in stored.amenities.facilities], ["Garden"]
+                [entry.item for entry in stored.amenities.facilities],
+                ["Garden"],
             )
             self.assertEqual(stored.amenities.activities, [])
+            assert check is not None
             self.assertEqual((check.items_kept, check.items_dropped), (1, 1))
 
-    def test_a_quote_cited_past_the_last_page_gets_the_page_it_is_on(self):
+    def test_corrects_a_quote_cited_past_the_last_page(self) -> None:
         with TemporaryDirectory() as folder:
             root = Path(folder)
             digest, report = stored_report(root)

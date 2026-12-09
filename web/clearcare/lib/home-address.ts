@@ -13,7 +13,9 @@ export type CentreSection = (typeof CENTRE_SECTIONS)[number];
 
 export const CENTRE_SECTION_TITLES: Record<CentreSection, string> = {
   inspections: "Inspection History",
-  "issues-found": "Repeating Issues",
+  // "Key Issues Found", not "Repeating Issues" (CCARE-374): the tab also lists one-off Not compliant findings
+  // at the latest inspection and promises not checked since, not only repeats (lib/findings.ts).
+  "issues-found": "Key Issues Found",
   "how-the-home-responded": "Nursing Home Responses",
   "what-to-ask": "What to Ask",
 };
