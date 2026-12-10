@@ -42,6 +42,7 @@ Save homes, get an email when a new report is out, and work out what Fair Deal w
 flowchart LR
   hiqa["HIQA<br>register and reports"] --> pipeline["Pipeline<br>Python, daily"]
   hse["HSE<br>Fair Deal prices"] --> pipeline
+  google["Google Maps<br>places and photos"] --> pipeline
   pipeline --> db[("PostgreSQL<br>PostGIS")]
   db --> api["API<br>Spring Boot"]
   api --> site["clearcare.ie<br>Next.js"]
@@ -61,16 +62,12 @@ It all runs on AWS, defined in Terraform.
 
 ## Learn more
 
+- [Documentation index](docs/README.md): runbooks, design notes, architecture decisions and project records
 - [Setup and contributing](CONTRIBUTING.md): run it locally, the checks, the conventions
 - [Architecture decisions](docs/adr/): why each technical choice was made
 - [Research](Research/): user personas, the HIQA report audit, the legal review and two data studies
 - [User evaluation](Evaluation/User/): three phases of user evaluations, what changed after each, and the accessibility report
 - [Project records](docs/README.md#project-records): meeting minutes, retrospectives and weekly presentations
-
-## Project documentation
-
-Find setup, architecture decisions, runbooks, design notes, and project records
-in the [documentation index](docs/README.md).
 
 ## Team
 
