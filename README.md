@@ -11,7 +11,7 @@
   <a href="LICENSE"><img src=".github/readme/badge-licence.svg" alt="Licence: Apache 2.0"></a>
 </p>
 
-ClearCare collects every HIQA inspection report on Ireland's nursing homes and shows each home's record in one place: the judgement on each regulation, the inspector's own words, and what the home promised to fix.
+ClearCare collects every HIQA inspection report on Ireland's nursing homes and shows each home's record in one place: the judgement on each regulation, the inspector's own words, and what the home promised to fix. A thematic inspection shows its overall judgement, and a report ClearCare has not read yet is listed with a link to the original.
 
 <p align="center">
   <a href="https://youtu.be/cJ_hi0J_wJ4"><img src=".github/readme/video.jpg" alt="ClearCare walkthrough video" width="640"></a>
@@ -23,13 +23,13 @@ ClearCare collects every HIQA inspection report on Ireland's nursing homes and s
 
 <table>
   <tr>
-    <td width="33%"><img src=".github/readme/search.jpg" alt="Search results for Co. Cork on a list and a map"></td>
+    <td width="33%"><img src=".github/readme/search.jpg" alt="Search results for Co. Dublin on a list and a map"></td>
     <td width="33%"><img src=".github/readme/history.jpg" alt="A home's inspection history, regulation by regulation"></td>
     <td width="33%"><img src=".github/readme/compare.jpg" alt="Three homes compared side by side"></td>
   </tr>
   <tr>
     <td align="center">Search on a list or a map</td>
-    <td align="center">Every inspection, regulation by regulation</td>
+    <td align="center">Each inspection, regulation by regulation where the report has been read</td>
     <td align="center">Compare up to five homes</td>
   </tr>
 </table>
@@ -42,7 +42,7 @@ Save homes, get an email when a new report is out, and work out what Fair Deal w
 flowchart LR
   hiqa["HIQA<br>register and reports"] --> pipeline["Pipeline<br>Python, daily"]
   hse["HSE<br>Fair Deal prices"] --> pipeline
-  google["Google Maps<br>places and photos"] --> pipeline
+  google["Google Maps<br>locations and place IDs"] --> pipeline
   pipeline --> db[("PostgreSQL<br>PostGIS")]
   db --> api["API<br>Spring Boot"]
   api --> site["clearcare.ie<br>Next.js"]
@@ -62,11 +62,12 @@ It all runs on AWS, defined in Terraform.
 
 ## Learn more
 
-- [Documentation index](docs/README.md): runbooks, design notes, architecture decisions and project records
+- [Documentation index](docs/README.md): runbooks and design notes
 - [Setup and contributing](CONTRIBUTING.md): run it locally, the checks, the conventions
+- [Running the site](web/clearcare/README.md): with the API running, set `API_URL=http://127.0.0.1:8080` in `web/clearcare/.env.local`, then run `npm ci` and `npm run dev` from `web/clearcare`
 - [Architecture decisions](docs/adr/): why each technical choice was made
 - [Research](Research/): user personas, the HIQA report audit, the legal review and two data studies
-- [User evaluation](Evaluation/User/): three phases of user evaluations, what changed after each, and the accessibility report
+- [User evaluation](Evaluation/User/): three phases of user evaluation, what changed after each, and the accessibility report
 - [Project records](docs/README.md#project-records): meeting minutes, retrospectives and weekly presentations
 
 ## Team
