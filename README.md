@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/logo-dark.svg">
-    <img src=".github/readme/logo-light.svg" alt="ClearCare: nursing home inspections, made clear" width="340">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/logo-dark.png">
+    <img src=".github/readme/logo-light.png" alt="ClearCare: nursing home inspections, made clear" width="440">
   </picture>
 </p>
 
@@ -34,7 +34,7 @@ ClearCare collects every HIQA inspection report on Ireland's nursing homes and s
   </tr>
 </table>
 
-Save homes, get an email when a new report is out, and work out what Fair Deal would cost.
+Save homes, get an email when a new report is out, and get an **estimate** of your weekly Fair Deal contribution. It is an estimate only: the HSE sets the actual amount.
 
 ## How it works
 
