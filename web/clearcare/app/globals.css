@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* Two designs, both following the system theme unless data-theme on <html>
-   overrides it (Documentations/Design/easier-to-read-toggle.md):
+   overrides it (docs/design/easier-to-read-toggle.md):
    - Standard, the default: for general users, including older adults who are
      comfortable online. Meets WCAG 2.2 AA.
    - Adult-centred, chosen with the "Easier to read" toggle (data-design on

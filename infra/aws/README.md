@@ -134,7 +134,7 @@ No pool exists in the project account yet. Until one does, development runs agai
 
 Before sign-up works in public, three things have to be true: the DKIM records from `terraform output ses_dkim_tokens` are published and verified in SES, the account is out of the SES sandbox, and `web_origin` matches the address in the browser exactly — Cognito matches callback and logout URLs character for character.
 
-Sign-up abuse is watched by hand for now; `documentations/operations/account_deletion.md` says which signals and how to stop sign-ups without taking sign-in away. The go-live check and the rollback are in `documentations/operations/`.
+Sign-up abuse is watched by hand for now. The [account deletion runbook](../../docs/operations/account_deletion.md) lists the signals to watch and how to stop sign-ups while preserving sign-in. See the [go-live smoke test](../../docs/operations/live_smoke_test.md) and [rollback runbook](../../docs/operations/rollback.md).
 
 ### Switching public accounts on
 

@@ -74,6 +74,19 @@ def parse_report(body: bytes, mapper: Path, fields: Path) -> ParsedReport:
         return replace(parsed, text=text, missing_responses=missing)
 
 
+def parse_fields(body: bytes, mapper: Path, fields: Path) -> ParsedReport:
+    """Parses one report's cover values and records, but not its text.
+
+    For work that needs only those, so a report whose text cannot be cut
+    still gives them.
+    """
+    with tempfile.NamedTemporaryFile(suffix=".pdf") as handle:
+        handle.write(body)
+        handle.flush()
+        path = Path(handle.name)
+        return extract(path, Parser(path, mapper).parse(), load_fields(fields))
+
+
 def parse_thematic_report(
     body: bytes, mapper: Path, fields: Path
 ) -> ParsedReport | None:

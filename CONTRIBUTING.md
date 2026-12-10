@@ -2,16 +2,18 @@
 
 ## Layout
 
-Each part of the project has its own top-level folder:
+Each part of the project has its own folder.
 
 | Folder | Contents |
 | --- | --- |
 | `pipeline/` | Python pipeline |
 | `db/` | SQL migrations, applied by Flyway ([ADR-0010](docs/adr/0010-schema-in-sql-migrations.md)) |
-| `infra/` | VM setup: the Compose file for the VM, the deploy script and install notes |
+| `infra/aws/` | AWS Terraform and deployment tooling |
+| `infra/deploy/` | VM Compose override, deployment script, and setup notes |
 | `infra/postgres/` | PostGIS and the database roles, set up once before the first migration |
 | `web/` | Next.js site |
 | `api/` | Spring Boot API |
+| [`docs/`](docs/README.md) | Architecture decisions, runbooks, design notes, and project records |
 
 ## Branches
 
@@ -94,6 +96,8 @@ Ingest also stores the inspector narrative and Section 1 responses, with PDF pag
 
 After `extract_text`, the pipeline runs `split_commitments`, which appends commitments from stored responses and their page offsets. It needs no local PDFs. It uses the splitter's `rules-v3` version; change that version when changing its rules. Repeat runs write nothing new. Month-only stated deadlines retain month precision; their stored date is the last day of that month. Dates need an explicit link to the commitment or a Timeframe or Time Frame label; uncertain wording stays in the response span without a parsed deadline.
 
+`backfill_compliance_items` adds the regulatory requirements the parser dropped from Section 2 before CCARE-377, when a requirement's risk rating or compliance date was blank. It is not part of the schedule. Run it once by hand after the day's run, first with `--dry-run`: `infra/aws/bin/run-task --timeout 120 pipeline clearcare_pipeline.backfill_compliance_items --dry-run`. It reads each loaded report's PDF from the raw bucket and adds only the rows the report lacks, so a second run adds nothing. A report whose stored rows its PDF no longer gives is logged and left as it is, and so is a PDF it cannot read; either makes it exit 3. It takes the run lock ([ADR-0022](docs/adr/0022-one-pipeline-run-at-a-time.md)) and exits 3 without writing while a run or a migration holds it.
+
 The pipeline runs `register_changes` straight after the register load, at start and after each register download. It compares every stored register snapshot with the ones before it and appends what changed for each centre: a registration, a new provider, name or number of beds, an extra condition added, removed or changed, and the Chief Inspector's note ([ADR-0031](docs/adr/0031-register-changes-found-by-comparing-snapshots.md)). It reads every snapshot on every run and adds only the changes not stored yet, so the first run adds the history and repeat runs add nothing. It uses the differ's `rules-v1` version; change that version when changing its rules or the condition splitter's. A stored snapshot it cannot read is logged as a warning and passed over.
 
 The pipeline runs `geocode` after the register load, at start and after each register download. It first deletes every point 30 or more calendar days old, counted in UTC, since Google lets its coordinates be kept no longer ([ADR-0027](docs/adr/0027-google-coordinates-refreshed-every-23-days-and-deleted-at-30.md)). With `GOOGLE_GEOCODING_API_KEY` set in `.env`, it then asks Google's Geocoding API for each centre in the served register with no point, or with one 23 or more calendar days old: by Eircode, or by address for a centre without one. It stores the point and its `place_id` only when Google's answer has the register's Eircode, or its county, and logs the id of each centre it leaves without one. Without the key it only deletes. A second run on the same day asks only about the centres still due.
@@ -105,3 +109,7 @@ On Linux, create the data directory before the first start, and set `CLEARCARE_P
 The amenities stage follows the report/text stages at startup and after report
 crawls. It is disabled by default. See [Amenities](docs/amenities.md) for enabling
 an authorized run, inspecting pending reports and retrying incomplete work.
+
+## Licence
+
+The project is licensed under the [Apache License 2.0](LICENSE). By opening a pull request you agree that your contribution is licensed under the same terms. See [NOTICE](NOTICE) for the attributions and the material the licence does not cover.

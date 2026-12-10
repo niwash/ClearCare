@@ -35,7 +35,7 @@ This file lists each piece of Phase 1 feedback, what was changed in response, an
 
 ## Mentor feedback and the changes made
 
-The mentors gave feedback at the weekly meetings. The first six themes are from the ClearCare User Evaluation Report. The rest are recorded in the meeting notes for [week 6](../../documentations/meetings/week_6.md) and [week 8](../../documentations/meetings/week_8.md), or were confirmed by the team. The guides feedback was given during Phase 2, but is listed here because it came from the weekly mentor meetings, not from a Phase 2 participant.
+The mentors gave feedback at the weekly meetings. The first six themes are from the ClearCare User Evaluation Report. The rest are recorded in the meeting notes for [week 6](../../docs/project/meetings/week_6.md) and [week 8](../../docs/project/meetings/week_8.md), or were confirmed by the team. The guides feedback was given during Phase 2, but is listed here because it came from the weekly mentor meetings, not from a Phase 2 participant.
 
 | Mentor theme | Change made | Ticket | Date | Status |
 | --- | --- | --- | --- | --- |
@@ -62,6 +62,6 @@ Some Phase 1 changes were later reworked, mostly after Phase 2 testing. The tabl
 
 - Phase 1 responses: [Phase_1/phase_1_responses.md](Phase_1/phase_1_responses.md)
 - ClearCare User Evaluation Report, Sections 1.1 and 2.4.1 and Figure 6 (themes from Phase 1 feedback and the team's response)
-- Meeting minutes with mentor feedback: [week 6](../../documentations/meetings/week_6.md) (23 Oct 2026) and [week 8](../../documentations/meetings/week_8.md) (6 Nov 2026)
-- Easier to read design notes: [documentations/designs/easier-to-read-toggle.md](../../documentations/designs/easier-to-read-toggle.md)
+- Meeting minutes with mentor feedback: [week 6](../../docs/project/meetings/week_6.md) (23 Oct 2026) and [week 8](../../docs/project/meetings/week_8.md) (6 Nov 2026)
+- Easier to read design notes: [docs/design/easier-to-read-toggle.md](../../docs/design/easier-to-read-toggle.md)
 - Pull requests and commits on `main`, 27 Oct to 6 Dec 2026, checked against the code at `f9d1449`
