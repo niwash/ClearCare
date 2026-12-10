@@ -1,95 +1,80 @@
-# ClearCare
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/logo-dark.svg">
+    <img src=".github/readme/logo-light.svg" alt="ClearCare: nursing home inspections, made clear" width="340">
+  </picture>
+</p>
 
-ClearCare is an interactive web application that makes HIQA nursing home inspection reports easier to
-search, understand, track and compare. It collects the public inspection reports for
-every nursing home in Ireland, reads the judgement given for each regulation, and shows
-each home's compliance history in one place, with the inspector's own words and the
-source report behind every judgement.
+<p align="center">
+  <a href="https://clearcare.ie"><img src=".github/readme/badge-live.svg" alt="Live site: clearcare.ie"></a>
+  <a href="https://github.com/niwash/ClearCare/actions/workflows/checks.yml"><img src="https://github.com/niwash/ClearCare/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
+  <a href="LICENSE"><img src=".github/readme/badge-licence.svg" alt="Licence: Apache 2.0"></a>
+</p>
 
-**Live site:** <https://clearcare.ie>
+ClearCare collects every HIQA inspection report on Ireland's nursing homes and shows each home's record in one place: the judgement on each regulation, the inspector's own words, and what the home promised to fix.
 
-[![ClearCare walkthrough](https://img.youtube.com/vi/cJ_hi0J_wJ4/maxresdefault.jpg)](https://youtu.be/cJ_hi0J_wJ4)
+<p align="center">
+  <a href="https://youtu.be/cJ_hi0J_wJ4"><img src=".github/readme/video.jpg" alt="ClearCare walkthrough video" width="640"></a>
+  <br>
+  <a href="https://youtu.be/cJ_hi0J_wJ4">▶ Watch the walkthrough (6 min)</a>
+</p>
 
-ClearCare is an MSc group project at TU Dublin, built by Likun (Jake) Fang,
-Twila Habab, Aswin Remesh, Niwash Acharya and Waseel Chopra between September and
-December 2026.
+## What you can do
 
-## What ClearCare does
+<table>
+  <tr>
+    <td width="33%"><img src=".github/readme/search.jpg" alt="Search results for Co. Cork on a list and a map"></td>
+    <td width="33%"><img src=".github/readme/history.jpg" alt="A home's inspection history, regulation by regulation"></td>
+    <td width="33%"><img src=".github/readme/compare.jpg" alt="Three homes compared side by side"></td>
+  </tr>
+  <tr>
+    <td align="center">Search on a list or a map</td>
+    <td align="center">Every inspection, regulation by regulation</td>
+    <td align="center">Compare up to five homes</td>
+  </tr>
+</table>
 
-**Find a home**
-
-- Search by name, town or county, and filter by distance, amenities and other
-  preferences. The results can be shown as a list or on a map.
-- Each county has its own page listing its homes.
-
-**Understand a home**
-
-- Each home has a page with an overview and four tabs:
-  - **Inspection History:** every inspection report, with the judgement for each regulation
-    and a link to the original HIQA PDF.
-  - **Key Issues Found:** each finding the inspector recorded, and what the next
-    inspection found for the same regulation.
-  - **Nursing Home Responses:** what the provider committed to fix, and by when.
-  - **What to Ask:** questions to raise on a visit, based on the home's own record.
-- The page also shows registration changes, such as a new provider, a change in beds
-  or new conditions, along with amenities read from the reports, Fair Deal prices, a
-  map and a photo.
-
-**Compare and keep track**
-
-- Save homes and compare up to five of them side by side.
-- With a free account, save a search and get email alerts when a new inspection report
-  is published for a home, for a county, or anywhere in the country.
-
-**Learn the system**
-
-- Guides on getting long-term care, the Fair Deal scheme (with a cost-estimate calculator),
-  reading an inspection report, and the Long-Term Care Checklist, which covers every step
-  from the first talk to moving in.
-- National figures on what happens after a home is found not compliant, a glossary,
-  the regulations, and support services.
-- An **Easier to read** setting, designed for older readers, with larger text, more
-  spacing and stronger contrast.
+Save homes, get an email when a new report is out, and work out what Fair Deal would cost.
 
 ## How it works
 
+```mermaid
+flowchart LR
+  hiqa["HIQA<br>register and reports"] --> pipeline["Pipeline<br>Python, daily"]
+  hse["HSE<br>Fair Deal prices"] --> pipeline
+  pipeline --> db[("PostgreSQL<br>PostGIS")]
+  db --> api["API<br>Spring Boot"]
+  api --> site["clearcare.ie<br>Next.js"]
 ```
-HIQA website ──► pipeline ──► PostgreSQL ──► API ──► website
-HSE price lists   (Python)     (PostGIS)    (Spring   (Next.js)
-Google Maps                                  Boot)
-```
 
-| Part | Folder | What it does | Built with |
-| --- | --- | --- | --- |
-| Pipeline | [`pipeline/`](pipeline/) | Downloads the HIQA register and inspection reports every day, and the HSE Fair Deal price lists every week. Parses each report into regulation-level judgements, inspector text and provider commitments. Detects register changes, geocodes homes, extracts amenities, and sends alert emails. | Python, uv |
-| Database | [`db/`](db/) | Schema as versioned SQL migrations, applied by Flyway | PostgreSQL, PostGIS |
-| API | [`api/`](api/) | Read-only JSON API for search, reports, findings, events, amenities and statistics, plus saved searches and alerts for signed-in users. Contract in [`api/openapi.yaml`](api/openapi.yaml). | Java, Spring Boot |
-| Website | [`web/clearcare/`](web/clearcare/) | The public site | Next.js, React, TypeScript, Tailwind CSS |
-| Infrastructure | [`infra/`](infra/) | AWS (ECS Fargate, RDS, S3, Cognito) defined in Terraform, plus the PostgreSQL roles | Terraform, Docker |
+![Next.js](.github/readme/badge-nextjs.svg)
+![React](.github/readme/badge-react.svg)
+![TypeScript](.github/readme/badge-typescript.svg)
+![Tailwind CSS](.github/readme/badge-tailwind.svg)
+![Spring Boot](.github/readme/badge-spring-boot.svg)
+![Python](.github/readme/badge-python.svg)
+![PostgreSQL](.github/readme/badge-postgresql.svg)
+![Terraform](.github/readme/badge-terraform.svg)
+![Docker](.github/readme/badge-docker.svg)
 
-GitHub Actions checks every pull request, and merges to `main` deploy to AWS. Vercel
-builds a preview of the site for each pull request.
+It all runs on AWS, defined in Terraform.
 
-## Data sources
+## Learn more
 
-- **HIQA:** the register of designated centres for older people, and the published
-  inspection reports.
-- **HSE:** the Fair Deal (Nursing Homes Support Scheme) Section 40 contract price lists.
-- **Google Maps Platform:** geocoding, place photos and maps. Google's terms limit how
-  long coordinates may be kept, so they are deleted after 30 days and refreshed
-  ([ADR-0027](docs/adr/0027-google-coordinates-refreshed-every-23-days-and-deleted-at-30.md)).
-
-## Running it locally
-
-[CONTRIBUTING.md](CONTRIBUTING.md) covers the repository layout, running the database,
-pipeline and API, the checks to run before opening a pull request, and the branch and
-commit conventions. [web/clearcare/README.md](web/clearcare/README.md) covers running
-the site.
+- [Setup and contributing](CONTRIBUTING.md): run it locally, the checks, the conventions
+- [Architecture decisions](docs/adr/): why each technical choice was made
+- [Research](Research/): user personas, the HIQA report audit, the legal review and two data studies
+- [User evaluation](Evaluation/User/): three phases of user evaluations, what changed after each, and the accessibility report
+- [Project records](docs/README.md#project-records): meeting minutes, retrospectives and weekly presentations
 
 ## Project documentation
 
 Find setup, architecture decisions, runbooks, design notes, and project records
 in the [documentation index](docs/README.md).
+
+## Team
+
+Likun (Jake) Fang, Twila Habab, Aswin Remesh, Niwash Acharya and Waseel Chopra, master's students at Technological University Dublin.
 
 ## Licence
 
@@ -97,8 +82,4 @@ The source code is licensed under the [Apache License 2.0](LICENSE). See [NOTICE
 
 Contributions are accepted under the same licence. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
----
-
-ClearCare is an independent student project, not affiliated with HIQA or the HSE. It
-presents HIQA's published findings and does not rate or recommend nursing homes. Always
-check the original report before relying on a judgement.
+<sub>ClearCare is independent and isn't affiliated with or endorsed by HIQA or the HSE. It does not rate or recommend homes. Check the original report before relying on a judgement.</sub>
