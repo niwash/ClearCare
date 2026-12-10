@@ -68,9 +68,20 @@ def to_inspection_report(
         regulations=tuple(
             _regulation(row) for row in parsed.records.get("regulations", ())
         ),
-        compliance_items=tuple(
-            _item(row) for row in parsed.records.get("compliance_items", ())
-        ),
+        compliance_items=compliance_items(parsed),
+    )
+
+
+def compliance_items(
+    parsed: ParsedReport,
+) -> tuple[InspectionComplianceItem, ...]:
+    """Returns the regulatory requirements of the report's compliance plan.
+
+    Raises:
+        TransformError: If a requirement has no regulation or no text.
+    """
+    return tuple(
+        _item(row) for row in parsed.records.get("compliance_items", ())
     )
 
 

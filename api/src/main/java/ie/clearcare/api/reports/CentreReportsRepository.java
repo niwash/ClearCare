@@ -49,7 +49,8 @@ class CentreReportsRepository {
       WHERE report_id = :report_id
       """;
 
-  // The record groups, in the order the report prints them: the id is the insertion order.
+  // The record groups in id order, which is the order the report prints them, except for
+  // regulatory requirements added to a loaded report later (CCARE-378): those come last.
   private static final String INSPECTORS =
       """
       SELECT date, start_time, end_time, name, role

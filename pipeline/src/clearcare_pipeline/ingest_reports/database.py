@@ -41,7 +41,7 @@ _INSERT_REGULATION = (
     "INSERT INTO clearcare.inspection_regulation"
     " (report_id, regulation, title, judgment) VALUES (%s, %s, %s, %s)"
 )
-_INSERT_ITEM = (
+INSERT_ITEM = (
     "INSERT INTO clearcare.inspection_compliance_item"
     " (report_id, regulation, requirement, judgment, risk_rating,"
     " date_to_comply) VALUES (%s, %s, %s, %s, %s, %s)"
@@ -238,7 +238,7 @@ class ReportWriter:
             if regulations:
                 cursor.executemany(_INSERT_REGULATION, regulations)
             if items:
-                cursor.executemany(_INSERT_ITEM, items)
+                cursor.executemany(INSERT_ITEM, items)
             if text:
                 cursor.executemany(_INSERT_TEXT, text)
             if new_reports:
