@@ -4,7 +4,7 @@
 
 ### Who is the user?
 
-David is 76 and has been living in his own apartment in Dublin for many years. Recently, he has found that managing everything by himself is becoming more difficult. His daughter has suggested that he consider moving into a nursing home, but David doesn't want the decision to be made entirely by his family.
+David is 76 and has been living in his own apartment in Dublin for many years. Recently, he has found that managing everything by himself is becoming more difficult. His daughter has suggested that he consider moving into a nursing home, but David doesn't want the decision to be made entirely by his family. He often uses an iPad to browse the internet and prefers large fonts.
 
 He wants to take the time to explore the options himself and find somewhere where he feels comfortable and well cared for.
 
@@ -16,7 +16,7 @@ He starts looking online and creates a list of a few homes that seem suitable.
 
 ### What does he struggle with?
 
-Once he starts researching the homes, David discovers the HIQA inspection reports. He likes the fact that they provide information about what inspectors actually observed, but he finds it difficult to make sense of several reports for different homes.
+Once he starts researching the homes, David discovers the HIQA inspection reports. He likes the fact that they provide information about what inspectors actually observed, but he finds it difficult to make sense of several reports for different homes. Each report is long, and reading them for several homes takes him a long time.
 
 Some reports mention issues that were later addressed, while others contain findings that he isn't sure how to interpret. David doesn't want to judge a home based on one negative statement without understanding the wider context.
 
@@ -26,11 +26,13 @@ David wants to understand what has actually happened at each home over time.
 
 He wants to know:
 
+- In short, how did each home do in its inspections?
 - What did inspectors find?
 - Which areas were compliant or not compliant?
 - Were issues identified again during later inspections?
 - Has the home improved in areas where problems were previously identified?
 - Where can he find the original evidence?
+- What should he ask when he phones a home?
 
 ### How does ClearCare fit into his decision?
 

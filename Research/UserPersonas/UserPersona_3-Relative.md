@@ -18,6 +18,8 @@ While searching online, Mary comes across several nursing homes but has no way o
 
 Mary wants a quick, clear summary of each home so she can build a shortlist to discuss with her family. She doesn't need every detail -- she just needs enough to know which homes are worth looking at further.
 
+When inspectors find problems at a home, Mary wants to know whether the home is able to fix them, so that her father can live comfortably. She also wants a simple way to compare homes and their inspection reports side by side.
+
 ### How does ClearCare help?
 
 With ClearCare, Mary can get a plain-English overview of each home's inspection history and compliance record without having to read through lengthy reports herself. She can save a shortlist and come back to it when she is ready to discuss options with her family.
