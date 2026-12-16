@@ -135,8 +135,11 @@ class Links:
         return f"{self.site_url}/search?county={name}&sort=latest_inspection"
 
     def search_all(self) -> str:
-        """The search page over every centre, newest inspections first."""
-        return f"{self.site_url}/search?sort=latest_inspection"
+        """The search page, before anything is searched for.
+
+        An order alone is not a search, so it would list no homes.
+        """
+        return f"{self.site_url}/search"
 
     def unsubscribe(self, token: str) -> str:
         """The signed-out link that cancels every subscription."""

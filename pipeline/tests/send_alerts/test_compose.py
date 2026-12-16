@@ -64,9 +64,8 @@ def test_the_mixed_digest_has_every_section_with_clickable_targets() -> None:
         in text
     )
     assert (
-        "Visit ClearCare to explore the latest inspection reports and see"
-        " what's been published: https://clearcare.test/search?sort=latest_inspection"
-        in text
+        "Search nursing homes and read their inspection reports on ClearCare:"
+        " https://clearcare.test/search\n" in text
     )
     assert f"Unsubscribe from all alerts: {UNSUBSCRIBE}" in text
     assert text.endswith("Thanks,\nThe ClearCare Team")
@@ -77,6 +76,10 @@ def test_the_mixed_digest_has_every_section_with_clickable_targets() -> None:
     assert (
         'href="https://clearcare.test/search?county=Dublin&amp;'
         "sort=latest_inspection" in html
+    )
+    assert (
+        '<a href="https://clearcare.test/search">Search nursing homes and read'
+        " their inspection reports on ClearCare</a>" in html
     )
     assert ">Unsubscribe from all alerts</a>" in html
     assert "Thanks,<br>The ClearCare Team" in html
