@@ -23,7 +23,7 @@ export interface Regulation {
   title: string;
 }
 
-// Where a line came from, e.g. "Inspector · report p. 10" or "report pp. 10–11".
+// Where a line came from, e.g. "Inspector · report p. 10" or "Plan pp. 10–11".
 export interface SourceRef {
   document: "report" | "plan";
   page: number;
@@ -88,8 +88,8 @@ export interface PromiseTrail {
     source: SourceRef;
   };
   promises: CompliancePromise[];
-  // The provider's whole response, when no commitment in it states a deadline.
-  response?: { quotes: string[]; source: SourceRef };
+  // The provider's whole response, as printed, and HIQA's comment on the plan where it has one.
+  response?: { quotes: string[]; hiqaComment?: string; source: SourceRef };
   datesToComply?: ISODate[]; // from the compliance plan's own table
   // When the regulation was next judged (ADR-0024), or the first later inspection when none did.
   followUp?: {
@@ -104,6 +104,9 @@ export interface PromiseTrail {
   };
   // Two reports share the date the regulation was next judged, so which came first isn't known.
   orderUnknown?: boolean;
+  // When this trail starts from the finding before the latest (addFindings): the latest finding's
+  // own trail, for the plan that answers it (CCARE-386).
+  latest?: PromiseTrail;
 }
 
 // "public" for a public nursing home, "private" for a private or voluntary one (CCARE-133).
@@ -433,7 +436,7 @@ export function formatShortMonth(date: ISODate) {
 
 export function formatSource({ document, page, lastPage, context }: SourceRef) {
   const pages = lastPage && lastPage > page ? `pp. ${page}–${lastPage}` : `p. ${page}`;
-  return `${context ? `${context} · ` : ""}${document} ${pages}`;
+  return context ? `${context} · ${document} ${pages}` : `${document[0].toUpperCase()}${document.slice(1)} ${pages}`;
 }
 
 export function trailAnchor(regulation: Regulation) {

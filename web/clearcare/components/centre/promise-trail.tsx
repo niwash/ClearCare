@@ -1,14 +1,15 @@
 // components/centre/promise-trail.tsx
 // One regulation's story on How the home responded (CCARE-207, CCARE-212): what the inspector found, what
 // the compliance plan says, and how the regulation was next judged, told down a timeline rather than
-// in three technical columns. Closed, it says the whole story in a line, with how it ended; open, each
-// step has the report's own words and where they are.
+// in three technical columns. One found again at the latest inspection ends with the plan that answers
+// that (CCARE-386). Closed, it says the whole story in a line, with how it ended; open, each step has
+// the report's own words and where they are.
 import { formatDate, highlightAnchor, trailAnchor, type Inspection, type PromiseTrail as Trail } from "@/lib/centres";
 import { CENTRE_SECTION_TITLES } from "@/lib/home-address";
 import { ShowHide } from "@/components/ui/chevron";
 import { ShowLess } from "@/components/ui/show-less";
 import type { ReactNode } from "react";
-import { askTheHome, inspectionDate, JudgementChip, OutcomePill, Quotes, RiskRating, SourceLink, trailOutcome } from "./finding-bits";
+import { askTheHome, FullText, inspectionDate, JudgementChip, OutcomePill, Quotes, RiskRating, SourceLink, trailOutcome } from "./finding-bits";
 import { RegulationThemeIcon } from "./regulation-theme-icon";
 import { sectionCardClass, sectionScrollMargin } from "./section-icon";
 
@@ -32,6 +33,70 @@ function Step({ dot, title, date, last = false, children }: { dot: ReactNode; ti
   );
 }
 
+type PlanStepProps = {
+  title: string;
+  date?: string;
+  risk?: string;
+  // The trail of the finding the plan answers.
+  trail: Trail;
+  inspections: Inspection[];
+  last?: boolean;
+  children?: ReactNode;
+};
+
+// What a compliance plan says: HIQA's comment on it first, out of a response that can run over pages;
+// its passages that state a deadline, with the whole response to open under them, or else the whole
+// response; and its dates to comply.
+function PlanStep({ title, date, risk, trail, inspections, last, children }: PlanStepProps) {
+  const { finding, promises, response, datesToComply } = trail;
+  // The plan is of the provider that ran the home then, which may not be the one that runs it now.
+  const provider = inspections.find((inspection) => inspection.id === finding.inspectionId)?.provider;
+  const latestProvider = inspections.at(-1)?.provider;
+
+  return (
+    <Step dot={<SpeechDot />} title={title} date={date} last={last}>
+      {risk && <RiskRating risk={risk} />}
+      {provider && latestProvider && provider !== latestProvider && (
+        <p className="text-small text-ink-muted">Registered provider at the time: {provider}</p>
+      )}
+      {response?.hiqaComment && (
+        <div className={quotePanelClass}>
+          <p className="text-sm font-semibold text-ink">HIQA&apos;s comment on the plan</p>
+          <p className="leading-relaxed">“{response.hiqaComment}”</p>
+        </div>
+      )}
+      {promises.map((promise) => (
+        <div key={promise.label} className={quotePanelClass}>
+          <p className="text-sm font-semibold text-ink">
+            {promise.title ?? "Promised"}
+            {promise.due && <span className="font-normal text-ink-muted"> · by {promise.due}</span>}
+          </p>
+          <p className="leading-relaxed">“{promise.quote}”</p>
+          <SourceLink source={promise.source} />
+        </div>
+      ))}
+      {response && (
+        <>
+          {promises.length > 0 ? <FullText what="response" quotes={response.quotes} /> : <Quotes quotes={response.quotes} />}
+          <SourceLink source={response.source} />
+        </>
+      )}
+      {promises.length === 0 && !response && (
+        <p className="text-ink-muted">ClearCare doesn&apos;t have the home&apos;s response for this one.</p>
+      )}
+      {datesToComply && (
+        <p className="text-small text-ink-muted">
+          The compliance plan gives {datesToComply.map(formatDate).join(" and ")} as the
+          date to put it right.
+        </p>
+      )}
+      {children}
+    </Step>
+  );
+}
+
+const quotePanelClass = "flex max-w-3xl flex-col gap-1.5 rounded-xl bg-surface-muted px-4 py-3 adult:rounded-md";
+
 type PromiseTrailProps = {
   trail: Trail;
   inspections: Inspection[];
@@ -42,14 +107,25 @@ type PromiseTrailProps = {
 };
 
 export function PromiseTrail({ trail, inspections, highlightsHref, questionsHref }: PromiseTrailProps) {
-  const { regulation, finding, promises, response, datesToComply, followUp, orderUnknown } = trail;
+  const { regulation, finding, followUp, orderUnknown, latest } = trail;
   const findingDate = inspectionDate(inspections, finding.inspectionId);
   const followUpDate = followUp && inspectionDate(inspections, followUp.inspectionId, followUp.date);
   const outcome = trailOutcome(trail);
   const question = askTheHome(outcome, findingDate);
-  // The plan is of the provider that ran the home then, which may not be the one that runs it now.
-  const provider = inspections.find((inspection) => inspection.id === finding.inspectionId)?.provider;
-  const latestProvider = inspections.at(-1)?.provider;
+  // The question to take to the home, which depends on how it ended. It closes the last step.
+  const worthAsking = (
+    <p className="flex max-w-3xl items-start gap-2.5 rounded-xl bg-tint-blue px-4 py-3 text-sm text-on-tint-blue adult:rounded-md adult:border adult:border-line">
+      <svg aria-hidden viewBox="0 0 24 24" className="mt-0.5 size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 5h16v11H9l-5 4zM8 9.5h8M8 12.5h5" />
+      </svg>
+      <span>
+        <span className="font-semibold">Worth asking the home:</span> {question}{" "}
+        <a href={questionsHref} className="font-semibold whitespace-nowrap text-on-tint-blue print:hidden">
+          All questions <span aria-hidden>→</span>
+        </a>
+      </span>
+    </p>
+  );
 
   return (
     // A card that opens, like a guide's section, but with no shared name, so opening one leaves the
@@ -95,38 +171,9 @@ export function PromiseTrail({ trail, inspections, highlightsHref, questionsHref
             <SourceLink source={finding.source} />
           </Step>
 
-          <Step dot={<SpeechDot />} title="What the compliance plan says">
-            {provider && latestProvider && provider !== latestProvider && (
-              <p className="text-small text-ink-muted">Registered provider at the time: {provider}</p>
-            )}
-            {promises.map((promise) => (
-              <div key={promise.label} className="flex max-w-3xl flex-col gap-1.5 rounded-xl bg-surface-muted px-4 py-3 adult:rounded-md">
-                <p className="text-sm font-semibold text-ink">
-                  {promise.title ?? "Promised"}
-                  {promise.due && <span className="font-normal text-ink-muted"> · by {promise.due}</span>}
-                </p>
-                <p className="leading-relaxed">“{promise.quote}”</p>
-                <SourceLink source={promise.source} />
-              </div>
-            ))}
-            {response && (
-              <>
-                <Quotes quotes={response.quotes} />
-                <SourceLink source={response.source} />
-              </>
-            )}
-            {promises.length === 0 && !response && (
-              <p className="text-ink-muted">ClearCare doesn&apos;t have the home&apos;s response for this one.</p>
-            )}
-            {datesToComply && (
-              <p className="text-small text-ink-muted">
-                The compliance plan gives {datesToComply.map(formatDate).join(" and ")} as the
-                date to put it right.
-              </p>
-            )}
-          </Step>
+          <PlanStep title="What the compliance plan says" trail={trail} inspections={inspections} />
 
-          <Step dot={<FlagDot />} title="What happened next" date={followUpDate} last>
+          <Step dot={<FlagDot />} title="What happened next" date={followUpDate} last={!latest}>
             {followUp ? (
               <>
                 <div className="flex flex-wrap items-center gap-2">
@@ -165,19 +212,21 @@ export function PromiseTrail({ trail, inspections, highlightsHref, questionsHref
                   : "There hasn't been an inspection since, so we don't know yet."}
               </p>
             )}
-            {/* The question to take to the home, which depends on how it ended. */}
-            <p className="flex max-w-3xl items-start gap-2.5 rounded-xl bg-tint-blue px-4 py-3 text-sm text-on-tint-blue adult:rounded-md adult:border adult:border-line">
-              <svg aria-hidden viewBox="0 0 24 24" className="mt-0.5 size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                <path d="M4 5h16v11H9l-5 4zM8 9.5h8M8 12.5h5" />
-              </svg>
-              <span>
-                <span className="font-semibold">Worth asking the home:</span> {question}{" "}
-                <a href={questionsHref} className="font-semibold whitespace-nowrap text-on-tint-blue print:hidden">
-                  All questions <span aria-hidden>→</span>
-                </a>
-              </span>
-            </p>
+            {!latest && worthAsking}
           </Step>
+
+          {latest && (
+            <PlanStep
+              title="What the latest compliance plan says"
+              date={inspectionDate(inspections, latest.finding.inspectionId)}
+              risk={latest.finding.risk}
+              trail={latest}
+              inspections={inspections}
+              last
+            >
+              {worthAsking}
+            </PlanStep>
+          )}
         </ol>
 
         {/* Back to the regulation's highlight on Issues found, so nobody has to look for
