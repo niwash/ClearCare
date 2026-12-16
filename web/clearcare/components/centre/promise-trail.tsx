@@ -1,6 +1,6 @@
 // components/centre/promise-trail.tsx
 // One regulation's story on How the home responded (CCARE-207, CCARE-212): what the inspector found, what
-// the home said it would do, and how the regulation was next judged, told down a timeline rather than
+// the compliance plan says, and how the regulation was next judged, told down a timeline rather than
 // in three technical columns. Closed, it says the whole story in a line, with how it ended; open, each
 // step has the report's own words and where they are.
 import { formatDate, highlightAnchor, trailAnchor, type Inspection, type PromiseTrail as Trail } from "@/lib/centres";
@@ -32,8 +32,6 @@ function Step({ dot, title, date, last = false, children }: { dot: ReactNode; ti
   );
 }
 
-const inspectionsWord = (count: number) => (count === 1 ? "inspection" : `${count} inspections`);
-
 type PromiseTrailProps = {
   trail: Trail;
   inspections: Inspection[];
@@ -49,6 +47,9 @@ export function PromiseTrail({ trail, inspections, highlightsHref, questionsHref
   const followUpDate = followUp && inspectionDate(inspections, followUp.inspectionId, followUp.date);
   const outcome = trailOutcome(trail);
   const question = askTheHome(outcome, findingDate);
+  // The plan is of the provider that ran the home then, which may not be the one that runs it now.
+  const provider = inspections.find((inspection) => inspection.id === finding.inspectionId)?.provider;
+  const latestProvider = inspections.at(-1)?.provider;
 
   return (
     // A card that opens, like a guide's section, but with no shared name, so opening one leaves the
@@ -94,7 +95,10 @@ export function PromiseTrail({ trail, inspections, highlightsHref, questionsHref
             <SourceLink source={finding.source} />
           </Step>
 
-          <Step dot={<SpeechDot />} title="What the home said it would do">
+          <Step dot={<SpeechDot />} title="What the compliance plan says">
+            {provider && latestProvider && provider !== latestProvider && (
+              <p className="text-small text-ink-muted">Registered provider at the time: {provider}</p>
+            )}
             {promises.map((promise) => (
               <div key={promise.label} className="flex max-w-3xl flex-col gap-1.5 rounded-xl bg-surface-muted px-4 py-3 adult:rounded-md">
                 <p className="text-sm font-semibold text-ink">
@@ -134,16 +138,18 @@ export function PromiseTrail({ trail, inspections, highlightsHref, questionsHref
                   {/* Only when it adds to the judgement beside it, which the pill otherwise repeats. */}
                   {outcome.kind === "not-checked" && <OutcomePill outcome={outcome} />}
                 </div>
+                {/* Of the reports we have: a thematic inspection, which judges no regulations, can be on
+                    the inspection history in between. */}
                 {followUp.judgement === "not-assessed" && (
-                  <p className="text-ink-muted">The next inspection didn&apos;t look at this regulation again.</p>
+                  <p className="text-ink-muted">This inspection didn&apos;t judge the regulation again.</p>
                 )}
                 {(followUp.between ?? 0) > 0 && (
                   <p className="text-sm text-ink-muted">
-                    The {inspectionsWord(followUp.between!)} in between didn&apos;t look at it.
+                    {followUp.between === 1 ? "The report we have in between doesn't" : `The ${followUp.between} reports we have in between don't`} judge it.
                   </p>
                 )}
                 {(followUp.notAssessedSince ?? 0) > 0 && (
-                  <p className="text-sm text-ink-muted">Nor did the {inspectionsWord(followUp.notAssessedSince!)} since.</p>
+                  <p className="text-sm text-ink-muted">Nor does any later report we have.</p>
                 )}
                 {followUp.quotes && followUp.source && (
                   <>

@@ -36,6 +36,7 @@ export interface Inspection {
   id: string;
   date: ISODate;
   type: string; // as HIQA labels it: "Unannounced", "Announced", "Thematic"…
+  provider?: string; // the registered provider, as the report prints it
   publishedDate?: ISODate; // the API doesn't serve it yet
   // HIQA's file. Left out when HIQA no longer has the report online (CCARE-236): what was read from
   // it is still shown, but hiqa.ie answers 403 for the file. Every link to the report follows this.
@@ -52,14 +53,16 @@ export interface RegulationHistory {
   results: Record<string, Exclude<Judgement, "not-assessed">>;
 }
 
-export type HighlightRule = "not-compliant-latest" | "repeated" | "promise-not-rejudged";
+// "not-rejudged" is an earlier finding: no later report judges its regulation (CCARE-385). The other
+// two are current issues.
+export type HighlightRule = "not-compliant-latest" | "repeated" | "not-rejudged";
 
 export interface Highlight {
   rule: HighlightRule;
-  judgement: Judgement; // latest judgement, for the marker
+  judgement: Exclude<Judgement, "not-assessed">; // latest judgement, for the marker
   dates: ISODate[];
   regulation: Regulation;
-  text: string; // the inspector's or the provider's own words
+  text: string; // the inspector's own words
   // The inspector's whole passage, when text is the opening of it, for reading in full.
   passage?: string[];
   sources: string[];
@@ -227,6 +230,7 @@ interface ReportResult {
     report_id: number;
     inspection_type: string | null;
     inspection_date: ISODate | null;
+    provider_name: string | null;
     report_file: { url: string };
     regulations: { regulation: string; title: string; judgment: string }[];
   };
@@ -290,6 +294,7 @@ export const getCentreReports = cache(async (id: string): Promise<CentreReports 
     id: String(report.report_id),
     date: report.inspection_date!,
     type: report.inspection_type ?? "Inspection",
+    ...(report.provider_name && { provider: report.provider_name }),
     ...(!noLongerOnline.has(report.report_id) && { reportUrl: report.report_file.url }),
     regulationJudgements: report.regulations.length > 0,
   }));

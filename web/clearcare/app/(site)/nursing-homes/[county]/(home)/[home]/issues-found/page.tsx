@@ -24,7 +24,7 @@ export default async function LookFirstPage({ params }: LookFirstPageProps) {
   // The layout has already answered a home that isn't found or can't be read.
   const record = await getCentreRecord(id);
   if (record.status !== "found") notFound();
-  const { centre, reports, findingsRead } = record;
+  const { centre, reports, findingsRead, hiqaCheckedAt } = record;
 
   return (
     <Band tint="gold">
@@ -33,6 +33,8 @@ export default async function LookFirstPage({ params }: LookFirstPageProps) {
           highlights={reports.highlights}
           trails={reports.trails}
           inspections={reports.inspections}
+          history={reports.history}
+          hiqaCheckedAt={hiqaCheckedAt}
           trailsHref={homePath(centre, "how-the-home-responded")}
           inspectionsHref={homePath(centre, "inspections")}
         />

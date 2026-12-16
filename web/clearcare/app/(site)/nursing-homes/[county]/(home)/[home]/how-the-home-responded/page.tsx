@@ -1,15 +1,17 @@
 // app/(site)/nursing-homes/[county]/(home)/[home]/how-the-home-responded/page.tsx
-// How the home responded: for each highlighted regulation, what the inspector found, what the provider
-// said they would do, and when the regulation was next judged (CCARE-207), on a page of its own
-// (CCARE-212). Issues found and the grid of judgments link to a trail by its id, from their own
-// pages, and SectionAccordion opens it on arrival.
+// How the home responded: for each highlighted regulation, what the inspector found, what the
+// compliance plan says, and when the regulation was next judged (CCARE-207), on a page of its own
+// (CCARE-212), in the two groups of Issues found (CCARE-385). Issues found and the grid of judgments
+// link to a trail by its id, from their own pages, and SectionAccordion opens it on arrival.
 import { Band } from "@/components/centre/centre-band";
 import { RecordPrintButton } from "@/components/centre/record-print";
 import { PromiseTrail } from "@/components/centre/promise-trail";
+import { EarlierFindings } from "@/components/centre/finding-bits";
 import { emptyReason, NothingToFlag } from "@/components/centre/nothing-to-flag";
 import { sectionHeadingClass } from "@/components/centre/section-icon";
 import { SectionAccordion } from "@/components/guides/section-accordion";
 import { getCentreRecord, homeFromParams, homeMetadata, type HomeParams } from "@/lib/centre-record";
+import type { PromiseTrail as Trail } from "@/lib/centres";
 import { CENTRE_SECTION_TITLES, homePath } from "@/lib/home-address";
 import { notFound } from "next/navigation";
 
@@ -26,8 +28,16 @@ export default async function NextStepsPage({ params }: NextStepsPageProps) {
   // The layout has already answered a home that isn't found or can't be read.
   const record = await getCentreRecord(id);
   if (record.status !== "found") notFound();
-  const { centre, reports, findingsRead } = record;
+  const { centre, reports, findingsRead, hiqaCheckedAt } = record;
   const trails = reports?.trails ?? [];
+  const inspections = reports?.inspections ?? [];
+  // In the group its highlight has on Issues found.
+  const earlierRegulations = new Set(reports?.highlights.filter(({ rule }) => rule === "not-rejudged").map(({ regulation }) => regulation.number));
+  const current = trails.filter(({ regulation }) => !earlierRegulations.has(regulation.number));
+  const earlier = trails.filter(({ regulation }) => earlierRegulations.has(regulation.number));
+  const promiseTrail = (trail: Trail) => (
+    <PromiseTrail key={trail.regulation.number} trail={trail} inspections={inspections} highlightsHref={homePath(centre, "issues-found")} questionsHref={homePath(centre, "what-to-ask")} />
+  );
 
   return (
     <Band tint="sage">
@@ -42,21 +52,20 @@ export default async function NextStepsPage({ params }: NextStepsPageProps) {
             <RecordPrintButton />
           </div>
           <p className="max-w-3xl text-ink">
-            For each of the issues found: what the inspector found, what the home said it would do, and how the
-            regulation was judged the next time an inspection looked at it.
+            For each of the issues found: what the inspector found, what the compliance plan says, and how the
+            regulation was next judged, if it has been.
           </p>
         </div>
-        {reports && trails.length > 0 ? (
+        {trails.length > 0 ? (
           <>
             <SectionAccordion />
-            {trails.map((trail) => (
-              <PromiseTrail key={trail.regulation.number} trail={trail} inspections={reports.inspections} highlightsHref={homePath(centre, "issues-found")} questionsHref={homePath(centre, "what-to-ask")} />
-            ))}
+            {current.map(promiseTrail)}
+            {earlier.length > 0 && <EarlierFindings hiqaCheckedAt={hiqaCheckedAt}>{earlier.map(promiseTrail)}</EarlierFindings>}
           </>
         ) : (
           // The tab is always there, so the page says why it's empty (NothingToFlag).
           <NothingToFlag
-            reason={emptyReason(Boolean(reports?.inspections.length), findingsRead)}
+            reason={emptyReason(inspections.length > 0, findingsRead)}
             page="how-the-home-responded"
             inspectionsHref={homePath(centre, "inspections")}
             visitHref={homePath(centre, "what-to-ask")}
