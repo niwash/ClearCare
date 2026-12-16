@@ -277,8 +277,8 @@ def _text(
         # centres and counties is already all links.
         blocks.append("Stay informed")
         blocks.append(
-            "Visit ClearCare to explore the latest inspection reports and see"
-            f" what's been published: {links.search_all()}"
+            "Search nursing homes and read their inspection reports on"
+            f" ClearCare: {links.search_all()}"
         )
     blocks.append(
         "You're receiving this email because you've subscribed to new"
@@ -323,8 +323,8 @@ def _html(
         blocks.append(
             _anchor(
                 (
-                    "Visit ClearCare to explore the latest inspection reports"
-                    " and see what's been published.",
+                    "Search nursing homes and read their inspection reports on"
+                    " ClearCare",
                     links.search_all(),
                 )
             )
