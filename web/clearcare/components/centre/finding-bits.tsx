@@ -181,6 +181,27 @@ export function Quotes({ quotes, bare = false }: { quotes: string[]; bare?: bool
   );
 }
 
+// The whole of a passage or response when the page quotes only part of it: closed until asked for, so
+// the page stays easy to scan.
+export function FullText({ what, quotes }: { what: "passage" | "response"; quotes: string[] }) {
+  return (
+    <details className="group/passage">
+      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-primary print:hidden hover:text-primary-hover [&::-webkit-details-marker]:hidden">
+        <span className="group-open/passage:hidden">Read the full {what}</span>
+        <span className="hidden group-open/passage:inline">Hide the full {what}</span>
+        <svg aria-hidden viewBox="0 0 24 24" className="size-4 transition-transform group-open/passage:rotate-180" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </summary>
+      {/* On its own tinted, rounded panel, so the whole passage reads as set apart from
+          the quote above rather than as more of it. */}
+      <div className="mt-2 max-w-3xl rounded-xl bg-surface-muted px-4 py-3.5 adult:rounded-md adult:border adult:border-line">
+        <Quotes quotes={quotes} bare />
+      </div>
+    </details>
+  );
+}
+
 // What to ask the home, by how the story ended (How the home responded). The reports stop at the
 // last inspection, so only the home can say what has happened since.
 export function askTheHome({ kind }: Pick<Outcome, "kind">, findingDate?: string) {

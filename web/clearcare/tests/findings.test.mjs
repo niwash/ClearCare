@@ -257,6 +257,83 @@ test("a regulation found at the last inspections in a row traces the finding bef
   assert.equal(trail.followUp.between, undefined);
 });
 
+test("a repeated issue also carries the plan that answers its latest finding (CCARE-386)", () => {
+  const base = reports([[28, "Fire precautions", { 2: "not-compliant", 3: "not-compliant" }]]);
+  const latest = finding({
+    compliance_items: [{ regulation: "Regulation 28(1)(b)", risk_rating: "Red", date_to_comply: "2025-07-01" }],
+    provider_response: { text: "Regulation 28: Fire precautions\nNot Compliant\nThe fire exit was repaired.", first_page: 22, last_page: 23 },
+  });
+  const before = finding({ report_id: 2, re_assessment: { ...NONE, status: "re-assessed", report_id: 3, judgment: "Not compliant" } });
+  const [trail] = addFindings(base, [latest, before]).trails;
+  assert.equal(trail.finding.inspectionId, "2", "the story still starts at the finding before");
+  assert.equal(trail.latest.finding.inspectionId, "3");
+  assert.equal(trail.latest.finding.risk, "red");
+  assert.deepEqual(trail.latest.response, {
+    quotes: ["The fire exit was repaired."],
+    source: { document: "plan", page: 22, lastPage: 23, url: `${URL_(3)}#page=22` },
+  });
+  assert.deepEqual(trail.latest.datesToComply, ["2025-07-01"]);
+  assert.equal(trail.latest.followUp, undefined);
+
+  // Found once, the trail is the latest finding's own.
+  const once = addFindings(reports([[28, "Fire precautions", { 3: "not-compliant" }]]), [latest]);
+  assert.equal(once.trails[0].latest, undefined);
+});
+
+const deadline = (stated_deadline) => ({
+  text: "Fire doors will be replaced.",
+  stated_deadline,
+  stated_deadline_text: stated_deadline,
+  deadline_precision: "day",
+  page: 15,
+  last_page: 15,
+});
+
+const responseOf = (text, stated_deadlines = null) =>
+  toTrail(
+    finding({ provider_response: { text, first_page: 18, last_page: 18 }, stated_deadlines }),
+    { number: 28, title: "Fire precautions" },
+    reports([]).inspections,
+  );
+
+test("the whole response is kept beside the passages that state a deadline", () => {
+  const trail = responseOf("Staff will be trained in evacuation.\nThis will be completed by 31 March 2026.", [
+    { ...deadline("2026-03-31"), text: "This will be completed by 31 March 2026." },
+  ]);
+  assert.deepEqual(trail.promises.map(({ quote }) => quote), ["This will be completed by 31 March 2026."]);
+  assert.deepEqual(trail.response.quotes, ["Staff will be trained in evacuation. This will be completed by 31 March 2026."]);
+  assert.equal(trail.response.hiqaComment, undefined);
+});
+
+// As the live reports word it, among the provider's words.
+test("HIQA's comment on a plan is quoted, and the response stays as it is printed", () => {
+  const usual =
+    "The compliance plan response from the registered provider does not adequately assure the chief inspector that the action will result in compliance with the regulations";
+  for (const [text, comment] of [
+    // At the end, broken over lines as the PDF has it.
+    [`Doors will be replaced.\n${usual.replace("registered provider", "registered\nprovider")}.`, `${usual}.`],
+    // In quotation marks of its own, or running into the provider's next words.
+    [`'${usual}’\nDoors will be replaced.`, usual],
+    [`${usual} Doors will be replaced.`, usual],
+    // One on a single point of the plan, which would be cut short, then the one on the whole plan.
+    [`Point 1 of ${usual.replace("The", "the")}.\n2. Doors will be replaced.\n${usual}.`, `${usual}.`],
+    ...[
+      "This action proposed to address the regulatory non-compliance does not adequately assure the chief inspector that the actions will result in compliance with the regulations.",
+      "The compliance plan received did not adequately assure the Office of the Chief Inspector that the proposed actions will result in compliance with the regulations/standards.",
+      "The compliance plan response from the Provider did not adequately assure the Health Information and Quality Authority that the actions will result in compliance with the Regulation 28.",
+      "The compliance plan from the registered provider does not adequately assure the Chief Inspector that the action will result in compliance with Regulation 28: Fire precautions.",
+    ].map((other) => [`Doors will be replaced.\n${other}`, other]),
+  ]) {
+    const { response } = responseOf(text);
+    assert.equal(response.hiqaComment, comment, text);
+    assert.deepEqual(response.quotes, passage(text, "Regulation 28", "Fire precautions", "response"), text);
+  }
+
+  // A provider's own assurance is the provider's.
+  const own = "The registered provider assures the Chief Inspector that the actions will result in compliance with the regulations.";
+  assert.equal(responseOf(own).response.hiqaComment, undefined);
+});
+
 test("a report HIQA no longer has online keeps its passages but no link to it (CCARE-236)", () => {
   const base = reports([[28, "Fire precautions", { 2: "substantially-compliant", 3: "not-compliant" }]]);
   // getCentreReports leaves out the link of a report no longer online: here the one of 2024 and,
@@ -332,15 +409,6 @@ test("a finding whose date to comply is after the latest inspection is listed", 
   const result = addFindings(base, [finding({ report_id: 2, compliance_items: [item], re_assessment: notJudgedSince })]);
   assert.deepEqual(result.highlights.map(({ rule }) => rule), ["not-rejudged"]);
   assert.deepEqual(result.trails[0].datesToComply, ["2026-01-31"]);
-});
-
-const deadline = (stated_deadline) => ({
-  text: "Fire doors will be replaced.",
-  stated_deadline,
-  stated_deadline_text: stated_deadline,
-  deadline_precision: "day",
-  page: 15,
-  last_page: 15,
 });
 
 test("a Substantially compliant finding is listed once when the deadlines the provider stated have passed", () => {

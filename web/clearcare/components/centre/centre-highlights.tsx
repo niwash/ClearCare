@@ -2,9 +2,9 @@
 // Issues found (CCARE-207, CCARE-212): the regulations a family should read about before
 // anything else, each as an open block rather than a row of a table, so it reads as something
 // found at the home rather than a record. Each has the judgement as a chip and why it's here in
-// plain words, the inspector's own words as a quote, and a line saying what happened next with how it
-// ended, which links to the full story on How the home responded. Under them, each closed to a line,
-// the earlier findings no later report judges again (CCARE-385).
+// plain words, the inspector's own words as a quote, and a line saying what the plan for it promised
+// and how it stands, which links to the full story on How the home responded. Under them, each closed
+// to a line, the earlier findings no later report judges again (CCARE-385).
 import {
   formatDate,
   formatMonth,
@@ -21,7 +21,7 @@ import { RecordPrintButton } from "@/components/centre/record-print";
 import { SectionAccordion } from "@/components/guides/section-accordion";
 import { ShowHide } from "@/components/ui/chevron";
 import { RegulationThemeIcon } from "./regulation-theme-icon";
-import { EarlierFindings, inspectionDate, JudgementChip, OutcomePill, Quotes, SourceLink, trailOutcome } from "./finding-bits";
+import { EarlierFindings, FullText, JudgementChip, OutcomePill, SourceLink, trailOutcome } from "./finding-bits";
 import { sectionCardClass, sectionHeadingClass, sectionScrollMargin } from "./section-icon";
 
 const COUNT_WORDS = ["", "one", "two", "three", "four", "five", "six"];
@@ -101,7 +101,7 @@ export function CentreHighlights({ highlights, trails, inspections, history, hiq
               className={`${sectionScrollMargin} flex flex-col gap-4 rounded-2xl bg-surface p-5 shadow-sm break-inside-avoid md:p-7 adult:rounded-lg adult:border adult:border-line adult:shadow-none`}
             >
               <HighlightHeading highlight={highlight} trail={trailOf(highlight)} />
-              <HighlightBody highlight={highlight} trail={trailOf(highlight)} inspections={inspections} trailsHref={trailsHref} />
+              <HighlightBody highlight={highlight} trail={trailOf(highlight)} trailsHref={trailsHref} />
             </li>
           ))}
         </ul>
@@ -128,7 +128,7 @@ export function CentreHighlights({ highlights, trails, inspections, history, hiq
                 <ShowHide group="section" className="print:hidden" />
               </summary>
               <div className="flex flex-col gap-4 border-t border-line-soft px-5 py-6 md:px-7">
-                <HighlightBody highlight={highlight} trail={trailOf(highlight)} inspections={inspections} trailsHref={trailsHref} />
+                <HighlightBody highlight={highlight} trail={trailOf(highlight)} trailsHref={trailsHref} />
               </div>
             </details>
           ))}
@@ -162,31 +162,15 @@ function HighlightHeading({ highlight, trail }: HighlightProps) {
 }
 
 // The inspector's words, where they are in the report, and what happened next.
-function HighlightBody({ highlight, trail, inspections, trailsHref }: HighlightProps & Pick<CentreHighlightsProps, "inspections" | "trailsHref">) {
+function HighlightBody({ highlight, trail, trailsHref }: HighlightProps & Pick<CentreHighlightsProps, "trailsHref">) {
   const quoted = highlight.sources.length > 0;
 
   return (
     <>
       <figure className="flex flex-col gap-2 border-l-2 border-line pl-4 md:pl-5">
         <blockquote className={quoted ? "max-w-3xl text-lg leading-relaxed text-ink" : "text-ink-muted"}>{highlight.text}</blockquote>
-        {/* The whole passage, when the quote is only its opening: closed until asked for, so
-            the page stays easy to scan. */}
-        {highlight.passage && /…”?$/.test(highlight.text) ? (
-          <details className="group/passage">
-            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-primary print:hidden hover:text-primary-hover [&::-webkit-details-marker]:hidden">
-              <span className="group-open/passage:hidden">Read the full passage</span>
-              <span className="hidden group-open/passage:inline">Hide the full passage</span>
-              <svg aria-hidden viewBox="0 0 24 24" className="size-4 transition-transform group-open/passage:rotate-180" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                <path d="M6 9l6 6 6-6" />
-              </svg>
-            </summary>
-            {/* On its own tinted, rounded panel, so the whole passage reads as set apart from
-                the quote above rather than as more of it. */}
-            <div className="mt-2 max-w-3xl rounded-xl bg-surface-muted px-4 py-3.5 adult:rounded-md adult:border adult:border-line">
-              <Quotes quotes={highlight.passage} bare />
-            </div>
-          </details>
-        ) : null}
+        {/* The whole passage, when the quote is only its opening. */}
+        {highlight.passage && /…”?$/.test(highlight.text) ? <FullText what="passage" quotes={highlight.passage} /> : null}
         <figcaption>
           {highlight.sources.map((source) => (
             <SourceLink key={source} source={source} href={highlight.reportUrl} />
@@ -199,7 +183,7 @@ function HighlightBody({ highlight, trail, inspections, trailsHref }: HighlightP
         </figcaption>
       </figure>
 
-      {trail && <NextLine trail={trail} inspections={inspections} href={`${trailsHref}#${trailAnchor(highlight.regulation)}`} />}
+      {trail && <NextLine trail={trail} href={`${trailsHref}#${trailAnchor(highlight.regulation)}`} />}
       {/* On paper, room for notes, for talking it through with the home. */}
       <div aria-hidden className="hidden pt-2 text-sm print:block">
         Notes
@@ -209,12 +193,14 @@ function HighlightBody({ highlight, trail, inspections, trailsHref }: HighlightP
   );
 }
 
-// How the home responded, in a line: what its plan promised, or else how it was next judged,
-// with how it ended and a link to the whole story.
-function NextLine({ trail, inspections, href }: { trail: PromiseTrail; inspections: Inspection[]; href: string }) {
-  const promise = trail.promises[0];
-  const { followUp } = trail;
-  const followUpDate = followUp && inspectionDate(inspections, followUp.inspectionId, followUp.date);
+// How the home responded, in a line: what the plan for this finding promised, with how the finding
+// stands and a link to the whole story.
+function NextLine({ trail, href }: { trail: PromiseTrail; href: string }) {
+  // The words above are the latest inspector's, so a repeated issue's line is the latest plan's too,
+  // not that of the finding before, which its trail starts from (CCARE-386).
+  const own = trail.latest ?? trail;
+  const promise = own.promises[0];
+  const { followUp } = own;
 
   return (
     <div className="flex flex-col gap-3 rounded-xl bg-surface-muted px-4 py-3 sm:flex-row sm:items-center sm:justify-between adult:rounded-md">
@@ -224,22 +210,18 @@ function NextLine({ trail, inspections, href }: { trail: PromiseTrail; inspectio
             <span className="font-semibold">Compliance plan{promise.due ? `, by ${promise.due}` : ""}:</span>{" "}
             <span className="text-ink-muted">“{promise.quote}”</span>
           </>
-        ) : followUp && followUp.judgement !== "not-assessed" ? (
-          <>
-            {/* Not "the next inspection": it's the next one that judged this regulation, which can
-                be a few inspections later. How it was judged is on the pill beside it. */}
-            <span className="font-semibold">Judged again{followUpDate ? ` on ${followUpDate}` : ""}</span>
-          </>
-        ) : !followUp && !trail.orderUnknown ? (
-          <span className="text-ink-muted">Found at the latest inspection, so it hasn&apos;t been checked again yet.</span>
-        ) : followUp && !followUp.printedJudgement ? (
+        ) : trail.latest || (followUp && !followUp.printedJudgement) ? (
           <span className="text-ink-muted">See what the compliance plan says.</span>
+        ) : !followUp && !own.orderUnknown ? (
+          <span className="text-ink-muted">Found at the latest inspection, so it hasn&apos;t been checked again yet.</span>
         ) : (
           <span className="text-ink-muted">See how this was followed up.</span>
         )}
       </p>
-      <div className="flex shrink-0 items-center gap-3">
-        <OutcomePill outcome={trailOutcome(trail)} />
+      {/* flex-wrap: on a phone in Easier to read, "To be checked at next inspection" left no room for
+          Full story, and the page scrolled sideways. */}
+      <div className="flex shrink-0 flex-wrap items-center gap-3">
+        <OutcomePill outcome={trailOutcome(own)} />
         <a href={href} className="text-sm font-semibold whitespace-nowrap tap-target print:hidden">
           Full story <span aria-hidden>→</span>
         </a>

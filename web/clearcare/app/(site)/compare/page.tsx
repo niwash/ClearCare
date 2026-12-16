@@ -580,8 +580,8 @@ function buildGroups(columns: Column[], showAllRegulations: boolean): Group[] {
         },
         {
           key: "repeated",
-          // Worded as the centre page's highlights word the same rule.
-          label: "Not compliant at 2 inspections in a row",
+          // Not "in a row": inspections in between may not have judged the regulation.
+          label: "Not compliant the last 2 times it was judged",
           cells: eachJudged((reports) => <RegulationCount regulations={repeatedNotCompliant(reports)} />),
         },
       ],

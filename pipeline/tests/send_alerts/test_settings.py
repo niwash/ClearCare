@@ -119,10 +119,7 @@ def test_the_links_are_the_site_s_url_shapes() -> None:
         links.county("Carlow")
         == "https://clearcare.test/search?county=Carlow&sort=latest_inspection"
     )
-    assert (
-        links.search_all()
-        == "https://clearcare.test/search?sort=latest_inspection"
-    )
+    assert links.search_all() == "https://clearcare.test/search"
     assert (
         links.unsubscribe("t")
         == "https://clearcare.test/alerts/unsubscribe?token=t"

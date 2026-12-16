@@ -102,7 +102,7 @@ export async function GET(request: Request) {
     row("Latest inspection report", reported(({ inspections }) => formatDate(inspections.at(-1)!.date))),
     row("Reports in ClearCare", reported(({ inspections }) => String(inspections.length))),
     row("Not compliant at the latest inspection", judged((reports) => regulationList(notCompliantAtLatest(reports)))),
-    row("Not compliant at 2 inspections in a row", judged((reports) => regulationList(repeatedNotCompliant(reports)))),
+    row("Not compliant the last 2 times it was judged", judged((reports) => regulationList(repeatedNotCompliant(reports)))),
     [],
     ["Results by regulation (each home's latest judgment, and when)"],
     ...regulations.map(({ regulation, results }) =>
