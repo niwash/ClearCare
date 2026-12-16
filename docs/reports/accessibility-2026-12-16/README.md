@@ -21,7 +21,7 @@ Automated accessibility checks on the live site (https://clearcare.ie), repeatin
 
 Lighthouse's `label-content-name-mismatch` audit (WCAG 2.5.3 Label in Name, level A) is experimental and carries no weight in the score, and axe-core marks the same rule as experimental, so it is not part of the runs above. It flagged:
 
-- the header's Saved homes button on Search and County at phone width: its accessible name is "Saved homes, 0", which does not match the text shown on narrow screens;
+- the Saved homes button above the results on Search and County: it shows "Saved homes 0", but its accessible name is "Saved homes, 0", with a comma;
 - the six step cards of the long-term care diagram in Easier to read: for example, the card shows "Discuss preferences" but is named "Step 1: Discuss Nursing Home Preferences".
 
 Voice-control users select controls by their visible text, so both are worth aligning.
