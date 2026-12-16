@@ -1,0 +1,325 @@
+{
+  "date": "2026-12-16T17:02:49.546Z",
+  "viewport": "1280x900",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa"
+  ],
+  "results": [
+    {
+      "presentation": "Standard",
+      "template": "Home",
+      "url": "https://clearcare.ie/",
+      "state": {
+        "design": "standard",
+        "theme": "light"
+      },
+      "violations": [],
+      "passes": 28,
+      "incomplete": 1,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Standard",
+      "template": "Search",
+      "url": "https://clearcare.ie/search",
+      "state": {
+        "design": "standard",
+        "theme": "light"
+      },
+      "violations": [],
+      "passes": 31,
+      "incomplete": 1,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Standard",
+      "template": "County",
+      "url": "https://clearcare.ie/nursing-homes/cavan",
+      "state": {
+        "design": "standard",
+        "theme": "light"
+      },
+      "violations": [],
+      "passes": 31,
+      "incomplete": 1,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Standard",
+      "template": "Centre",
+      "url": "https://clearcare.ie/nursing-homes/cavan/esker-lodge-nursing-home-135",
+      "state": {
+        "design": "standard",
+        "theme": "light"
+      },
+      "violations": [],
+      "passes": 26,
+      "incomplete": 1,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Standard",
+      "template": "National figures",
+      "url": "https://clearcare.ie/national-figures",
+      "state": {
+        "design": "standard",
+        "theme": "light"
+      },
+      "violations": [],
+      "passes": 29,
+      "incomplete": 1,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Standard",
+      "template": "Compare",
+      "url": "https://clearcare.ie/compare",
+      "state": {
+        "design": "standard",
+        "theme": "light"
+      },
+      "violations": [],
+      "passes": 26,
+      "incomplete": 1,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Standard",
+      "template": "Guide",
+      "url": "https://clearcare.ie/guides/getting-long-term-care",
+      "state": {
+        "design": "standard",
+        "theme": "light"
+      },
+      "violations": [],
+      "passes": 26,
+      "incomplete": 1,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Standard",
+      "template": "Calculator",
+      "url": "https://clearcare.ie/guides/fair-deal/calculator",
+      "state": {
+        "design": "standard",
+        "theme": "light"
+      },
+      "violations": [],
+      "passes": 29,
+      "incomplete": 1,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Easier to read",
+      "template": "Home",
+      "url": "https://clearcare.ie/",
+      "state": {
+        "design": "adult-centred",
+        "theme": "light"
+      },
+      "violations": [],
+      "passes": 28,
+      "incomplete": 1,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Easier to read",
+      "template": "Search",
+      "url": "https://clearcare.ie/search",
+      "state": {
+        "design": "adult-centred",
+        "theme": "light"
+      },
+      "violations": [],
+      "passes": 31,
+      "incomplete": 1,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Easier to read",
+      "template": "County",
+      "url": "https://clearcare.ie/nursing-homes/cavan",
+      "state": {
+        "design": "adult-centred",
+        "theme": "light"
+      },
+      "violations": [],
+      "passes": 31,
+      "incomplete": 1,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Easier to read",
+      "template": "Centre",
+      "url": "https://clearcare.ie/nursing-homes/cavan/esker-lodge-nursing-home-135",
+      "state": {
+        "design": "adult-centred",
+        "theme": "light"
+      },
+      "violations": [],
+      "passes": 26,
+      "incomplete": 0,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Easier to read",
+      "template": "National figures",
+      "url": "https://clearcare.ie/national-figures",
+      "state": {
+        "design": "adult-centred",
+        "theme": "light"
+      },
+      "violations": [],
+      "passes": 29,
+      "incomplete": 1,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Easier to read",
+      "template": "Compare",
+      "url": "https://clearcare.ie/compare",
+      "state": {
+        "design": "adult-centred",
+        "theme": "light"
+      },
+      "violations": [],
+      "passes": 26,
+      "incomplete": 1,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Easier to read",
+      "template": "Guide",
+      "url": "https://clearcare.ie/guides/getting-long-term-care",
+      "state": {
+        "design": "adult-centred",
+        "theme": "light"
+      },
+      "violations": [],
+      "passes": 26,
+      "incomplete": 1,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Easier to read",
+      "template": "Calculator",
+      "url": "https://clearcare.ie/guides/fair-deal/calculator",
+      "state": {
+        "design": "adult-centred",
+        "theme": "light"
+      },
+      "violations": [],
+      "passes": 29,
+      "incomplete": 1,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Dark mode",
+      "template": "Home",
+      "url": "https://clearcare.ie/",
+      "state": {
+        "design": "standard",
+        "theme": "dark"
+      },
+      "violations": [],
+      "passes": 28,
+      "incomplete": 1,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Dark mode",
+      "template": "Search",
+      "url": "https://clearcare.ie/search",
+      "state": {
+        "design": "standard",
+        "theme": "dark"
+      },
+      "violations": [],
+      "passes": 31,
+      "incomplete": 1,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Dark mode",
+      "template": "County",
+      "url": "https://clearcare.ie/nursing-homes/cavan",
+      "state": {
+        "design": "standard",
+        "theme": "dark"
+      },
+      "violations": [],
+      "passes": 31,
+      "incomplete": 1,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Dark mode",
+      "template": "Centre",
+      "url": "https://clearcare.ie/nursing-homes/cavan/esker-lodge-nursing-home-135",
+      "state": {
+        "design": "standard",
+        "theme": "dark"
+      },
+      "violations": [],
+      "passes": 26,
+      "incomplete": 1,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Dark mode",
+      "template": "National figures",
+      "url": "https://clearcare.ie/national-figures",
+      "state": {
+        "design": "standard",
+        "theme": "dark"
+      },
+      "violations": [],
+      "passes": 29,
+      "incomplete": 1,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Dark mode",
+      "template": "Compare",
+      "url": "https://clearcare.ie/compare",
+      "state": {
+        "design": "standard",
+        "theme": "dark"
+      },
+      "violations": [],
+      "passes": 26,
+      "incomplete": 1,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Dark mode",
+      "template": "Guide",
+      "url": "https://clearcare.ie/guides/getting-long-term-care",
+      "state": {
+        "design": "standard",
+        "theme": "dark"
+      },
+      "violations": [],
+      "passes": 26,
+      "incomplete": 1,
+      "version": "4.13.0"
+    },
+    {
+      "presentation": "Dark mode",
+      "template": "Calculator",
+      "url": "https://clearcare.ie/guides/fair-deal/calculator",
+      "state": {
+        "design": "standard",
+        "theme": "dark"
+      },
+      "violations": [],
+      "passes": 29,
+      "incomplete": 1,
+      "version": "4.13.0"
+    }
+  ]
+}

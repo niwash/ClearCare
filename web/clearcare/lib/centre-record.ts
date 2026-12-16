@@ -60,12 +60,9 @@ export type CentreRecord =
       events: CentreEvent[] | null;
       // When ClearCare last read the home's page on hiqa.ie for new reports; null until it has.
       hiqaCheckedAt: string | null;
-      // false when the findings couldn't be read, so the pages built from them don't say nothing
-      // stands out when they simply don't know.
+      // false when the findings couldn't be read, so the pages built from them don't say none are
+      // listed when they simply don't know.
       findingsRead: boolean;
-      // Whether any report has a compliance plan: the home's response to a finding, or a date to
-      // comply by. A page can't say every plan was checked of a home that never had one.
-      hasCompliancePlan: boolean;
     };
 
 export const getCentreRecord = cache(async (id: string): Promise<CentreRecord> => {
@@ -90,9 +87,6 @@ export const getCentreRecord = cache(async (id: string): Promise<CentreRecord> =
     events: events && markNoLongerOnline(events, hiqaCheckedAt, lookup.centre.centre_id),
     hiqaCheckedAt,
     findingsRead: findings !== null,
-    hasCompliancePlan: (findings ?? []).some(
-      (finding) => finding.compliance_items.length > 0 || finding.provider_response !== null || Boolean(finding.stated_deadlines?.length),
-    ),
   };
 });
 
