@@ -235,7 +235,6 @@
 4. Participant reopened the panel, which now read "Easier to read: On" and "Dark mode: On". Participant did not try "Dark mode".
 
 **Issues or confusion**
-- None found. "Dark mode: On" was already shown when the site first opened. This came from the browser: the site follows the device's colour setting (confirmed by the reviewer), so it is not a site issue.
 - The description of "Easier to read" does not mention that the colours change from navy to brown.
 - The text became larger by one step only. Participant could not choose how large.
 - The ring around the pointer can sit on top of text Participant is trying to read.
