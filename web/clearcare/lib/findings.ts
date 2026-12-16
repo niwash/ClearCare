@@ -175,6 +175,14 @@ function withoutFormLead(text: string, regulation: string, title: string) {
 export const commitment = (text: string, regulation: string, title: string) =>
   plain(withoutFormLead(text, regulation, title)) || plain(text);
 
+// HIQA's comment on a plan it isn't assured by, which the report prints among the provider's words:
+// "The compliance plan response from the registered provider does not adequately assure the chief
+// inspector that the action will result in compliance with the regulations." Its first and last words
+// vary, and the full stop can be missing. The capital keeps out "Point 1 of the compliance plan …", which
+// would be quoted cut short. Right for all 317 on the site in December 2026.
+const HIQA_COMMENT =
+  /Th(?:e|is) (?:compliance plan|actions? proposed)[^.]*? not adequately assure the [^.]*? compliance with (?:the [Rr]egulation(?: \d+|s(?:(?:\/| and )standards)?)?|[^.]*)\.?/;
+
 // The paragraphs of a passage, without the parts the page already says: the heading and the
 // inspector's "Judgment:" line, or the form's words at the top of a response.
 // List items start with LIST_ITEM.
@@ -262,14 +270,16 @@ export function addFindings(reports: CentreReports, findings: Finding[] | null):
     }
 
     const newest = list[0];
-    let chosen: { highlight: Highlight; traced: Finding } | undefined;
+    let chosen: { highlight: Highlight; traced: Finding; latest?: Finding } | undefined;
     if (run.length >= 2) {
       const latest = atInspection(run.at(-1)!) ?? newest;
+      const before = atInspection(run.at(-2)!);
       // The trail follows the finding before, so it shows what was promised and what the latest
-      // inspection then found.
+      // inspection then found, and ends with the plan that answers the latest.
       chosen = {
         highlight: inspectorHighlight("repeated", latest, regulation, run.map((inspection) => inspection.date), inspections),
-        traced: atInspection(run.at(-2)!) ?? latest,
+        traced: before ?? latest,
+        ...(before && { latest }),
       };
     } else if (latestJudged && String(newest.report_id) === latestJudged.id && toJudgement(newest.judgment) === "not-compliant") {
       chosen = { highlight: inspectorHighlight("not-compliant-latest", newest, regulation, [latestJudged.date], inspections), traced: newest };
@@ -281,7 +291,8 @@ export function addFindings(reports: CentreReports, findings: Finding[] | null):
 
     highlights.push(chosen.highlight);
     const trail = toTrail(chosen.traced, regulation, inspections);
-    if (trail) trails.push(trail);
+    const latest = chosen.latest && toTrail(chosen.latest, regulation, inspections);
+    if (trail) trails.push({ ...trail, ...(latest && { latest }) });
   }
 
   // The current issues, then the earlier findings, newest first. Within each, worst first, then by
@@ -349,11 +360,9 @@ export function toTrail(finding: Finding, regulation: Regulation, inspections: I
     due: deadline.stated_deadline_text,
     source: source("plan", url, deadline.page, deadline.last_page),
   }));
-  // The whole response stands in when no commitment in it states a deadline.
-  const responseText =
-    promises.length === 0 && finding.provider_response
-      ? passage(finding.provider_response.text, finding.regulation, finding.title, "response")
-      : [];
+  const response = finding.provider_response;
+  const responseText = response ? passage(response.text, finding.regulation, finding.title, "response") : [];
+  const hiqaComment = response && plain(response.text).match(HIQA_COMMENT)?.[0];
 
   return {
     regulation,
@@ -365,13 +374,15 @@ export function toTrail(finding: Finding, regulation: Regulation, inspections: I
       source: source("report", url, finding.inspector.first_page, finding.inspector.last_page, "Inspector"),
     },
     promises,
-    ...(responseText.length > 0 && {
-      response: {
-        quotes: responseText,
-        // Not "Provider": the passage can end with the inspector's own comment on the plan.
-        source: source("plan", url, finding.provider_response!.first_page, finding.provider_response!.last_page),
-      },
-    }),
+    ...(response &&
+      responseText.length > 0 && {
+        response: {
+          quotes: responseText,
+          ...(hiqaComment && { hiqaComment }),
+          // Not "Provider": the passage can end with the inspector's own comment on the plan.
+          source: source("plan", url, response.first_page, response.last_page),
+        },
+      }),
     ...(datesToComply.length > 0 && { datesToComply }),
     ...followUp(finding, inspections),
   };
