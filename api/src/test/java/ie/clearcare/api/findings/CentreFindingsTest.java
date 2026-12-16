@@ -118,6 +118,7 @@ class CentreFindingsTest {
           (1, 'Regulation 15', 'Staffing', 'Compliant'),
           (2, 'Regulation 28', 'Fire precautions', 'Compliant'),
           (3, 'Regulation 2', 'Interpretation', 'Substantially compliant'),
+          (3, 'Regulation 4', 'Written policies and procedures', 'Substantially compliant'),
           (3, 'Regulation 28', 'Fire precautions', 'Not compliant');
 
       INSERT INTO clearcare.inspection_compliance_item (
@@ -129,6 +130,8 @@ class CentreFindingsTest {
            'Not Compliant', 'Orange', '2024-09-29'),
           (3, 'Regulation 2(1)', 'A requirement of Regulation 2.',
            'Substantially Compliant', 'Yellow', '2025-05-01'),
+          (3, 'Regulation 04(1)', 'A requirement of Regulation 4.',
+           'Substantially Compliant', 'Yellow', '2025-05-02'),
           (3, 'Regulation 28(1)(a)', 'Adequate precautions against the risk of fire.',
            'Not Compliant', 'Red', '2025-03-18');
 
@@ -289,15 +292,16 @@ class CentreFindingsTest {
   void servesTextOnlyAtThePinnedExtractorVersion() throws Exception {
     mvc.perform(get("/centres/" + ASH_LODGE + "/findings"))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.findings[*].regulation", contains("Regulation 2", "Regulation 28")))
+        .andExpect(jsonPath("$.findings[*].regulation", contains("Regulation 2", "Regulation 4", "Regulation 28")))
         .andExpect(
             jsonPath(
                 "$.findings[0].inspector.text",
                 is("Regulation 2: Interpretation As extracted at text-v1.")))
-        .andExpect(jsonPath("$.findings[1].inspector", nullValue()));
+        .andExpect(jsonPath("$.findings[2].inspector", nullValue()));
   }
 
-  // Regulation 2 is a prefix of Regulation 28(1)(a), but not its number.
+  // Regulation 2 is a prefix of Regulation 28(1)(a), but not its number. Some reports print
+  // Regulation 4's items with a leading zero.
   @Test
   void givesEachFindingTheComplianceItemsOfItsOwnRegulation() throws Exception {
     mvc.perform(get("/centres/" + ASH_LODGE + "/findings"))
@@ -305,8 +309,10 @@ class CentreFindingsTest {
         .andExpect(
             jsonPath("$.findings[0].compliance_items[*].regulation", contains("Regulation 2(1)")))
         .andExpect(
+            jsonPath("$.findings[1].compliance_items[*].regulation", contains("Regulation 04(1)")))
+        .andExpect(
             jsonPath(
-                "$.findings[1].compliance_items[*].regulation", contains("Regulation 28(1)(a)")));
+                "$.findings[2].compliance_items[*].regulation", contains("Regulation 28(1)(a)")));
   }
 
   // Regulation 2's response was split and states no deadline. Regulation 28's was split only by
@@ -316,8 +322,8 @@ class CentreFindingsTest {
     mvc.perform(get("/centres/" + ASH_LODGE + "/findings"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.findings[0].stated_deadlines", is(List.of())))
-        .andExpect(jsonPath("$.findings[1].provider_response.first_page", is(21)))
-        .andExpect(jsonPath("$.findings[1].stated_deadlines", nullValue()));
+        .andExpect(jsonPath("$.findings[2].provider_response.first_page", is(21)))
+        .andExpect(jsonPath("$.findings[2].stated_deadlines", nullValue()));
   }
 
   @Test

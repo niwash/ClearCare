@@ -5,6 +5,7 @@
 // it matches the report and the history table.
 import { formatDate, formatSource, type Inspection, type Judgement, type PromiseTrail, type SourceRef } from "@/lib/centres";
 import { LIST_ITEM } from "@/lib/findings";
+import type { ReactNode } from "react";
 import { JUDGEMENT_LABELS, JudgementIcon } from "./judgement-icon";
 
 const CHIP_TONES: Record<Judgement, string> = {
@@ -82,7 +83,7 @@ export function trailOutcome({ finding, followUp, orderUnknown }: PromiseTrail):
   if (followUp.printedJudgement) return { label: `Judged “${followUp.printedJudgement}”`, tone: "open", kind: "other" };
   switch (followUp.judgement) {
     case "not-assessed":
-      return { label: "Not checked since", tone: "open", kind: "not-checked" };
+      return { label: "Not judged since", tone: "open", kind: "not-checked" };
     case "substantially-compliant":
       return { label: "Substantially compliant", tone: "open", kind: "substantially-compliant" };
     default:
@@ -96,6 +97,25 @@ export function OutcomePill({ outcome }: { outcome: Outcome }) {
     <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-sm font-semibold adult:rounded-md adult:border adult:border-line ${OUTCOME_TONES[outcome.tone]}`}>
       {outcome.label}
     </span>
+  );
+}
+
+// The group both pages end with (CCARE-385): findings of an earlier inspection that no later report
+// judges again. hiqaCheckedAt: when HIQA was last read for new reports, as a newer one may judge them.
+export function EarlierFindings({ hiqaCheckedAt, children }: { hiqaCheckedAt: string | null; children: ReactNode }) {
+  return (
+    <section aria-labelledby="earlier-h" className="mt-4 flex flex-col gap-4">
+      <div className="flex flex-col gap-1.5 break-after-avoid">
+        <h2 id="earlier-h" className="font-heading text-xl font-semibold text-ink md:text-2xl">
+          Earlier findings
+        </h2>
+        <p className="max-w-3xl text-ink">
+          Found at an earlier inspection and not judged again in the reports we have.
+          {hiqaCheckedAt && ` Last checked for new reports on ${formatDate(hiqaCheckedAt)}.`}
+        </p>
+      </div>
+      {children}
+    </section>
   );
 }
 
@@ -167,6 +187,6 @@ export function askTheHome({ kind }: Pick<Outcome, "kind">, findingDate?: string
   if (kind === "not-compliant") return "“What are you doing about this now, and when will it be fixed?”";
   if (kind === "substantially-compliant") return "“What is left to do on this, and when will it be done?”";
   if (kind === "to-check") return `“What has changed since the inspection${findingDate ? ` in ${findingDate.replace(/^\d+ /, "")}` : ""}?”`;
-  if (kind === "not-checked") return "“Was this put right? No inspection has checked since.”";
+  if (kind === "not-checked") return "“Was this put right, and when?”";
   return "“What has happened with this since the last inspection?”";
 }

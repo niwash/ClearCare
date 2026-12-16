@@ -43,6 +43,7 @@ class CentreFindingsRepository {
           finding.inspection_date,
           report.report_url,
           finding.regulation,
+          substring(finding.regulation FROM '[0-9]+')::integer AS regulation_number,
           finding.title,
           finding.judgment,
           inspector.text AS inspector_text,
@@ -89,17 +90,18 @@ class CentreFindingsRepository {
       ORDER BY
           finding.inspection_date DESC NULLS LAST,
           finding.report_id,
-          substring(finding.regulation FROM '[0-9]+')::integer,
+          regulation_number,
           finding.regulation
       """;
 
   // An item belongs to the regulation whose number it starts with: Regulation 28(1)(a) to
-  // Regulation 28. The digits are read whole, so Regulation 2 does not take it.
+  // Regulation 28. The digits are read whole, so Regulation 2 does not take it, and as a number,
+  // since some reports print Regulation 4's items as Regulation 04(1).
   private static final String COMPLIANCE_ITEMS =
       """
       SELECT
           item.report_id,
-          substring(item.regulation FROM '^Regulation [0-9]+') AS finding_regulation,
+          substring(item.regulation FROM '[0-9]+')::integer AS regulation_number,
           item.regulation,
           item.risk_rating,
           item.date_to_comply
@@ -179,7 +181,7 @@ class CentreFindingsRepository {
         .query(
             (rs, rowNumber) ->
                 Map.entry(
-                    new FindingKey(rs.getLong("report_id"), rs.getString("finding_regulation")),
+                    new FindingKey(rs.getLong("report_id"), rs.getInt("regulation_number")),
                     new FindingComplianceItem(
                         rs.getString("regulation"),
                         rs.getString("risk_rating"),
@@ -217,16 +219,16 @@ class CentreFindingsRepository {
       Map<Long, List<StatedDeadline>> statedDeadlines)
       throws SQLException {
     long reportId = rs.getLong("report_id");
-    String regulation = rs.getString("regulation");
     Long responseId = rs.getObject("response_id", Long.class);
     return new Finding(
         reportId,
         rs.getObject("inspection_date", LocalDate.class),
         rs.getString("report_url"),
-        regulation,
+        rs.getString("regulation"),
         rs.getString("title"),
         rs.getString("judgment"),
-        complianceItems.getOrDefault(new FindingKey(reportId, regulation), List.of()),
+        complianceItems.getOrDefault(
+            new FindingKey(reportId, rs.getInt("regulation_number")), List.of()),
         text(rs, "inspector"),
         text(rs, "response"),
         rs.getBoolean("response_split")
@@ -251,5 +253,5 @@ class CentreFindingsRepository {
     return new ReportText(text, rs.getInt(prefix + "_first_page"), rs.getInt(prefix + "_last_page"));
   }
 
-  private record FindingKey(long reportId, String regulation) {}
+  private record FindingKey(long reportId, int regulationNumber) {}
 }

@@ -236,12 +236,12 @@ const TABS: { label: string; band: string; shows: string }[] = [
   {
     label: CENTRE_SECTION_TITLES["issues-found"],
     band: "bg-tint-gold",
-    shows: "The findings from the home's reports most worth reading first, in the inspector's or the home's own words.",
+    shows: "The findings from the home's reports most worth reading first, in the inspector's own words.",
   },
   {
     label: CENTRE_SECTION_TITLES["how-the-home-responded"],
     band: "bg-tint-sage",
-    shows: "For each issue found: what the inspector found, what the home said it would do, and how it was judged the next time it was inspected.",
+    shows: "For each issue found: what the inspector found, what the compliance plan says, and how it was next judged, if it has been.",
   },
   {
     label: CENTRE_SECTION_TITLES["what-to-ask"],
@@ -381,8 +381,8 @@ export default function ReadingInspectionReportsGuide() {
               report where there is one.
             </p>
             <p>
-              On ClearCare, a home&apos;s <Tab section="how-the-home-responded" /> tab puts each plan between what the
-              inspector found and how the regulation was judged at the next inspection.
+              On ClearCare, a home&apos;s <Tab section="how-the-home-responded" /> tab puts the plan for each
+              issue listed between what the inspector found and how the regulation was next judged, if it has been.
             </p>
           </Prose>
           <Comparison {...COMPARE.response} />

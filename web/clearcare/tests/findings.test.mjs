@@ -170,7 +170,6 @@ test("a stated deadline drops its bullet and line breaks", () => {
   };
   const promised = finding({ report_id: 1, stated_deadlines: [deadline], re_assessment: { status: "not re-assessed", ...NONE } });
   const result = addFindings(base, [promised]);
-  assert.equal(result.highlights[0].text, "“Works will be completed by 31/05/2025.”");
   assert.equal(result.trails[0].promises[0].quote, "Works will be completed by 31/05/2025.");
 });
 
@@ -283,29 +282,17 @@ test("a report HIQA no longer has online keeps its passages but no link to it (C
   assert.equal(latestOffline.trails[0].finding.source.url, `${URL_(2)}#page=11`);
 });
 
-test("a promise whose deadline passed with no later judgment is flagged", () => {
-  const base = reports([[28, "Fire precautions", { 1: "substantially-compliant" }]]);
-  const promised = finding({
-    report_id: 1,
-    judgment: "Substantially compliant",
-    stated_deadlines: [
-      {
-        text: "Fire doors will be replaced by\nJuly 2023.",
-        stated_deadline: "2023-07-31",
-        stated_deadline_text: "July 2023",
-        deadline_precision: "month",
-        page: 15,
-        last_page: 15,
-      },
-    ],
-    re_assessment: { status: "not re-assessed", ...NONE },
-  });
-  const result = addFindings(base, [promised]);
+// The rule for earlier findings (CCARE-385): not judged again in any later report.
+const notJudgedSince = { status: "not re-assessed", ...NONE };
+
+test("a Not compliant finding stays listed when later inspections skip the regulation", () => {
+  const base = reports([[28, "Fire precautions", { 1: "not-compliant" }]]);
+  const result = addFindings(base, [finding({ report_id: 1, re_assessment: notJudgedSince })]);
   const [highlight] = result.highlights;
-  assert.equal(highlight.rule, "promise-not-rejudged");
-  assert.equal(highlight.judgement, "not-assessed");
-  assert.deepEqual(highlight.dates, ["2023-05-10", "2025-06-25"]);
-  assert.equal(highlight.text, "“Fire doors will be replaced by July 2023.”");
+  assert.equal(highlight.rule, "not-rejudged");
+  assert.equal(highlight.judgement, "not-compliant");
+  assert.deepEqual(highlight.dates, ["2023-05-10"]);
+  assert.equal(highlight.text, "“The kitchen ductwork had not been cleaned.”");
 
   const [trail] = result.trails;
   assert.equal(trail.followUp.inspectionId, "2", "the first inspection after the finding");
@@ -313,10 +300,75 @@ test("a promise whose deadline passed with no later judgment is flagged", () => 
   assert.equal(trail.followUp.notAssessedSince, 1);
 });
 
-test("an older finding that was later judged compliant gets no highlight", () => {
-  const base = reports([[28, "Fire precautions", { 1: "not-compliant", 2: "compliant" }]]);
-  const old = finding({ report_id: 1, re_assessment: { ...NONE, status: "re-assessed", report_id: 2, judgment: "Compliant" } });
-  assert.deepEqual(addFindings(base, [old]).highlights, []);
+test("a later judgement of any grade ends it", () => {
+  for (const [judgment, result] of [
+    ["Compliant", "compliant"],
+    ["Substantially compliant", "substantially-compliant"],
+    ["Not compliant", "not-compliant"],
+  ]) {
+    const base = reports([[28, "Fire precautions", { 1: "not-compliant", 2: result }]]);
+    const old = finding({ report_id: 1, re_assessment: { ...NONE, status: "re-assessed", report_id: 2, judgment } });
+    const later = result === "compliant" ? [] : [finding({ report_id: 2, judgment, re_assessment: notJudgedSince })];
+    const dates = addFindings(base, [old, ...later]).highlights.flatMap((highlight) => highlight.dates);
+    // Judged Not compliant again and then skipped, the later finding is the one listed.
+    assert.deepEqual(dates, result === "not-compliant" ? ["2024-08-16"] : [], judgment);
+  }
+});
+
+test("a finding whose date to comply is after the latest inspection is listed", () => {
+  const base = reports([[28, "Fire precautions", { 2: "not-compliant" }]]);
+  const item = { regulation: "Regulation 28(1)(a)", risk_rating: "Orange", date_to_comply: "2026-01-31" };
+  const result = addFindings(base, [finding({ report_id: 2, compliance_items: [item], re_assessment: notJudgedSince })]);
+  assert.deepEqual(result.highlights.map(({ rule }) => rule), ["not-rejudged"]);
+  assert.deepEqual(result.trails[0].datesToComply, ["2026-01-31"]);
+});
+
+const deadline = (stated_deadline) => ({
+  text: "Fire doors will be replaced.",
+  stated_deadline,
+  stated_deadline_text: stated_deadline,
+  deadline_precision: "day",
+  page: 15,
+  last_page: 15,
+});
+
+test("a Substantially compliant finding is listed once when the deadlines the provider stated have passed", () => {
+  const base = reports([[28, "Fire precautions", { 1: "substantially-compliant" }]]);
+  const promised = finding({
+    report_id: 1,
+    judgment: "Substantially compliant",
+    stated_deadlines: [deadline("2023-07-31"), deadline("2023-09-30")],
+    re_assessment: notJudgedSince,
+  });
+  const { highlights } = addFindings(base, [promised]);
+  assert.deepEqual(highlights.map(({ rule, judgement }) => [rule, judgement]), [["not-rejudged", "substantially-compliant"]]);
+});
+
+test("a Substantially compliant finding with no stated deadline that has passed is not listed", () => {
+  const base = reports([[28, "Fire precautions", { 1: "substantially-compliant" }]]);
+  for (const stated_deadlines of [null, [deadline("2025-12-31")]]) {
+    const open = finding({ report_id: 1, judgment: "Substantially compliant", stated_deadlines, re_assessment: notJudgedSince });
+    assert.deepEqual(addFindings(base, [open]).highlights, []);
+  }
+});
+
+test("current issues come first, then earlier findings, newest first", () => {
+  const base = reports([
+    [5, "Individual assessment and care plan", { 1: "not-compliant" }],
+    [9, "Residents' rights", { 2: "substantially-compliant", 3: "substantially-compliant" }],
+    [17, "Premises", { 2: "not-compliant" }],
+    [28, "Fire precautions", { 3: "not-compliant" }],
+  ]);
+  const of = (number, report_id, overrides) => finding({ regulation: `Regulation ${number}`, report_id, ...overrides });
+  const result = addFindings(base, [
+    of(5, 1, { re_assessment: notJudgedSince }),
+    of(9, 3, { judgment: "Substantially compliant" }),
+    of(17, 2, { re_assessment: notJudgedSince }),
+    of(28, 3, {}),
+  ]);
+  const numbers = (list) => list.map(({ regulation }) => regulation.number);
+  assert.deepEqual(numbers(result.highlights), [28, 9, 17, 5]);
+  assert.deepEqual(numbers(result.trails), [28, 9, 17, 5]);
 });
 
 test("findings of reports not on the timeline are left out", () => {

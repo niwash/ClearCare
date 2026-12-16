@@ -18,7 +18,7 @@ type Section = "issues-found" | "inspections" | "how-the-home-responded" | "what
 
 const SECTIONS: Record<Section, (home: string) => string> = {
   "issues-found": (home) => `What HIQA's inspectors found at ${home}, in the words of the inspection report.`,
-  "how-the-home-responded": (home) => `What ${home}, said it would do about each inspection finding, and how the next inspection judged it.`,
+  "how-the-home-responded": (home) => `What ${home}, said it would do about its inspection findings, and how each was next judged, if it has been.`,
   inspections: (home) => `Every HIQA inspection of ${home}: how each regulation was judged, and what has changed at the home.`,
   "what-to-ask": (home) => `Questions to ask on a visit to ${home}, from what its inspection reports say.`,
 };
