@@ -3,11 +3,12 @@
 // Their tabs are always there, so a family finds the same four on every home and doesn't wonder where
 // one went; the page then says why it's empty, briefly, in one of three ways:
 //   - no reports: ClearCare has no inspection reports of the home yet;
-//   - unread: the findings couldn't be read just now, so the page can't say whether anything stands
-//     out, and says that rather than that nothing does;
-//   - clear: the reports were read and no regulation met what Issues found looks for. Shown
-//     as the three checks it makes, ticked, so it reads at a glance and isn't taken for more than it
-//     is; the links go to every judgement and the visit questions.
+//   - unread: the findings couldn't be read just now, so the page can't say whether there are any to
+//     list, and says that rather than that there are none;
+//   - clear: the reports were read and no regulation met the rules of Issues found (addFindings,
+//     lib/findings.ts). That doesn't show all is well (CCARE-383): a finding no later inspection
+//     judged again can be left out. So the page says only that none are listed, and links to every
+//     judgement and the visit questions.
 import { Icon, type IconName } from "@/components/ui/icons";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -20,21 +21,6 @@ export function emptyReason(hasReports: boolean, findingsRead: boolean): EmptyRe
   return findingsRead ? "clear" : "unread";
 }
 
-// What Issues found checks each regulation for (addFindings, lib/findings.ts), as passed,
-// and said as what was found rather than as what wasn't.
-function checks(latestInspection: string | undefined, hasCompliancePlan: boolean) {
-  return [
-    // No regulation judged Not compliant; Substantially compliant ones may remain, hence "serious".
-    // With the inspection's date, as a page with findings gives theirs (#170 review).
-    `No serious problems found at the latest inspection${latestInspection ? `, ${latestInspection}` : ""}`,
-    "No problem found again at a later inspection",
-    // No compliance plan whose deadline a later inspection passed without judging the regulation
-    // again (promiseNotRejudged). Not "no compliance plan", which a home with a recent one would
-    // contradict; and not said at all of a home that never had one, where there was nothing to check.
-    ...(hasCompliancePlan ? ["Every compliance plan checked once its deadline passed"] : []),
-  ];
-}
-
 type NothingToFlagProps = {
   reason: EmptyReason;
   page: "issues-found" | "how-the-home-responded";
@@ -42,13 +28,9 @@ type NothingToFlagProps = {
   // What to ask, the questions to take on a visit.
   visitHref?: string;
   hiqaUrl: string;
-  // For Issues found's checks: the date of the latest inspection that judged regulations,
-  // as shown, and whether any of the home's reports has a compliance plan.
-  latestInspection?: string;
-  hasCompliancePlan?: boolean;
 };
 
-export function NothingToFlag({ reason, page, inspectionsHref, visitHref, hiqaUrl, latestInspection, hasCompliancePlan = false }: NothingToFlagProps) {
+export function NothingToFlag({ reason, page, inspectionsHref, visitHref, hiqaUrl }: NothingToFlagProps) {
   const history = <ActionLink href={inspectionsHref}>See inspection history</ActionLink>;
 
   if (reason === "no-reports") {
@@ -72,21 +54,12 @@ export function NothingToFlag({ reason, page, inspectionsHref, visitHref, hiqaUr
     );
   }
   return (
-    <Card icon="results" title={page === "issues-found" ? "Nothing stands out" : "Nothing to follow up"}>
-      {page === "issues-found" ? (
-        <ul className="flex flex-col gap-2">
-          {checks(latestInspection, hasCompliancePlan).map((check) => (
-            <li key={check} className="flex items-start gap-2.5">
-              <Tick />
-              {check}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-ink-muted">There&apos;s no issue here to follow from one inspection to the next.</p>
-      )}
-      {/* Said once, briefly, so a clear page isn't read as a clean bill of health. */}
-      <p className="text-small text-ink-muted">Every home has room to improve, so it&apos;s still worth a look.</p>
+    <Card icon="report" title={page === "issues-found" ? "No key issues listed" : "No responses to follow"}>
+      <p className="text-ink-muted">
+        {page === "issues-found"
+          ? "No findings meet the rules for this page. Inspection History shows the judgements from each inspection report we have for this home."
+          : "This page follows the findings listed in Key Issues Found, and there are none to follow for this home."}
+      </p>
       <Actions>
         {history}
         {visitHref && <ActionLink href={visitHref}>Questions to ask on a visit</ActionLink>}
@@ -106,17 +79,6 @@ function Card({ icon, title, children }: { icon: IconName; title: string; childr
       </h3>
       {children}
     </div>
-  );
-}
-
-// A green tick in a circle: passed. Decorative, as the words say the same.
-function Tick() {
-  return (
-    <span aria-hidden className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-tint-sage text-on-tint-sage adult:bg-surface-muted adult:text-ink">
-      <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
-        <path d="M5 12.5l4.5 4.5L19 7.5" />
-      </svg>
-    </span>
   );
 }
 
