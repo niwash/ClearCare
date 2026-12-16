@@ -2,6 +2,7 @@
 
 import dataclasses
 import logging
+import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
@@ -17,15 +18,20 @@ from clearcare_pipeline.reports.centre_page import (
 from clearcare_pipeline.reports.manifest import (
     CentreRecord,
     append_record,
+    last_page_checks,
     stored_report_files,
 )
 from clearcare_pipeline.reports.register import RegisteredCentre
 from clearcare_pipeline.snapshots.fetch import Fetcher, FetchError, FetchResult
 
 PDF_SIGNATURE = b"%PDF"
-NOT_TRIED = "not tried: the run stopped"
-# We have not seen HIQA's browser verification page on the routes we use, so
-# an error response is taken for one when it carries the words such pages do.
+NOT_TRIED = "not tried: an earlier report could not be downloaded"
+# Reports a person saved from HIQA's site, under HIQA's own file names: in the
+# data directory, and under the same name in the bucket.
+BY_HAND_FOLDER = "by-hand"
+# HIQA has answered every report PDF with its "Browser Verification" page, as
+# HTTP 503, since 11 December 2026. An error response is taken for such a page
+# when it carries one of these words.
 _VERIFICATION_WORDS = (b"verification", b"captcha")
 
 logger = logging.getLogger(__name__)
@@ -70,7 +76,11 @@ class SpacedFetcher:
 
 @dataclass(frozen=True)
 class DownloadSummary:
-    """What one run did. A run stops at the first file it cannot get."""
+    """What one run did.
+
+    The downloaded reports include those saved by hand. The failure is the
+    one that stopped the run, or else the first report HIQA would not give.
+    """
 
     centres: int
     reports_listed: int
@@ -78,8 +88,8 @@ class DownloadSummary:
     already_stored: int
     downloaded_bytes: int
     failure: str | None
-    # True when the run stopped because HIQA would not answer, rather than
-    # because the pipeline could not read what it got (ADR-0022).
+    # True when the failure is that HIQA would not answer, rather than that
+    # the pipeline could not read what it got (ADR-0022).
     blocked: bool = False
 
 
@@ -88,7 +98,7 @@ class _TemporaryError(Exception):
 
 
 class _StopError(Exception):
-    """A failure that stops the run at once, such as a verification page."""
+    """A failure that is not tried again in this run."""
 
 
 class _BlockedError(_StopError):
@@ -100,33 +110,44 @@ def download_reports(
     fetcher: Fetcher,
     store: RawStore,
     manifest: Path,
+    by_hand: Path,
     now: Callable[[], datetime],
     sleep: Callable[[float], None],
     waits: Sequence[float],
 ) -> DownloadSummary:
     """Downloads the reports of each centre that are not stored yet.
 
-    Each centre's record is appended to the manifest as soon as the centre
-    is done. A temporary failure is retried after each of the waits. Any
-    other failure, or one still there after the last wait, stops the run.
+    A report saved in the by_hand folder is taken from there. Each centre's
+    record is appended to the manifest as soon as the centre is done. A
+    temporary failure is retried after each of the waits. When HIQA will not
+    give a report, the run asks for no more reports but still reads the
+    other centres' pages. Any other failure stops the run, so the centres
+    are read in the order _reading_order gives.
     """
     stored = stored_report_files(manifest)
     records: list[CentreRecord] = []
     downloads: list[Report] = []
     failure = None
     blocked = False
-    for centre in centres:
-        record, new, centre_blocked = _download_centre(
-            centre, fetcher, store, stored, now, sleep, waits
+    last_tries = last_page_checks(manifest, include_failed=True)
+    for centre in _reading_order(centres, by_hand, stored, last_tries):
+        record, new, blocked = _download_centre(
+            centre, fetcher, store, stored, by_hand, blocked, now, sleep, waits
         )
         append_record(manifest, record)
         records.append(record)
         downloads.extend(new)
         stored = {**stored, **{report.file_name: report for report in new}}
-        failure = _failure(record)
-        if failure is not None:
+        problem = _failure(record)
+        # A blocked report does not stop the run: the centre pages may still
+        # answer.
+        stopped = record.error is not None or (
+            problem is not None and not blocked
+        )
+        if problem is not None and (failure is None or stopped):
+            failure = problem
             logger.error("%s", failure)
-            blocked = centre_blocked
+        if stopped:
             break
         logger.info(
             "centre %s: %d reports listed, %d downloaded",
@@ -138,6 +159,9 @@ def download_reports(
     # A report with a stored copy was either downloaded in this run or
     # already stored, including by an earlier centre in this run.
     with_copy = sum(report.sha256 is not None for report in reports)
+    for report in reports:
+        if report.sha256 is None:
+            logger.warning("no copy of %s", report.url)
     return DownloadSummary(
         centres=len(records),
         reports_listed=len(reports),
@@ -149,16 +173,52 @@ def download_reports(
     )
 
 
+def _reading_order(
+    centres: Sequence[RegisteredCentre],
+    by_hand: Path,
+    stored: Mapping[str, Report],
+    last_tries: Mapping[str, str],
+) -> list[RegisteredCentre]:
+    """Returns the centres in the order to read them.
+
+    Those with a file saved by hand and not stored yet come first, then the
+    ones never tried, then the ones tried longest ago. A failed read counts
+    as a try, so a page that always fails goes last and does not keep the
+    runs from the others.
+    """
+    # HIQA's file names start with the centre ID, some with leading zeroes. A
+    # few start with another number, so the name is only a hint: such a centre
+    # is read in its turn.
+    waiting = {
+        match.group(1)
+        for path in by_hand.glob("*")
+        if path.name not in stored
+        and (match := re.match(r"0*(\d+)", path.name))
+    }
+    return sorted(
+        centres,
+        key=lambda centre: (
+            centre.centre_id not in waiting,
+            last_tries.get(centre.centre_id, ""),
+        ),
+    )
+
+
 def _download_centre(
     centre: RegisteredCentre,
     fetcher: Fetcher,
     store: RawStore,
     stored: Mapping[str, Report],
+    by_hand: Path,
+    blocked: bool,
     now: Callable[[], datetime],
     sleep: Callable[[float], None],
     waits: Sequence[float],
 ) -> tuple[CentreRecord, tuple[Report, ...], bool]:
-    """Returns the record, the new reports, and whether HIQA blocked."""
+    """Returns the record, the new reports, and whether HIQA blocked.
+
+    HIQA is asked for no report when it already blocked one in this run.
+    """
     record = CentreRecord(
         centre_id=centre.centre_id,
         url=centre.url,
@@ -182,32 +242,47 @@ def _download_centre(
     known = dict(stored)
     reports: list[Report] = []
     new: list[Report] = []
-    blocked = False
+    ask_hiqa = not blocked
     for listed in page.reports:
         copy = known.get(listed.file_name)
-        if reports and reports[-1].error is not None:
-            report = dataclasses.replace(listed, error=NOT_TRIED)
-        elif copy is not None:
+        if copy is not None:
             report = dataclasses.replace(
                 listed,
                 sha256=copy.sha256,
                 size=copy.size,
                 fetched_at=copy.fetched_at,
             )
-        else:
-            report, report_blocked = _download_report(
+        elif (body := _saved_by_hand(by_hand, listed.file_name)) is not None:
+            report = _with_copy(listed, body, store, now)
+        elif ask_hiqa:
+            report, blocked = _download_report(
                 listed, fetcher, store, now, sleep, waits
             )
-            blocked = blocked or report_blocked
-            if report.error is None:
-                new.append(report)
-                known[report.file_name] = report
+            ask_hiqa = report.error is None
+        else:
+            report = dataclasses.replace(listed, error=NOT_TRIED)
+        if copy is None and report.error is None:
+            new.append(report)
+            known[report.file_name] = report
         reports.append(report)
     return (
         dataclasses.replace(record, reports=tuple(reports)),
         tuple(new),
         blocked,
     )
+
+
+def _saved_by_hand(by_hand: Path, file_name: str) -> bytes | None:
+    """Returns the PDF a person saved under the report's name, or None."""
+    path = by_hand / file_name
+    if not path.is_file():
+        return None
+    body = path.read_bytes()
+    if not body.startswith(PDF_SIGNATURE):
+        logger.warning("%s is not a PDF; the report is still missing", path)
+        return None
+    logger.info("%s taken in", path)
+    return body
 
 
 def _download_report(
@@ -225,14 +300,17 @@ def _download_report(
             dataclasses.replace(listed, error=str(error)),
             isinstance(error, _BlockedError),
         )
-    return (
-        dataclasses.replace(
-            listed,
-            sha256=store.put(body),
-            size=len(body),
-            fetched_at=_timestamp(now),
-        ),
-        False,
+    return _with_copy(listed, body, store, now), False
+
+
+def _with_copy(
+    listed: Report, body: bytes, store: RawStore, now: Callable[[], datetime]
+) -> Report:
+    return dataclasses.replace(
+        listed,
+        sha256=store.put(body),
+        size=len(body),
+        fetched_at=_timestamp(now),
     )
 
 

@@ -49,6 +49,28 @@ def test_a_saved_data_directory_is_restored_exactly(tmp_path: Path) -> None:
     assert json.loads((target / "schedule-state.json").read_text()) == STATE
 
 
+def test_reports_saved_by_hand_are_restored_without_subfolders(
+    tmp_path: Path,
+) -> None:
+    store = FakeObjectStore(
+        {
+            "state/pipeline.json": EMPTY_CHECKPOINT,
+            # The S3 console makes an empty object for a folder.
+            "by-hand/": b"",
+            "by-hand/34-elm-hall.pdf": b"%PDF-1.7 report",
+            "by-hand/old/35-other.pdf": b"%PDF-1.7 other",
+        }
+    )
+
+    restore(store, tmp_path, tmp_path / "schedule-state.json")
+
+    assert [path.name for path in (tmp_path / "by-hand").iterdir()] == [
+        "34-elm-hall.pdf"
+    ]
+    restored = tmp_path / "by-hand" / "34-elm-hall.pdf"
+    assert restored.read_bytes() == b"%PDF-1.7 report"
+
+
 def test_a_raw_file_that_does_not_match_its_key_stops_the_restore(
     tmp_path: Path,
 ) -> None:
