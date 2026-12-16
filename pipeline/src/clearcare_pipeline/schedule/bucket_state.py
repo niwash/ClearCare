@@ -3,7 +3,8 @@
 The checkpoint ``state/pipeline.json`` holds the schedule state and the exact
 text of the manifests, so that their order, which decides the newest register
 and price lists, survives. Raw files are restored from ``raw/``, where the
-upload stage puts them.
+upload stage puts them, and the reports a person saved by hand from
+``by-hand/``.
 """
 
 import json
@@ -15,6 +16,7 @@ from clearcare_pipeline.price_lists.manifest import (
     MANIFEST_NAME as PRICE_LISTS_MANIFEST_NAME,
 )
 from clearcare_pipeline.raw_store import FileSystemRawStore
+from clearcare_pipeline.reports.download import BY_HAND_FOLDER
 from clearcare_pipeline.reports.manifest import (
     MANIFEST_NAME as REPORTS_MANIFEST_NAME,
 )
@@ -39,12 +41,14 @@ class BucketStateError(Exception):
 
 
 def restore(store: ObjectStore, data_dir: Path, state_path: Path) -> None:
-    """Writes the checkpoint and every raw file into the data directory.
+    """Writes the checkpoint and the bucket's files into the data directory.
+
+    The files are every raw file and the reports saved by hand.
 
     Raises:
         BucketStateError: If the checkpoint is not valid, or a raw file does
             not match its hash.
-        ObjectStoreError: If the checkpoint or a raw file cannot be read.
+        ObjectStoreError: If the checkpoint or a file cannot be read.
     """
     try:
         checkpoint = json.loads(store.get(CHECKPOINT_KEY))
@@ -70,6 +74,14 @@ def restore(store: ObjectStore, data_dir: Path, state_path: Path) -> None:
         if raw.put(store.get(key)) != key.rsplit("/", 1)[-1]:
             raise BucketStateError(f"{key}: content does not match its hash")
     logger.info("restored %d raw files", len(keys))
+
+    by_hand = data_dir / BY_HAND_FOLDER
+    by_hand.mkdir(exist_ok=True)
+    for key in store.existing_keys(f"{BY_HAND_FOLDER}/"):
+        name = key.removeprefix(f"{BY_HAND_FOLDER}/")
+        # The S3 console makes an empty object, with no name, for a folder.
+        if name and "/" not in name:
+            (by_hand / name).write_bytes(store.get(key))
 
 
 def save(store: ObjectStore, data_dir: Path, state_path: Path) -> None:
