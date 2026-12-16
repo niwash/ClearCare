@@ -7,9 +7,10 @@ from datetime import datetime
 from html.parser import HTMLParser
 
 # The page links each report through /system/files?file=..., and HIQA puts
-# that route, like its report list pages, behind a browser verification. The
-# direct path below is not verified. We only download from the direct path
-# and never try to get past the verification.
+# that route, like its report list pages, behind a browser verification. Since
+# 11 December 2026 the direct path below is behind it too. We only download
+# from the direct path and never try to get past the verification: a person
+# saves the reports it keeps from us (infra/aws/README.md, "Pipeline state").
 DIRECT_REPORT_URL = "https://www.hiqa.ie/system/files/inspectionreports/"
 
 # The report list is the Drupal view block with this class. A centre with no
@@ -36,10 +37,11 @@ class Report:
             It names the kind of centre, not the inspection kind.
         published_date: Day HIQA published the report, as YYYY-MM-DD.
         file_name: Name of the report's PDF on HIQA's site.
-        url: Where the PDF can be downloaded without browser verification.
+        url: The PDF's direct address on HIQA's site.
         sha256: Hash of the stored PDF.
         size: Size of the stored PDF in bytes.
-        fetched_at: When the stored PDF was downloaded, in UTC.
+        fetched_at: When the stored PDF was downloaded, or taken in if a
+            person saved it by hand, in UTC.
         error: Why the PDF is not stored.
     """
 

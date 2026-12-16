@@ -123,6 +123,37 @@ def test_a_verification_page_is_retried_later(tmp_path: Path) -> None:
     assert code == EXIT_RETRY
 
 
+def test_a_report_saved_by_hand_is_taken_in_after_a_blocked_one(
+    tmp_path: Path,
+) -> None:
+    data_dir = _data_dir(tmp_path)
+    (data_dir / "by-hand").mkdir()
+    file_name = "34-elm-hall-nursing-home-29-august-2024.pdf"
+    (data_dir / "by-hand" / file_name).write_bytes(b"%PDF by hand")
+    fetcher = FakeFetcher(
+        {
+            ELM_HALL: [html(PAGE)],
+            REPORTS + "nursing-home-10-april-2026.pdf": [VERIFICATION],
+        }
+    )
+
+    code = main(
+        ["--data-dir", str(data_dir), "--county", "Kildare", "--limit", "1"],
+        fetcher=fetcher,
+        sleep=no_sleep,
+    )
+
+    manifest = data_dir / "manifests" / "inspection-reports.jsonl"
+    report = json.loads(manifest.read_text())["reports"][2]
+    raw = FileSystemRawStore(data_dir / "raw")
+    assert code == EXIT_RETRY
+    assert report["file_name"] == file_name
+    assert report["error"] is None
+    assert report["size"] == len(b"%PDF by hand")
+    assert report["fetched_at"] is not None
+    assert raw.path_for(report["sha256"]).read_bytes() == b"%PDF by hand"
+
+
 def test_hiqa_not_answering_is_retried_later(tmp_path: Path) -> None:
     fetcher = FakeFetcher({ELM_HALL: [UNAVAILABLE] * 3})
 

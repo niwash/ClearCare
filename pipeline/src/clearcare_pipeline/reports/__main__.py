@@ -14,6 +14,7 @@ from pathlib import Path
 from clearcare_pipeline.exit_codes import EXIT_DONE, EXIT_FAILED, EXIT_RETRY
 from clearcare_pipeline.raw_store import FileSystemRawStore
 from clearcare_pipeline.reports.download import (
+    BY_HAND_FOLDER,
     SpacedFetcher,
     download_reports,
 )
@@ -100,6 +101,7 @@ def main(
             ),
             store,
             data_dir / "manifests" / MANIFEST_NAME,
+            data_dir / BY_HAND_FOLDER,
             _now,
             sleep,
             RETRY_WAITS_SECONDS,

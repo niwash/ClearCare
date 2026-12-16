@@ -348,6 +348,8 @@ A pipeline task starts with an empty `/tmp`. Its command first copies the checkp
 
 Each run downloads the whole of `raw/` one object at a time, about 4,600 files and 1.2 GB on 30 October 2026, into the task's default 20 GiB of storage, so the time before the first stage grows with the corpus.
 
+Since 11 December 2026 HIQA answers every report PDF with a browser verification page, so a person adds the new reports. Each look ends by logging `no copy of <link>` for every report it lacks, but only for the homes whose page it read ([Read the logs](#read-the-logs)). Open each link in a browser and save the PDF, in a folder that holds nothing else, under the last part of the link as the browser shows it, with `'` for `%27`. Check that each file opens and is the report its name says, because a stored report is not downloaded again. Then run `aws s3 cp <folder> "s3://clearcare-raw-$ACCOUNT_ID/by-hand/" --recursive`. The next look reads those homes first, takes in each file whose name is on its home's page, and logs `taken in` for it. Leave the files in `by-hand/`: they are the record of which reports came by hand.
+
 A run takes a session-level advisory lock before it restores anything, and records itself in `clearcare.pipeline_run`, so two runs cannot interleave: a manual run pipeline started while a scheduled one is going logs that the lock is held, does nothing, and exits 0. The migrate task takes the same lock, so a migration waits for a run rather than running beside it, and `bin/deploy` waits for a running pipeline task instead of failing. What the last runs did is a query, not a search through logs:
 
 ```sh

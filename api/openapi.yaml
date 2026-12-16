@@ -2894,7 +2894,8 @@ components:
           type: string
           format: date-time
           description: >
-            When ClearCare downloaded the report, in UTC to the second
+            When ClearCare downloaded the report, or when the pipeline took it
+            in if a person saved it by hand, in UTC to the second
             (YYYY-MM-DDTHH:MM:SSZ).
         url:
           type: string
