@@ -71,8 +71,8 @@ export function toJudgement(judgment: string): Judged | undefined {
   }
 }
 
-const RANK: Record<Judgement, number> = { "not-assessed": -1, compliant: 0, "substantially-compliant": 1, "not-compliant": 2 };
-const RULE_ORDER: Highlight["rule"][] = ["not-compliant-latest", "repeated", "promise-not-rejudged"];
+const RANK: Record<Judged, number> = { compliant: 0, "substantially-compliant": 1, "not-compliant": 2 };
+const RULE_ORDER: Highlight["rule"][] = ["not-compliant-latest", "repeated", "not-rejudged"];
 
 // --- The report text -------------------------------------------------------------------------
 
@@ -273,8 +273,9 @@ export function addFindings(reports: CentreReports, findings: Finding[] | null):
       };
     } else if (latestJudged && String(newest.report_id) === latestJudged.id && toJudgement(newest.judgment) === "not-compliant") {
       chosen = { highlight: inspectorHighlight("not-compliant-latest", newest, regulation, [latestJudged.date], inspections), traced: newest };
-    } else {
-      chosen = promiseNotRejudged(list, regulation, inspections);
+    } else if (isEarlierFinding(newest, inspections.at(-1)!)) {
+      // A report without an inspection date isn't on the timeline, so this one has its date.
+      chosen = { highlight: inspectorHighlight("not-rejudged", newest, regulation, [newest.inspection_date!], inspections), traced: newest };
     }
     if (!chosen) continue;
 
@@ -283,9 +284,13 @@ export function addFindings(reports: CentreReports, findings: Finding[] | null):
     if (trail) trails.push(trail);
   }
 
-  // Worst first, then by rule, then by regulation number.
+  // The current issues, then the earlier findings, newest first. Within each, worst first, then by
+  // rule, then by regulation number.
+  const earlierDate = ({ rule, dates }: Highlight) => (rule === "not-rejudged" ? dates[0] : "");
   highlights.sort(
     (a, b) =>
+      Number(a.rule === "not-rejudged") - Number(b.rule === "not-rejudged") ||
+      earlierDate(b).localeCompare(earlierDate(a)) ||
       RANK[b.judgement] - RANK[a.judgement] ||
       RULE_ORDER.indexOf(a.rule) - RULE_ORDER.indexOf(b.rule) ||
       a.regulation.number - b.regulation.number,
@@ -316,27 +321,17 @@ function inspectorHighlight(rule: Highlight["rule"], finding: Finding, regulatio
   };
 }
 
-// The provider stated a deadline that had passed by a later inspection, and no later inspection
-// judged the regulation, so nobody has said whether it was done.
-function promiseNotRejudged(list: Finding[], regulation: Regulation, inspections: Inspection[]) {
-  const latest = inspections.at(-1)!;
-  for (const finding of list) {
-    if (finding.re_assessment.status !== "not re-assessed") continue;
-    const deadline = finding.stated_deadlines?.find((candidate) => candidate.stated_deadline < latest.date);
-    if (!deadline || !finding.inspection_date) continue;
-    const highlight: Highlight = {
-      rule: "promise-not-rejudged",
-      judgement: "not-assessed",
-      dates: [finding.inspection_date, latest.date],
-      regulation,
-      text: `“${commitment(deadline.text, finding.regulation, finding.title)}”`,
-      sources: [`Provider · plan ${pages(deadline.page, deadline.last_page)}`],
-      ...(linkTo(finding.report_id, finding.report_url, inspections) && {
-        reportUrl: pageUrl(finding.report_url, deadline.page),
-      }),
-    };
-    return { highlight, traced: finding };
-  }
+// Whether a regulation's newest finding is still worth reading about though later reports judged
+// other regulations and not this one (CCARE-385): it was judged Not compliant, or the provider
+// stated a deadline that had passed by the latest inspection. Nobody has said whether it was put
+// right. Its date to comply plays no part: a finding due after the latest inspection would
+// otherwise leave the page until another inspection.
+function isEarlierFinding(newest: Finding, latest: Inspection) {
+  return (
+    newest.re_assessment.status === "not re-assessed" &&
+    (toJudgement(newest.judgment) === "not-compliant" ||
+      Boolean(newest.stated_deadlines?.some((candidate) => candidate.stated_deadline < latest.date)))
+  );
 }
 
 // The trail of one finding: what the inspector found, what the provider said they would do, and
@@ -373,7 +368,8 @@ export function toTrail(finding: Finding, regulation: Regulation, inspections: I
     ...(responseText.length > 0 && {
       response: {
         quotes: responseText,
-        source: source("plan", url, finding.provider_response!.first_page, finding.provider_response!.last_page, "Provider"),
+        // Not "Provider": the passage can end with the inspector's own comment on the plan.
+        source: source("plan", url, finding.provider_response!.first_page, finding.provider_response!.last_page),
       },
     }),
     ...(datesToComply.length > 0 && { datesToComply }),

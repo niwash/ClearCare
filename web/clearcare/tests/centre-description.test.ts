@@ -34,7 +34,7 @@ test("each tab says what it holds for that home", () => {
   );
   assert.equal(
     centreDescription(glebe, "how-the-home-responded"),
-    "What Glebe House Nursing Home, Kilternan, Co. Dublin, said it would do about each inspection finding, and how the next inspection judged it.",
+    "What Glebe House Nursing Home, Kilternan, Co. Dublin, said it would do about its inspection findings, and how each was next judged, if it has been.",
   );
   assert.equal(
     centreDescription(glebe, "inspections"),
