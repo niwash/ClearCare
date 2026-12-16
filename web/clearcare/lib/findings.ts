@@ -157,11 +157,12 @@ export const plain = (text: string) =>
 // judgment, and "Outline how you are going to come into compliance with Regulation N: Title:".
 // The PDF repeats the form's header where a response runs over a page: the heading (when it matches
 // the regulation exactly) with or without its judgment, and the "Outline how" line, so those come
-// off at the start of any line. A sentence of the provider's that names the regulation mid-line stays.
+// off at the start of any line. A heading with other words after it on its line is the provider's own
+// sentence, broken there by the PDF, and stays (CCARE-388).
 function withoutFormLead(text: string, regulation: string, title: string) {
   const outline = new RegExp(String.raw`^[ \t]*Outline how you are going to come into compliance with\s+Regulation\s+\d+\s*:[^:]*:`, "gim");
   const heading = new RegExp(
-    String.raw`^[ \t]*${words(regulation)}\s*:\s*${words(title)}(?:\s+(?:(?:Not|Substantially)\s+)?Compliant\b)?`,
+    String.raw`^[ \t]*${words(regulation)}\s*:\s*${words(title)}(?:\s+(?:(?:Not|Substantially)\s+)?Compliant\b)?[ \t]*$`,
     "gim",
   );
   return withoutHeading(text, regulation, title)
