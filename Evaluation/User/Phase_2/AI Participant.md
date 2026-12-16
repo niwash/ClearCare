@@ -1,14 +1,17 @@
 # ClearCare Agent Evaluation Notes: CC-Claude-Mary-02
 
+**All quotes in this report were written by the model (Claude), not spoken by a participant.**
+
 ## Session details
 | Field | Value |
 | --- | --- |
 | Session ID | CC-Claude-Mary-02 (assigned by the agent, as none was given; this replaces CC-Claude-Mary-01) |
 | Model | Claude Sonnet 5.5 (Anthropic) |
-| Persona | Mary, 58, Dublin 9 near Glasnevin, looking for a nursing home for her mother (84, moderate dementia, in hospital after a fall) |
+| Persona | Mary, 58, Dublin 9 near Glasnevin, looking for a nursing home for her mother (84, moderate dementia, in hospital after a fall). This is the example persona in the study prompt, not the project's own persona (`Research/UserPersonas/UserPersona_3-Relative.md`). The exact prompt used is committed as `ClearCare-AI-Participant-Prompt.md`. |
 | Date | 9 December 2026 |
 | Device / viewport | Laptop. Real Chrome browser, window set to 1280 × 800; the screenshots and the page reported 1536 × 703 (see Agent notes) |
 | Website address | https://clearcare.ie |
+| GitHub Commit | f48242e |
 | Knows Fair Deal | Has heard of it but doesn't know how it works |
 
 ## Tasks on the website
@@ -232,7 +235,7 @@
 4. Participant reopened the panel, which now read "Easier to read: On" and "Dark mode: On". Participant did not try "Dark mode".
 
 **Issues or confusion**
-- "Dark mode: On" was already set when the site first opened, before Participant had pressed anything. Participant could not tell how it got switched on. (Likely an artefact of this Chrome's own colour setting: Participants 11 and 12 were asked to switch to dark mode or back to light mode, so the site probably does not default to dark. Treat as unconfirmed.)
+- None found. "Dark mode: On" was already shown when the site first opened. This came from the browser: the site follows the device's colour setting (confirmed by the reviewer), so it is not a site issue.
 - The description of "Easier to read" does not mention that the colours change from navy to brown.
 - The text became larger by one step only. Participant could not choose how large.
 - The ring around the pointer can sit on top of text Participant is trying to read.
@@ -293,7 +296,6 @@
 - Connect the "Fair Deal price" shown on result cards to the statement that the family's payment is the same for any approved home (Task 6, observation 4).
 - Add dementia-specific questions to "Good to ask any home" and explain "HSE" in "How many beds are kept for the HSE?" (Task 7, observation 2).
 - Say in the "Easier to read" description that the colours change (Task 8, observation 2).
-- Low priority, unconfirmed: check whether "Dark mode" can start as "On" when the visitor's device is set to dark, and say so in the panel if it does (Task 8, observation 1).
 - Offer text sizes, not a single step (Task 8, observation 2).
 - Move the "Dementia" section higher on Support Services, or list the sections at the top (Task 9, observation 3).
 
@@ -312,13 +314,14 @@
 - I asked for a 1280 × 800 window. The tool confirmed the resize, but screenshots and the page reported 1536 × 703, so the effective viewport differs from the persona's laptop. The layout I saw was two columns on the search page (list on the left, map on the right).
 - I did not press the download arrow on HIQA's page. Downloading a file needs your permission, so Task 4 stops at the report list and the link. Mary would probably have clicked it.
 - I dismissed the "New to ClearCare?" tour with "Not now" and did not try "Take the tour".
-- The site was already in "Dark mode: On" the first time I saw it, before I touched any setting. This probably follows the computer's setting, but I did not check.
+- The site was already in "Dark mode: On" the first time I saw it, before I touched any setting. The site follows the device's colour setting, so this came from the browser and is not a site issue (confirmed by the reviewer after the first version of this report).
 - The "Easier to read" colour change and the pointer ring are as I saw them on screen. I switched "Easier to read" back to Off at the end.
 - I did not use: the map markers, the "List / Map" switch, "Use my location" (needs a permission prompt), "Sign in", "Log in / Sign up", the Fair Deal calculator (it asks for income and savings), the "Download the form (PDF)" button, "Nursing Home Responses", "Resources", the guides, page 2 onwards of any list, or Dark mode. I read eight of the nine "Dementia care" homes. I did not phone or email anyone.
 - The "Think-aloud" lines and all quotes were written by me after each step, in Mary's voice. They are a model's guess at her reactions, not recorded speech from a real person.
 - A few words on screen were partly hidden by the pointer (for example "more than … years old" on HIQA's page), and I marked them as such.
 - Changes left in your browser: four homes are still saved on clearcare.ie in this Chrome (the "Saved homes" counter reads 4). To remove them, open "Compare Homes" and press "Clear saved homes". The tab I opened is closed.
 - Checking: after writing, I re-read the Home, Fair Deal and Support Services pages on the live site. The wording, lists, phone numbers and hours quoted above match, apart from the two corrections noted in Task 1 (example card) and Task 9 (a third Dementia entry). I could not re-open the search results, the Compare Homes table or Anam Cara's own pages at that point, so figures from those (prices, counts, dates, regulation grids) are as recorded during the session and were not re-checked.
+- The commit in Session details (f48242e) was given by the reviewer, who said it or a later commit is what the site ran, and that the web code has not changed since. I did not read the commit from the site myself.
 - The earlier report CC-Claude-Mary-01 was based on reading the pages as text, without a browser, and it was wrong in several places: it said there was no "nearest" sort (there is, after searching a place), that the map did not load (it does), that "Display options" only offered dark mode (it also has "Easier to read"), that terms were not explained (the key terms have a pop-up explanation) and that "Compare Homes" could not be opened. Please use this report instead.
 
 **Where I wasn't sure Mary would have done what I did**
