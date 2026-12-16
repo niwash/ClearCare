@@ -156,6 +156,17 @@ test("a response loses the form's heading where the PDF repeats it, and Word's o
   assert.deepEqual(passage(quoting, "Regulation 4", "Written policies and procedures", "response"), [
     "Regulation 4: The registered provider shall prepare policies.",
   ]);
+  // So is a sentence that the PDF breaks just before the regulation's name (CCARE-388).
+  const naming = [
+    "Regulation 23: Governance and management",
+    "Substantially Compliant",
+    "Outline how you are going to come into compliance with Regulation 23: Governance and management:",
+    "Audits will ensure that compliance with",
+    "Regulation 23: Governance and Management is sustained.",
+  ].join("\n");
+  assert.deepEqual(passage(naming, "Regulation 23", "Governance and management", "response"), [
+    "Audits will ensure that compliance with Regulation 23: Governance and Management is sustained.",
+  ]);
 });
 
 test("a stated deadline drops its bullet and line breaks", () => {
