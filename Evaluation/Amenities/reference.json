@@ -1,0 +1,4172 @@
+[
+  {
+    "centre": "199",
+    "report": 1825,
+    "field": "care_types",
+    "status": "Withheld",
+    "sha256": "af6ccc1ddbd05bdd37069315997708adf03f546d01bc23d212bb11911f3d0832",
+    "items": null
+  },
+  {
+    "centre": "199",
+    "report": 1825,
+    "field": "room_types",
+    "status": "Withheld",
+    "sha256": "af6ccc1ddbd05bdd37069315997708adf03f546d01bc23d212bb11911f3d0832",
+    "items": null
+  },
+  {
+    "centre": "199",
+    "report": 1825,
+    "field": "activities",
+    "status": "Withheld",
+    "sha256": "af6ccc1ddbd05bdd37069315997708adf03f546d01bc23d212bb11911f3d0832",
+    "items": null
+  },
+  {
+    "centre": "199",
+    "report": 1825,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "af6ccc1ddbd05bdd37069315997708adf03f546d01bc23d212bb11911f3d0832",
+    "items": [
+      "Activities room",
+      "Dining room",
+      "Library",
+      "Lounge/day room",
+      "Outdoor space, type unspecified"
+    ]
+  },
+  {
+    "centre": "238",
+    "report": 1833,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "311ce35aa5a272c72a54499484d4ff4dcd949dda04a7bf954909e9ba6cbe63c1",
+    "items": [
+      "Convalescent care",
+      "General nursing care",
+      "Long-term residential care",
+      "Palliative care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "238",
+    "report": 1833,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "311ce35aa5a272c72a54499484d4ff4dcd949dda04a7bf954909e9ba6cbe63c1",
+    "items": [
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "238",
+    "report": 1833,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "311ce35aa5a272c72a54499484d4ff4dcd949dda04a7bf954909e9ba6cbe63c1",
+    "items": [
+      "Occupational therapy",
+      "Physiotherapy",
+      "Religious services and prayer"
+    ]
+  },
+  {
+    "centre": "238",
+    "report": 1833,
+    "field": "facilities",
+    "status": "Withheld",
+    "sha256": "311ce35aa5a272c72a54499484d4ff4dcd949dda04a7bf954909e9ba6cbe63c1",
+    "items": null
+  },
+  {
+    "centre": "136",
+    "report": 1985,
+    "field": "care_types",
+    "status": "Withheld",
+    "sha256": "a53dd5db800ad3c663bf9777b220172025b50ed6da1ccd72a19adfbea7a63833",
+    "items": null
+  },
+  {
+    "centre": "136",
+    "report": 1985,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "a53dd5db800ad3c663bf9777b220172025b50ed6da1ccd72a19adfbea7a63833",
+    "items": [
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "136",
+    "report": 1985,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "a53dd5db800ad3c663bf9777b220172025b50ed6da1ccd72a19adfbea7a63833",
+    "items": [
+      "Occupational therapy",
+      "Walking"
+    ]
+  },
+  {
+    "centre": "136",
+    "report": 1985,
+    "field": "facilities",
+    "status": "Withheld",
+    "sha256": "a53dd5db800ad3c663bf9777b220172025b50ed6da1ccd72a19adfbea7a63833",
+    "items": null
+  },
+  {
+    "centre": "160",
+    "report": 1780,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "4392edbd1e8af64836862675ea44fce41a0db14ba8b173fb44a388c59d6b842d",
+    "items": [
+      "General nursing care",
+      "Palliative care"
+    ]
+  },
+  {
+    "centre": "160",
+    "report": 1780,
+    "field": "room_types",
+    "status": "Withheld",
+    "sha256": "4392edbd1e8af64836862675ea44fce41a0db14ba8b173fb44a388c59d6b842d",
+    "items": null
+  },
+  {
+    "centre": "160",
+    "report": 1780,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "4392edbd1e8af64836862675ea44fce41a0db14ba8b173fb44a388c59d6b842d",
+    "items": [
+      "Films and television",
+      "Knitting and sewing",
+      "Outings",
+      "Religious services and prayer"
+    ]
+  },
+  {
+    "centre": "160",
+    "report": 1780,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "4392edbd1e8af64836862675ea44fce41a0db14ba8b173fb44a388c59d6b842d",
+    "items": [
+      "Dining room",
+      "Lounge/day room",
+      "Outdoor space, type unspecified",
+      "Passenger lift"
+    ]
+  },
+  {
+    "centre": "503",
+    "report": 1790,
+    "field": "care_types",
+    "status": "Withheld",
+    "sha256": "6036c237f2915f6c516bfa8986b01af2707ffba97ffdfc355025017e2636bd57",
+    "items": null
+  },
+  {
+    "centre": "503",
+    "report": 1790,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "6036c237f2915f6c516bfa8986b01af2707ffba97ffdfc355025017e2636bd57",
+    "items": [
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "503",
+    "report": 1790,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "6036c237f2915f6c516bfa8986b01af2707ffba97ffdfc355025017e2636bd57",
+    "items": [
+      "Ball and movement games",
+      "Occupational therapy",
+      "Physiotherapy"
+    ]
+  },
+  {
+    "centre": "503",
+    "report": 1790,
+    "field": "facilities",
+    "status": "Withheld",
+    "sha256": "6036c237f2915f6c516bfa8986b01af2707ffba97ffdfc355025017e2636bd57",
+    "items": null
+  },
+  {
+    "centre": "447",
+    "report": 1994,
+    "field": "care_types",
+    "status": "Withheld",
+    "sha256": "8a81589541f58415ec9752104874761cf61fa1d8f2c32e15a7dd5053b39a1471",
+    "items": null
+  },
+  {
+    "centre": "447",
+    "report": 1994,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "8a81589541f58415ec9752104874761cf61fa1d8f2c32e15a7dd5053b39a1471",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "447",
+    "report": 1994,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "8a81589541f58415ec9752104874761cf61fa1d8f2c32e15a7dd5053b39a1471",
+    "items": [
+      "Exercise classes",
+      "Films and television",
+      "Outings"
+    ]
+  },
+  {
+    "centre": "447",
+    "report": 1994,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "8a81589541f58415ec9752104874761cf61fa1d8f2c32e15a7dd5053b39a1471",
+    "items": [
+      "Dining room",
+      "Garden",
+      "Lounge/day room",
+      "Passenger lift"
+    ]
+  },
+  {
+    "centre": "451",
+    "report": 1607,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "8a5a1ed6ec6b588bc05df7d40b2d54c130472f5b169c486e107188259961d5ad",
+    "items": [
+      "Convalescent care",
+      "Dementia care",
+      "General nursing care",
+      "Long-term residential care",
+      "Palliative care",
+      "Respite care",
+      "Short-term care"
+    ]
+  },
+  {
+    "centre": "451",
+    "report": 1607,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "8a5a1ed6ec6b588bc05df7d40b2d54c130472f5b169c486e107188259961d5ad",
+    "items": [
+      "En-suite facilities",
+      "Multi-bed room",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "451",
+    "report": 1607,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "8a5a1ed6ec6b588bc05df7d40b2d54c130472f5b169c486e107188259961d5ad",
+    "items": [
+      "Music and singing",
+      "Outings",
+      "Physiotherapy",
+      "Quizzes and word games",
+      "Religious services and prayer"
+    ]
+  },
+  {
+    "centre": "451",
+    "report": 1607,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "8a5a1ed6ec6b588bc05df7d40b2d54c130472f5b169c486e107188259961d5ad",
+    "items": [
+      "Chapel/oratory",
+      "Conservatory/sun room",
+      "Designated smoking area",
+      "Dining room",
+      "Garden",
+      "Hairdressing/beauty salon",
+      "Lounge/day room"
+    ]
+  },
+  {
+    "centre": "452",
+    "report": 1583,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "d304072fbc02cc17dc963ed412e7d99a289cee482fde56cc9610598e48be8904",
+    "items": [
+      "Convalescent care",
+      "Dementia care",
+      "Long-term residential care",
+      "Palliative care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "452",
+    "report": 1583,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "d304072fbc02cc17dc963ed412e7d99a289cee482fde56cc9610598e48be8904",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "452",
+    "report": 1583,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "d304072fbc02cc17dc963ed412e7d99a289cee482fde56cc9610598e48be8904",
+    "items": [
+      "Cooking and baking",
+      "Exercise classes",
+      "Films and television",
+      "Music and singing",
+      "Radio",
+      "Religious services and prayer",
+      "Sensory activities"
+    ]
+  },
+  {
+    "centre": "452",
+    "report": 1583,
+    "field": "facilities",
+    "status": "Withheld",
+    "sha256": "d304072fbc02cc17dc963ed412e7d99a289cee482fde56cc9610598e48be8904",
+    "items": null
+  },
+  {
+    "centre": "189",
+    "report": 403,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "4d36df1e807cce62c5f11498eee75ea495c041889b884610de07e89d635e9d9f",
+    "items": [
+      "Dementia care",
+      "General nursing care",
+      "Long-term residential care",
+      "Palliative care"
+    ]
+  },
+  {
+    "centre": "189",
+    "report": 403,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "4d36df1e807cce62c5f11498eee75ea495c041889b884610de07e89d635e9d9f",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "189",
+    "report": 403,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "4d36df1e807cce62c5f11498eee75ea495c041889b884610de07e89d635e9d9f",
+    "items": [
+      "Arts and crafts",
+      "Bingo",
+      "Exercise classes",
+      "Music and singing",
+      "Music therapy",
+      "Outings",
+      "Physiotherapy",
+      "Quizzes and word games",
+      "Social gatherings and celebrations"
+    ]
+  },
+  {
+    "centre": "189",
+    "report": 403,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "4d36df1e807cce62c5f11498eee75ea495c041889b884610de07e89d635e9d9f",
+    "items": [
+      "Chapel/oratory",
+      "Dementia-specific unit",
+      "Designated smoking area",
+      "Dining room",
+      "Garden",
+      "Hydrotherapy pool/bathroom",
+      "Lounge/day room",
+      "Patio/terrace"
+    ]
+  },
+  {
+    "centre": "223",
+    "report": 509,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "461b2c32630b144cf812596492ba67863ecd3f8a5f09700f1cb3cab607668971",
+    "items": [
+      "Convalescent care",
+      "General nursing care",
+      "Long-term residential care",
+      "Palliative care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "223",
+    "report": 509,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "461b2c32630b144cf812596492ba67863ecd3f8a5f09700f1cb3cab607668971",
+    "items": [
+      "En-suite facilities",
+      "Single room"
+    ]
+  },
+  {
+    "centre": "223",
+    "report": 509,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "461b2c32630b144cf812596492ba67863ecd3f8a5f09700f1cb3cab607668971",
+    "items": [
+      "Films and television",
+      "Hairdressing",
+      "Music and singing",
+      "Occupational therapy",
+      "Outings",
+      "Pet therapy",
+      "Physiotherapy",
+      "Quizzes and word games",
+      "Talks and discussion groups"
+    ]
+  },
+  {
+    "centre": "223",
+    "report": 509,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "461b2c32630b144cf812596492ba67863ecd3f8a5f09700f1cb3cab607668971",
+    "items": [
+      "Activities room",
+      "Conservatory/sun room",
+      "Designated smoking area",
+      "Dining room",
+      "Garden",
+      "Hairdressing/beauty salon",
+      "Library",
+      "Lounge/day room",
+      "Quiet/relaxation room",
+      "Resident internet/Wi-Fi"
+    ]
+  },
+  {
+    "centre": "290",
+    "report": 630,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "1e7aa3193319842d1c5730d516b8863d288b4cdab65f9645fa6ec99e64896582",
+    "items": [
+      "Dementia care",
+      "General nursing care",
+      "Long-term residential care",
+      "Palliative care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "290",
+    "report": 630,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "1e7aa3193319842d1c5730d516b8863d288b4cdab65f9645fa6ec99e64896582",
+    "items": [
+      "En-suite facilities",
+      "Multi-bed room",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "290",
+    "report": 630,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "1e7aa3193319842d1c5730d516b8863d288b4cdab65f9645fa6ec99e64896582",
+    "items": [
+      "Arts and crafts",
+      "Ball and movement games",
+      "Exercise classes",
+      "Films and television",
+      "Knitting and sewing",
+      "Men’s groups",
+      "Music and singing",
+      "Occupational therapy",
+      "Pet therapy",
+      "Physiotherapy",
+      "Radio",
+      "Reading and writing",
+      "Social gatherings and celebrations"
+    ]
+  },
+  {
+    "centre": "290",
+    "report": 630,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "1e7aa3193319842d1c5730d516b8863d288b4cdab65f9645fa6ec99e64896582",
+    "items": [
+      "Activities room",
+      "Chapel/oratory",
+      "Conservatory/sun room",
+      "Dementia-specific unit",
+      "Dining room",
+      "Garden",
+      "Hairdressing/beauty salon",
+      "Library",
+      "Lounge/day room"
+    ]
+  },
+  {
+    "centre": "291",
+    "report": 633,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "7cde49fc1daaff65edf3738a69d18985e2af4e133bad9d5524125d1fa76f0a02",
+    "items": [
+      "Convalescent care",
+      "Long-term residential care",
+      "Palliative care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "291",
+    "report": 633,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "7cde49fc1daaff65edf3738a69d18985e2af4e133bad9d5524125d1fa76f0a02",
+    "items": [
+      "En-suite facilities",
+      "Shared bathroom facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "291",
+    "report": 633,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "7cde49fc1daaff65edf3738a69d18985e2af4e133bad9d5524125d1fa76f0a02",
+    "items": [
+      "Drama and performances",
+      "Films and television",
+      "Gardening and flower arranging",
+      "Music and singing",
+      "Outings",
+      "Physiotherapy",
+      "Reading and writing",
+      "Religious services and prayer"
+    ]
+  },
+  {
+    "centre": "291",
+    "report": 633,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "7cde49fc1daaff65edf3738a69d18985e2af4e133bad9d5524125d1fa76f0a02",
+    "items": [
+      "Conservatory/sun room",
+      "Courtyard",
+      "Designated smoking area",
+      "Dining room",
+      "Garden",
+      "Lounge/day room"
+    ]
+  },
+  {
+    "centre": "4455",
+    "report": 439,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "7cc5a69e1729a2b3be9d36f3d09816a5ddecac4d00cb953a6cd5c6718f7595c7",
+    "items": [
+      "Convalescent care",
+      "Dementia care",
+      "General nursing care",
+      "Long-term residential care",
+      "Mental health care",
+      "Palliative care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "4455",
+    "report": 439,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "7cc5a69e1729a2b3be9d36f3d09816a5ddecac4d00cb953a6cd5c6718f7595c7",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "4455",
+    "report": 439,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "7cc5a69e1729a2b3be9d36f3d09816a5ddecac4d00cb953a6cd5c6718f7595c7",
+    "items": [
+      "Arts and crafts",
+      "Bingo",
+      "Exercise classes",
+      "Films and television",
+      "Gardening and flower arranging",
+      "Knitting and sewing",
+      "Men’s groups",
+      "Music and singing",
+      "Occupational therapy",
+      "Physiotherapy",
+      "Quizzes and word games",
+      "Reading and writing",
+      "Religious services and prayer",
+      "Social gatherings and celebrations"
+    ]
+  },
+  {
+    "centre": "4455",
+    "report": 439,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "7cc5a69e1729a2b3be9d36f3d09816a5ddecac4d00cb953a6cd5c6718f7595c7",
+    "items": [
+      "Café/coffee dock",
+      "Dementia-specific unit",
+      "Designated smoking area",
+      "Dining room",
+      "Garden",
+      "Hairdressing/beauty salon",
+      "Lounge/day room",
+      "Passenger lift"
+    ]
+  },
+  {
+    "centre": "5522",
+    "report": 646,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "e81c3804f8bb8eaea42b4b66467422132e667188046274ecdf438aaf107d345f",
+    "items": [
+      "General nursing care"
+    ]
+  },
+  {
+    "centre": "5522",
+    "report": 646,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "e81c3804f8bb8eaea42b4b66467422132e667188046274ecdf438aaf107d345f",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "5522",
+    "report": 646,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "e81c3804f8bb8eaea42b4b66467422132e667188046274ecdf438aaf107d345f",
+    "items": [
+      "Bingo",
+      "Exercise classes",
+      "Films and television",
+      "Music and singing",
+      "Outings",
+      "Radio"
+    ]
+  },
+  {
+    "centre": "5522",
+    "report": 646,
+    "field": "facilities",
+    "status": "Withheld",
+    "sha256": "e81c3804f8bb8eaea42b4b66467422132e667188046274ecdf438aaf107d345f",
+    "items": null
+  },
+  {
+    "centre": "322",
+    "report": 1244,
+    "field": "care_types",
+    "status": "Withheld",
+    "sha256": "407a066bd901e5b9894378b662417f329d2bde64db705fe1cf93b20c41c94670",
+    "items": null
+  },
+  {
+    "centre": "322",
+    "report": 1244,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "407a066bd901e5b9894378b662417f329d2bde64db705fe1cf93b20c41c94670",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "322",
+    "report": 1244,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "407a066bd901e5b9894378b662417f329d2bde64db705fe1cf93b20c41c94670",
+    "items": [
+      "Films and television",
+      "Music and singing",
+      "Occupational therapy",
+      "Physiotherapy",
+      "Religious services and prayer"
+    ]
+  },
+  {
+    "centre": "322",
+    "report": 1244,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "407a066bd901e5b9894378b662417f329d2bde64db705fe1cf93b20c41c94670",
+    "items": [
+      "Dining room",
+      "Garden",
+      "Lounge/day room",
+      "Sensory room"
+    ]
+  },
+  {
+    "centre": "368",
+    "report": 1283,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "192a4c6ebeae026314d93f847289b62d4ca5797724ef654bdc5e66bcb5a07a64",
+    "items": [
+      "Dementia care",
+      "Long-term residential care",
+      "Palliative care",
+      "Respite care",
+      "Short-term care"
+    ]
+  },
+  {
+    "centre": "368",
+    "report": 1283,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "192a4c6ebeae026314d93f847289b62d4ca5797724ef654bdc5e66bcb5a07a64",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "368",
+    "report": 1283,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "192a4c6ebeae026314d93f847289b62d4ca5797724ef654bdc5e66bcb5a07a64",
+    "items": [
+      "Films and television",
+      "Radio"
+    ]
+  },
+  {
+    "centre": "368",
+    "report": 1283,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "192a4c6ebeae026314d93f847289b62d4ca5797724ef654bdc5e66bcb5a07a64",
+    "items": [
+      "Chapel/oratory",
+      "Conservatory/sun room",
+      "Dining room",
+      "Garden",
+      "Quiet/relaxation room"
+    ]
+  },
+  {
+    "centre": "392",
+    "report": 1293,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "2c7d9f282dd51aff9e5525c617b6ddb0b0cdb30063e59ef39b0c5449c99616a4",
+    "items": [
+      "Convalescent care",
+      "End-of-life care",
+      "Long-term residential care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "392",
+    "report": 1293,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "2c7d9f282dd51aff9e5525c617b6ddb0b0cdb30063e59ef39b0c5449c99616a4",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "392",
+    "report": 1293,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "2c7d9f282dd51aff9e5525c617b6ddb0b0cdb30063e59ef39b0c5449c99616a4",
+    "items": [
+      "Arts and crafts",
+      "Bingo",
+      "Exercise classes",
+      "Films and television",
+      "Music and singing",
+      "Radio",
+      "Reading and writing"
+    ]
+  },
+  {
+    "centre": "392",
+    "report": 1293,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "2c7d9f282dd51aff9e5525c617b6ddb0b0cdb30063e59ef39b0c5449c99616a4",
+    "items": [
+      "Activities room",
+      "Dining room",
+      "Lounge/day room",
+      "Outdoor space, type unspecified"
+    ]
+  },
+  {
+    "centre": "64",
+    "report": 206,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "0026a7b854d7f02f14046b4e78ab6c345e6e2844a7938e56fbeddead60db62be",
+    "items": [
+      "Dementia care",
+      "End-of-life care",
+      "General nursing care",
+      "Palliative care"
+    ]
+  },
+  {
+    "centre": "64",
+    "report": 206,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "0026a7b854d7f02f14046b4e78ab6c345e6e2844a7938e56fbeddead60db62be",
+    "items": [
+      "En-suite facilities",
+      "Single room"
+    ]
+  },
+  {
+    "centre": "64",
+    "report": 206,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "0026a7b854d7f02f14046b4e78ab6c345e6e2844a7938e56fbeddead60db62be",
+    "items": [
+      "Ball and movement games",
+      "Board and card games",
+      "Films and television",
+      "Gardening and flower arranging",
+      "Knitting and sewing",
+      "Music and singing",
+      "Outings",
+      "Radio",
+      "Religious services and prayer",
+      "Social gatherings and celebrations"
+    ]
+  },
+  {
+    "centre": "64",
+    "report": 206,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "0026a7b854d7f02f14046b4e78ab6c345e6e2844a7938e56fbeddead60db62be",
+    "items": [
+      "Activities room",
+      "Café/coffee dock",
+      "Chapel/oratory",
+      "Courtyard",
+      "Designated smoking area",
+      "Dining room",
+      "Library",
+      "Lounge/day room",
+      "Private visitors/family room"
+    ]
+  },
+  {
+    "centre": "139",
+    "report": 158,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "13b60d9f21988cc4615b36be0a1b5e6449d5d06f335b09970d4d3c8706f7581c",
+    "items": [
+      "Dementia care",
+      "General nursing care",
+      "Long-term residential care",
+      "Neurological care",
+      "Physical disability care",
+      "Sensory impairment care"
+    ]
+  },
+  {
+    "centre": "139",
+    "report": 158,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "13b60d9f21988cc4615b36be0a1b5e6449d5d06f335b09970d4d3c8706f7581c",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "139",
+    "report": 158,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "13b60d9f21988cc4615b36be0a1b5e6449d5d06f335b09970d4d3c8706f7581c",
+    "items": [
+      "Outings",
+      "Social gatherings and celebrations"
+    ]
+  },
+  {
+    "centre": "139",
+    "report": 158,
+    "field": "facilities",
+    "status": "Withheld",
+    "sha256": "13b60d9f21988cc4615b36be0a1b5e6449d5d06f335b09970d4d3c8706f7581c",
+    "items": null
+  },
+  {
+    "centre": "174",
+    "report": 302,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "46a100a3e9af24bd88c0093eb789549e04d1af0e105d1ad06781360d0eb7c2fa",
+    "items": [
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "174",
+    "report": 302,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "46a100a3e9af24bd88c0093eb789549e04d1af0e105d1ad06781360d0eb7c2fa",
+    "items": [
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "174",
+    "report": 302,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "46a100a3e9af24bd88c0093eb789549e04d1af0e105d1ad06781360d0eb7c2fa",
+    "items": [
+      "Arts and crafts",
+      "Films and television",
+      "Physiotherapy",
+      "Radio",
+      "Reading and writing",
+      "Religious services and prayer"
+    ]
+  },
+  {
+    "centre": "174",
+    "report": 302,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "46a100a3e9af24bd88c0093eb789549e04d1af0e105d1ad06781360d0eb7c2fa",
+    "items": [
+      "Activities room",
+      "Chapel/oratory",
+      "Conservatory/sun room",
+      "Courtyard",
+      "Dining room",
+      "Garden",
+      "Hairdressing/beauty salon",
+      "Lounge/day room",
+      "Passenger lift",
+      "Stairlift"
+    ]
+  },
+  {
+    "centre": "181",
+    "report": 327,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "e98eecd0454b3a88655ee6052d3f49092166057e9cb795b316d4a12f1a4067a9",
+    "items": [
+      "Convalescent care",
+      "Dementia care",
+      "Long-term residential care",
+      "Palliative care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "181",
+    "report": 327,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "e98eecd0454b3a88655ee6052d3f49092166057e9cb795b316d4a12f1a4067a9",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "181",
+    "report": 327,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "e98eecd0454b3a88655ee6052d3f49092166057e9cb795b316d4a12f1a4067a9",
+    "items": [
+      "Ball and movement games",
+      "Beauty and nail care",
+      "Cooking and baking",
+      "Films and television",
+      "Massage",
+      "Outings",
+      "Radio",
+      "Religious services and prayer",
+      "Reminiscence activities",
+      "Talks and discussion groups"
+    ]
+  },
+  {
+    "centre": "181",
+    "report": 327,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "e98eecd0454b3a88655ee6052d3f49092166057e9cb795b316d4a12f1a4067a9",
+    "items": [
+      "Cinema room",
+      "Designated smoking area",
+      "Dining room",
+      "Lounge/day room",
+      "Prayer/reflection room",
+      "Private visitors/family room"
+    ]
+  },
+  {
+    "centre": "184",
+    "report": 380,
+    "field": "care_types",
+    "status": "Complete - no items",
+    "sha256": "85b499e2704a2d2f64e260a4df7d53f9dc94893b232db15d2db41cbcbe2dc44c",
+    "items": []
+  },
+  {
+    "centre": "184",
+    "report": 380,
+    "field": "room_types",
+    "status": "Withheld",
+    "sha256": "85b499e2704a2d2f64e260a4df7d53f9dc94893b232db15d2db41cbcbe2dc44c",
+    "items": null
+  },
+  {
+    "centre": "184",
+    "report": 380,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "85b499e2704a2d2f64e260a4df7d53f9dc94893b232db15d2db41cbcbe2dc44c",
+    "items": [
+      "Religious services and prayer",
+      "Social gatherings and celebrations",
+      "Walking"
+    ]
+  },
+  {
+    "centre": "184",
+    "report": 380,
+    "field": "facilities",
+    "status": "Withheld",
+    "sha256": "85b499e2704a2d2f64e260a4df7d53f9dc94893b232db15d2db41cbcbe2dc44c",
+    "items": null
+  },
+  {
+    "centre": "5466",
+    "report": 31,
+    "field": "care_types",
+    "status": "Withheld",
+    "sha256": "5bb398dd5f96b607c68be0b30dcf6823f1bce7f6f90d68329e57a8f6f378a3a5",
+    "items": null
+  },
+  {
+    "centre": "5466",
+    "report": 31,
+    "field": "room_types",
+    "status": "Withheld",
+    "sha256": "5bb398dd5f96b607c68be0b30dcf6823f1bce7f6f90d68329e57a8f6f378a3a5",
+    "items": null
+  },
+  {
+    "centre": "5466",
+    "report": 31,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "5bb398dd5f96b607c68be0b30dcf6823f1bce7f6f90d68329e57a8f6f378a3a5",
+    "items": [
+      "Arts and crafts",
+      "Ball and movement games",
+      "Exercise classes",
+      "Films and television",
+      "Hairdressing",
+      "Music and singing",
+      "Outings",
+      "Reading and writing",
+      "Social gatherings and celebrations"
+    ]
+  },
+  {
+    "centre": "5466",
+    "report": 31,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "5bb398dd5f96b607c68be0b30dcf6823f1bce7f6f90d68329e57a8f6f378a3a5",
+    "items": [
+      "Activities room",
+      "Balcony",
+      "Designated smoking area",
+      "Dining room",
+      "Garden",
+      "Hairdressing/beauty salon",
+      "Library",
+      "Lounge/day room",
+      "Passenger lift",
+      "Quiet/relaxation room",
+      "Resident internet/Wi-Fi",
+      "Sensory room"
+    ]
+  },
+  {
+    "centre": "8904",
+    "report": 356,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "b652f0ab7487cbb1ecf4a374d12146c66c89da6b528d152908276348be0c263e",
+    "items": [
+      "Convalescent care",
+      "General nursing care",
+      "Long-term residential care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "8904",
+    "report": 356,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "b652f0ab7487cbb1ecf4a374d12146c66c89da6b528d152908276348be0c263e",
+    "items": [
+      "En-suite facilities",
+      "Single room"
+    ]
+  },
+  {
+    "centre": "8904",
+    "report": 356,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "b652f0ab7487cbb1ecf4a374d12146c66c89da6b528d152908276348be0c263e",
+    "items": [
+      "Films and television"
+    ]
+  },
+  {
+    "centre": "8904",
+    "report": 356,
+    "field": "facilities",
+    "status": "Withheld",
+    "sha256": "b652f0ab7487cbb1ecf4a374d12146c66c89da6b528d152908276348be0c263e",
+    "items": null
+  },
+  {
+    "centre": "344",
+    "report": 722,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "71ac8567a7503fa9fed069406e655f5e67c96d01debc6cfa8a0fbc63292ca4f2",
+    "items": [
+      "Dementia care",
+      "Long-term residential care",
+      "Palliative care",
+      "Respite care",
+      "Short-term care"
+    ]
+  },
+  {
+    "centre": "344",
+    "report": 722,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "71ac8567a7503fa9fed069406e655f5e67c96d01debc6cfa8a0fbc63292ca4f2",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "344",
+    "report": 722,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "71ac8567a7503fa9fed069406e655f5e67c96d01debc6cfa8a0fbc63292ca4f2",
+    "items": [
+      "Bingo",
+      "Music and singing",
+      "Occupational therapy",
+      "Outings",
+      "Physiotherapy",
+      "Religious services and prayer",
+      "Sensory activities",
+      "Walking"
+    ]
+  },
+  {
+    "centre": "344",
+    "report": 722,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "71ac8567a7503fa9fed069406e655f5e67c96d01debc6cfa8a0fbc63292ca4f2",
+    "items": [
+      "Chapel/oratory",
+      "Designated smoking area",
+      "Dining room",
+      "Garden",
+      "Lounge/day room"
+    ]
+  },
+  {
+    "centre": "365",
+    "report": 749,
+    "field": "care_types",
+    "status": "Withheld",
+    "sha256": "e0e06df85dc8799fc7def45e5b644fae6f4e6fa28fcaa2e361491d7846485557",
+    "items": null
+  },
+  {
+    "centre": "365",
+    "report": 749,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "e0e06df85dc8799fc7def45e5b644fae6f4e6fa28fcaa2e361491d7846485557",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "365",
+    "report": 749,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "e0e06df85dc8799fc7def45e5b644fae6f4e6fa28fcaa2e361491d7846485557",
+    "items": [
+      "Bingo",
+      "Massage",
+      "Music and singing",
+      "Physiotherapy",
+      "Religious services and prayer"
+    ]
+  },
+  {
+    "centre": "365",
+    "report": 749,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "e0e06df85dc8799fc7def45e5b644fae6f4e6fa28fcaa2e361491d7846485557",
+    "items": [
+      "Chapel/oratory",
+      "Courtyard",
+      "Dining room",
+      "Garden",
+      "Lounge/day room",
+      "Private visitors/family room"
+    ]
+  },
+  {
+    "centre": "632",
+    "report": 772,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "70803ea83ad6cc0cdb7f898c35549254110cfb48401439be21dfdaefa4ffd471",
+    "items": [
+      "End-of-life care",
+      "Palliative care"
+    ]
+  },
+  {
+    "centre": "632",
+    "report": 772,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "70803ea83ad6cc0cdb7f898c35549254110cfb48401439be21dfdaefa4ffd471",
+    "items": [
+      "Multi-bed room",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "632",
+    "report": 772,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "70803ea83ad6cc0cdb7f898c35549254110cfb48401439be21dfdaefa4ffd471",
+    "items": [
+      "Exercise classes",
+      "Films and television",
+      "Music and singing",
+      "Outings",
+      "Quizzes and word games",
+      "Radio",
+      "Religious services and prayer",
+      "Reminiscence activities"
+    ]
+  },
+  {
+    "centre": "632",
+    "report": 772,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "70803ea83ad6cc0cdb7f898c35549254110cfb48401439be21dfdaefa4ffd471",
+    "items": [
+      "Dining room",
+      "Lounge/day room",
+      "Outdoor space, type unspecified"
+    ]
+  },
+  {
+    "centre": "8678",
+    "report": 730,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "abfaac138fb9330bf8d48df1beb5ebd80569d95e32ecd3cbed429a5d2bd35167",
+    "items": [
+      "General nursing care",
+      "Long-term residential care"
+    ]
+  },
+  {
+    "centre": "8678",
+    "report": 730,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "abfaac138fb9330bf8d48df1beb5ebd80569d95e32ecd3cbed429a5d2bd35167",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "8678",
+    "report": 730,
+    "field": "activities",
+    "status": "Complete - no items",
+    "sha256": "abfaac138fb9330bf8d48df1beb5ebd80569d95e32ecd3cbed429a5d2bd35167",
+    "items": []
+  },
+  {
+    "centre": "8678",
+    "report": 730,
+    "field": "facilities",
+    "status": "Withheld",
+    "sha256": "abfaac138fb9330bf8d48df1beb5ebd80569d95e32ecd3cbed429a5d2bd35167",
+    "items": null
+  },
+  {
+    "centre": "246",
+    "report": 1074,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "215cdf588bd720ca6e4892a7b9210c336a012c6ea954321716ab446bafac910f",
+    "items": [
+      "Convalescent care",
+      "Dementia care",
+      "End-of-life care",
+      "General nursing care",
+      "Long-term residential care",
+      "Mental health care",
+      "Palliative care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "246",
+    "report": 1074,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "215cdf588bd720ca6e4892a7b9210c336a012c6ea954321716ab446bafac910f",
+    "items": [
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "246",
+    "report": 1074,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "215cdf588bd720ca6e4892a7b9210c336a012c6ea954321716ab446bafac910f",
+    "items": [
+      "Exercise classes",
+      "Music and singing",
+      "Occupational therapy",
+      "Physiotherapy"
+    ]
+  },
+  {
+    "centre": "246",
+    "report": 1074,
+    "field": "facilities",
+    "status": "Withheld",
+    "sha256": "215cdf588bd720ca6e4892a7b9210c336a012c6ea954321716ab446bafac910f",
+    "items": null
+  },
+  {
+    "centre": "264",
+    "report": 1090,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "6067efc2192651338e7f3014bf34557c2ae4cb0fcfc398a5bca2fb1413f95397",
+    "items": [
+      "Convalescent care",
+      "General nursing care",
+      "Long-term residential care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "264",
+    "report": 1090,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "6067efc2192651338e7f3014bf34557c2ae4cb0fcfc398a5bca2fb1413f95397",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "264",
+    "report": 1090,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "6067efc2192651338e7f3014bf34557c2ae4cb0fcfc398a5bca2fb1413f95397",
+    "items": [
+      "Ball and movement games",
+      "Films and television",
+      "Outings",
+      "Radio",
+      "Reading and writing",
+      "Religious services and prayer",
+      "Sensory activities"
+    ]
+  },
+  {
+    "centre": "264",
+    "report": 1090,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "6067efc2192651338e7f3014bf34557c2ae4cb0fcfc398a5bca2fb1413f95397",
+    "items": [
+      "Activities room",
+      "Chapel/oratory",
+      "Conservatory/sun room",
+      "Courtyard",
+      "Designated smoking area",
+      "Dining room",
+      "Garden",
+      "Lounge/day room",
+      "Quiet/relaxation room"
+    ]
+  },
+  {
+    "centre": "274",
+    "report": 1098,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "53220dc28ba6ee7ed0abc184ddced0fb60d17bb31f125fee5b58dc0b44f0fa10",
+    "items": [
+      "General nursing care",
+      "Mental health care",
+      "Palliative care",
+      "Sensory impairment care"
+    ]
+  },
+  {
+    "centre": "274",
+    "report": 1098,
+    "field": "room_types",
+    "status": "Withheld",
+    "sha256": "53220dc28ba6ee7ed0abc184ddced0fb60d17bb31f125fee5b58dc0b44f0fa10",
+    "items": null
+  },
+  {
+    "centre": "274",
+    "report": 1098,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "53220dc28ba6ee7ed0abc184ddced0fb60d17bb31f125fee5b58dc0b44f0fa10",
+    "items": [
+      "Films and television",
+      "Music and singing",
+      "Physiotherapy",
+      "Reminiscence activities",
+      "Talks and discussion groups"
+    ]
+  },
+  {
+    "centre": "274",
+    "report": 1098,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "53220dc28ba6ee7ed0abc184ddced0fb60d17bb31f125fee5b58dc0b44f0fa10",
+    "items": [
+      "Chapel/oratory",
+      "Conservatory/sun room",
+      "Courtyard",
+      "Dining room",
+      "Garden",
+      "Lounge/day room"
+    ]
+  },
+  {
+    "centre": "40",
+    "report": 1163,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "94c2e8fadb92d650d55b82a101e31e8fa73644778ed715915b204c6ac5fce2c5",
+    "items": [
+      "Convalescent care",
+      "General nursing care",
+      "Physical disability care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "40",
+    "report": 1163,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "94c2e8fadb92d650d55b82a101e31e8fa73644778ed715915b204c6ac5fce2c5",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "40",
+    "report": 1163,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "94c2e8fadb92d650d55b82a101e31e8fa73644778ed715915b204c6ac5fce2c5",
+    "items": [
+      "Board and card games",
+      "Films and television",
+      "Outings",
+      "Reading and writing",
+      "Religious services and prayer"
+    ]
+  },
+  {
+    "centre": "40",
+    "report": 1163,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "94c2e8fadb92d650d55b82a101e31e8fa73644778ed715915b204c6ac5fce2c5",
+    "items": [
+      "Chapel/oratory",
+      "Dining room"
+    ]
+  },
+  {
+    "centre": "106",
+    "report": 1208,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "0bd8d006a227e859a098be756c1dd805492a5726b896e87f3b647bb3daeca934",
+    "items": [
+      "Convalescent care",
+      "Dementia care",
+      "General nursing care",
+      "Long-term residential care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "106",
+    "report": 1208,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "0bd8d006a227e859a098be756c1dd805492a5726b896e87f3b647bb3daeca934",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "106",
+    "report": 1208,
+    "field": "activities",
+    "status": "Complete - no items",
+    "sha256": "0bd8d006a227e859a098be756c1dd805492a5726b896e87f3b647bb3daeca934",
+    "items": []
+  },
+  {
+    "centre": "106",
+    "report": 1208,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "0bd8d006a227e859a098be756c1dd805492a5726b896e87f3b647bb3daeca934",
+    "items": [
+      "Dining room",
+      "Lounge/day room",
+      "Passenger lift",
+      "Quiet/relaxation room"
+    ]
+  },
+  {
+    "centre": "684",
+    "report": 1212,
+    "field": "care_types",
+    "status": "Withheld",
+    "sha256": "738d75afee2e344e93b595d2743bde0697c92bdaed8d907fb68f7910146878f9",
+    "items": null
+  },
+  {
+    "centre": "684",
+    "report": 1212,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "738d75afee2e344e93b595d2743bde0697c92bdaed8d907fb68f7910146878f9",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "684",
+    "report": 1212,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "738d75afee2e344e93b595d2743bde0697c92bdaed8d907fb68f7910146878f9",
+    "items": [
+      "Bingo",
+      "Films and television",
+      "Radio",
+      "Sensory activities"
+    ]
+  },
+  {
+    "centre": "684",
+    "report": 1212,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "738d75afee2e344e93b595d2743bde0697c92bdaed8d907fb68f7910146878f9",
+    "items": [
+      "Courtyard",
+      "Dining room",
+      "Garden",
+      "Lounge/day room",
+      "Resident internet/Wi-Fi"
+    ]
+  },
+  {
+    "centre": "254",
+    "report": 1525,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "4d73ff437d63ad401217b8d6998c1eb1d1f68da0be9433949b33c8e5d8ae7485",
+    "items": [
+      "General nursing care",
+      "Long-term residential care",
+      "Short-term care"
+    ]
+  },
+  {
+    "centre": "254",
+    "report": 1525,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "4d73ff437d63ad401217b8d6998c1eb1d1f68da0be9433949b33c8e5d8ae7485",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "254",
+    "report": 1525,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "4d73ff437d63ad401217b8d6998c1eb1d1f68da0be9433949b33c8e5d8ae7485",
+    "items": [
+      "Arts and crafts",
+      "Bingo",
+      "Exercise classes",
+      "Films and television",
+      "Music and singing",
+      "Quizzes and word games",
+      "Radio",
+      "Religious services and prayer"
+    ]
+  },
+  {
+    "centre": "254",
+    "report": 1525,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "4d73ff437d63ad401217b8d6998c1eb1d1f68da0be9433949b33c8e5d8ae7485",
+    "items": [
+      "Activities room",
+      "Courtyard",
+      "Designated smoking area",
+      "Dining room",
+      "Garden",
+      "Hairdressing/beauty salon",
+      "Library",
+      "Lounge/day room",
+      "Resident internet/Wi-Fi"
+    ]
+  },
+  {
+    "centre": "545",
+    "report": 1514,
+    "field": "care_types",
+    "status": "Withheld",
+    "sha256": "1d8886a7c7760f76bbc7df1a74acf937106133d87a8e4470883158b5b792ea25",
+    "items": null
+  },
+  {
+    "centre": "545",
+    "report": 1514,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "1d8886a7c7760f76bbc7df1a74acf937106133d87a8e4470883158b5b792ea25",
+    "items": [
+      "Shared bathroom facilities",
+      "Single room"
+    ]
+  },
+  {
+    "centre": "545",
+    "report": 1514,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "1d8886a7c7760f76bbc7df1a74acf937106133d87a8e4470883158b5b792ea25",
+    "items": [
+      "Bingo",
+      "Exercise classes",
+      "Films and television",
+      "Outings",
+      "Quizzes and word games",
+      "Radio",
+      "Religious services and prayer",
+      "Walking"
+    ]
+  },
+  {
+    "centre": "545",
+    "report": 1514,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "1d8886a7c7760f76bbc7df1a74acf937106133d87a8e4470883158b5b792ea25",
+    "items": [
+      "Chapel/oratory",
+      "Designated smoking area",
+      "Dining room",
+      "Garden",
+      "Lounge/day room",
+      "Patio/terrace",
+      "Prayer/reflection room",
+      "Resident internet/Wi-Fi"
+    ]
+  },
+  {
+    "centre": "555",
+    "report": 2010,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "c4a75d1f0ad9599c4fc2477b3b2782b37d930d6214043a6b1f9e5a8da85a5405",
+    "items": [
+      "Day care",
+      "General nursing care",
+      "Long-term residential care",
+      "Mental health care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "555",
+    "report": 2010,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "c4a75d1f0ad9599c4fc2477b3b2782b37d930d6214043a6b1f9e5a8da85a5405",
+    "items": [
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "555",
+    "report": 2010,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "c4a75d1f0ad9599c4fc2477b3b2782b37d930d6214043a6b1f9e5a8da85a5405",
+    "items": [
+      "Bingo",
+      "Films and television",
+      "Outings",
+      "Radio",
+      "Religious services and prayer",
+      "Reminiscence activities",
+      "Social gatherings and celebrations",
+      "Walking"
+    ]
+  },
+  {
+    "centre": "555",
+    "report": 2010,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "c4a75d1f0ad9599c4fc2477b3b2782b37d930d6214043a6b1f9e5a8da85a5405",
+    "items": [
+      "Centre-provided bus/car transport",
+      "Chapel/oratory",
+      "Conservatory/sun room",
+      "Courtyard",
+      "Dining room",
+      "Garden",
+      "Hairdressing/beauty salon",
+      "Lounge/day room",
+      "Stairlift"
+    ]
+  },
+  {
+    "centre": "533",
+    "report": 1936,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "377bc7b04f4bf8ba9b9c49446361fb34509a34d316ed1c017c8133075e42928d",
+    "items": [
+      "Dementia care",
+      "End-of-life care",
+      "General nursing care",
+      "Long-term residential care",
+      "Palliative care",
+      "Short-term care"
+    ]
+  },
+  {
+    "centre": "533",
+    "report": 1936,
+    "field": "room_types",
+    "status": "Withheld",
+    "sha256": "377bc7b04f4bf8ba9b9c49446361fb34509a34d316ed1c017c8133075e42928d",
+    "items": null
+  },
+  {
+    "centre": "533",
+    "report": 1936,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "377bc7b04f4bf8ba9b9c49446361fb34509a34d316ed1c017c8133075e42928d",
+    "items": [
+      "Arts and crafts",
+      "Ball and movement games",
+      "Cooking and baking",
+      "Exercise classes",
+      "Music and singing",
+      "Outings",
+      "Reading and writing",
+      "Religious services and prayer",
+      "Reminiscence activities"
+    ]
+  },
+  {
+    "centre": "533",
+    "report": 1936,
+    "field": "facilities",
+    "status": "Withheld",
+    "sha256": "377bc7b04f4bf8ba9b9c49446361fb34509a34d316ed1c017c8133075e42928d",
+    "items": null
+  },
+  {
+    "centre": "4454",
+    "report": 1933,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "665df45a1a64a9e8abc76b7ba7103b96835f6c94f4f28c22658a0521fec9ca8f",
+    "items": [
+      "Convalescent care",
+      "Dementia care",
+      "General nursing care",
+      "Long-term residential care",
+      "Palliative care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "4454",
+    "report": 1933,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "665df45a1a64a9e8abc76b7ba7103b96835f6c94f4f28c22658a0521fec9ca8f",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "4454",
+    "report": 1933,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "665df45a1a64a9e8abc76b7ba7103b96835f6c94f4f28c22658a0521fec9ca8f",
+    "items": [
+      "Bingo",
+      "Occupational therapy",
+      "Physiotherapy",
+      "Reading and writing",
+      "Religious services and prayer",
+      "Sonas"
+    ]
+  },
+  {
+    "centre": "4454",
+    "report": 1933,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "665df45a1a64a9e8abc76b7ba7103b96835f6c94f4f28c22658a0521fec9ca8f",
+    "items": [
+      "Courtyard",
+      "Dining room",
+      "Garden",
+      "Lounge/day room",
+      "Passenger lift"
+    ]
+  },
+  {
+    "centre": "395",
+    "report": 1902,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "a0d8e4d371684f085197c8cba81faebb6ec5263a509c6820178760358525531d",
+    "items": [
+      "Convalescent care",
+      "General nursing care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "395",
+    "report": 1902,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "a0d8e4d371684f085197c8cba81faebb6ec5263a509c6820178760358525531d",
+    "items": [
+      "Multi-bed room",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "395",
+    "report": 1902,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "a0d8e4d371684f085197c8cba81faebb6ec5263a509c6820178760358525531d",
+    "items": [
+      "Films and television",
+      "Music and singing",
+      "Radio",
+      "Reading and writing"
+    ]
+  },
+  {
+    "centre": "395",
+    "report": 1902,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "a0d8e4d371684f085197c8cba81faebb6ec5263a509c6820178760358525531d",
+    "items": [
+      "Courtyard",
+      "Dining room",
+      "Garden",
+      "Lounge/day room"
+    ]
+  },
+  {
+    "centre": "659",
+    "report": 1888,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "afb41847f6b4504b4b1873219d0e678ea54425c72a9631bf06ddb7cafdccd1c1",
+    "items": [
+      "General nursing care"
+    ]
+  },
+  {
+    "centre": "659",
+    "report": 1888,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "afb41847f6b4504b4b1873219d0e678ea54425c72a9631bf06ddb7cafdccd1c1",
+    "items": [
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "659",
+    "report": 1888,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "afb41847f6b4504b4b1873219d0e678ea54425c72a9631bf06ddb7cafdccd1c1",
+    "items": [
+      "Beauty and nail care",
+      "Films and television",
+      "Music and singing",
+      "Outings",
+      "Quizzes and word games",
+      "Radio",
+      "Reading and writing",
+      "Social gatherings and celebrations"
+    ]
+  },
+  {
+    "centre": "659",
+    "report": 1888,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "afb41847f6b4504b4b1873219d0e678ea54425c72a9631bf06ddb7cafdccd1c1",
+    "items": [
+      "Courtyard",
+      "Dining room",
+      "Garden",
+      "Lounge/day room"
+    ]
+  },
+  {
+    "centre": "411",
+    "report": 900,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "836b1290bb945d5642837aadf45dc03711d9337a82be5d70982813b19bec8e0f",
+    "items": [
+      "Convalescent care",
+      "Dementia care",
+      "General nursing care",
+      "Long-term residential care",
+      "Palliative care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "411",
+    "report": 900,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "836b1290bb945d5642837aadf45dc03711d9337a82be5d70982813b19bec8e0f",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "411",
+    "report": 900,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "836b1290bb945d5642837aadf45dc03711d9337a82be5d70982813b19bec8e0f",
+    "items": [
+      "Films and television",
+      "Pet therapy",
+      "Physiotherapy",
+      "Radio"
+    ]
+  },
+  {
+    "centre": "411",
+    "report": 900,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "836b1290bb945d5642837aadf45dc03711d9337a82be5d70982813b19bec8e0f",
+    "items": [
+      "Balcony",
+      "Courtyard",
+      "Designated smoking area",
+      "Dining room",
+      "Hairdressing/beauty salon",
+      "Lounge/day room",
+      "Quiet/relaxation room",
+      "Resident internet/Wi-Fi"
+    ]
+  },
+  {
+    "centre": "416",
+    "report": 1989,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "cdeb402805b1782b285731e3297b777ad0bbc5c01413503339e4e41d9b5a595a",
+    "items": [
+      "Convalescent care",
+      "General nursing care",
+      "Long-term residential care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "416",
+    "report": 1989,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "cdeb402805b1782b285731e3297b777ad0bbc5c01413503339e4e41d9b5a595a",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "416",
+    "report": 1989,
+    "field": "activities",
+    "status": "Complete - no items",
+    "sha256": "cdeb402805b1782b285731e3297b777ad0bbc5c01413503339e4e41d9b5a595a",
+    "items": []
+  },
+  {
+    "centre": "416",
+    "report": 1989,
+    "field": "facilities",
+    "status": "Withheld",
+    "sha256": "cdeb402805b1782b285731e3297b777ad0bbc5c01413503339e4e41d9b5a595a",
+    "items": null
+  },
+  {
+    "centre": "664",
+    "report": 935,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "5c3b000f6fa869c261a187fdf00c25043fb8e853717f4e47089d5cea85a8bad7",
+    "items": [
+      "Dementia care",
+      "General nursing care",
+      "Long-term residential care",
+      "Neurological care",
+      "Palliative care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "664",
+    "report": 935,
+    "field": "room_types",
+    "status": "Withheld",
+    "sha256": "5c3b000f6fa869c261a187fdf00c25043fb8e853717f4e47089d5cea85a8bad7",
+    "items": null
+  },
+  {
+    "centre": "664",
+    "report": 935,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "5c3b000f6fa869c261a187fdf00c25043fb8e853717f4e47089d5cea85a8bad7",
+    "items": [
+      "Arts and crafts",
+      "Exercise classes",
+      "Occupational therapy",
+      "Physiotherapy",
+      "Religious services and prayer"
+    ]
+  },
+  {
+    "centre": "664",
+    "report": 935,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "5c3b000f6fa869c261a187fdf00c25043fb8e853717f4e47089d5cea85a8bad7",
+    "items": [
+      "Activities room",
+      "Dementia-specific unit",
+      "Dining room",
+      "Garden",
+      "Lounge/day room"
+    ]
+  },
+  {
+    "centre": "4632",
+    "report": 1954,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "a3e1357dd90b8ed890c5b4e2d9298009d5889c6ab7dc5ba3f885b128fe4a1cf6",
+    "items": [
+      "Convalescent care",
+      "General nursing care",
+      "Long-term residential care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "4632",
+    "report": 1954,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "a3e1357dd90b8ed890c5b4e2d9298009d5889c6ab7dc5ba3f885b128fe4a1cf6",
+    "items": [
+      "En-suite facilities",
+      "Multi-bed room",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "4632",
+    "report": 1954,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "a3e1357dd90b8ed890c5b4e2d9298009d5889c6ab7dc5ba3f885b128fe4a1cf6",
+    "items": [
+      "Music and singing",
+      "Physiotherapy",
+      "Quizzes and word games",
+      "Reading and writing",
+      "Religious services and prayer",
+      "Walking"
+    ]
+  },
+  {
+    "centre": "4632",
+    "report": 1954,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "a3e1357dd90b8ed890c5b4e2d9298009d5889c6ab7dc5ba3f885b128fe4a1cf6",
+    "items": [
+      "Chapel/oratory",
+      "Courtyard",
+      "Dining room",
+      "Garden",
+      "Lounge/day room",
+      "Passenger lift"
+    ]
+  },
+  {
+    "centre": "5394",
+    "report": 1949,
+    "field": "care_types",
+    "status": "Withheld",
+    "sha256": "8151aae558d11879103061f94fcda5c1fb8126afda2ac0fc2b0274b7b1c27536",
+    "items": null
+  },
+  {
+    "centre": "5394",
+    "report": 1949,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "8151aae558d11879103061f94fcda5c1fb8126afda2ac0fc2b0274b7b1c27536",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "5394",
+    "report": 1949,
+    "field": "activities",
+    "status": "Withheld",
+    "sha256": "8151aae558d11879103061f94fcda5c1fb8126afda2ac0fc2b0274b7b1c27536",
+    "items": null
+  },
+  {
+    "centre": "5394",
+    "report": 1949,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "8151aae558d11879103061f94fcda5c1fb8126afda2ac0fc2b0274b7b1c27536",
+    "items": [
+      "Café/coffee dock",
+      "Chapel/oratory",
+      "Cinema room",
+      "Courtyard",
+      "Dementia-specific unit",
+      "Dining room",
+      "Garden",
+      "Hairdressing/beauty salon",
+      "Library",
+      "Lounge/day room",
+      "Passenger lift",
+      "Private visitors/family room",
+      "Resident internet/Wi-Fi",
+      "Sensory room"
+    ]
+  },
+  {
+    "centre": "114",
+    "report": 1610,
+    "field": "care_types",
+    "status": "Withheld",
+    "sha256": "25a4b43ba670a18e40eb6fed2b4524a07d773f78fe5461ad92121a7eb50cdf4d",
+    "items": null
+  },
+  {
+    "centre": "114",
+    "report": 1610,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "25a4b43ba670a18e40eb6fed2b4524a07d773f78fe5461ad92121a7eb50cdf4d",
+    "items": [
+      "En-suite facilities",
+      "Single room"
+    ]
+  },
+  {
+    "centre": "114",
+    "report": 1610,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "25a4b43ba670a18e40eb6fed2b4524a07d773f78fe5461ad92121a7eb50cdf4d",
+    "items": [
+      "Music and singing",
+      "Outings",
+      "Religious services and prayer"
+    ]
+  },
+  {
+    "centre": "114",
+    "report": 1610,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "25a4b43ba670a18e40eb6fed2b4524a07d773f78fe5461ad92121a7eb50cdf4d",
+    "items": [
+      "Chapel/oratory",
+      "Courtyard",
+      "Dining room",
+      "Garden",
+      "Hairdressing/beauty salon",
+      "Lounge/day room",
+      "Outdoor space, type unspecified"
+    ]
+  },
+  {
+    "centre": "118",
+    "report": 1613,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "0f38ffc23a840241d42943bd6b30b5dfba6107df9c54d96b83bfb0b39005cab1",
+    "items": [
+      "Convalescent care",
+      "Dementia care",
+      "General nursing care",
+      "Long-term residential care",
+      "Palliative care",
+      "Respite care",
+      "Transitional care"
+    ]
+  },
+  {
+    "centre": "118",
+    "report": 1613,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "0f38ffc23a840241d42943bd6b30b5dfba6107df9c54d96b83bfb0b39005cab1",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "118",
+    "report": 1613,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "0f38ffc23a840241d42943bd6b30b5dfba6107df9c54d96b83bfb0b39005cab1",
+    "items": [
+      "Outings"
+    ]
+  },
+  {
+    "centre": "118",
+    "report": 1613,
+    "field": "facilities",
+    "status": "Withheld",
+    "sha256": "0f38ffc23a840241d42943bd6b30b5dfba6107df9c54d96b83bfb0b39005cab1",
+    "items": null
+  },
+  {
+    "centre": "121",
+    "report": 1617,
+    "field": "care_types",
+    "status": "Withheld",
+    "sha256": "205f08482b19b851e4309029937728f0dbfdf791de2c9e8c3c783d2f0704f7a7",
+    "items": null
+  },
+  {
+    "centre": "121",
+    "report": 1617,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "205f08482b19b851e4309029937728f0dbfdf791de2c9e8c3c783d2f0704f7a7",
+    "items": [
+      "Multi-bed room",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "121",
+    "report": 1617,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "205f08482b19b851e4309029937728f0dbfdf791de2c9e8c3c783d2f0704f7a7",
+    "items": [
+      "Arts and crafts",
+      "Bingo",
+      "Films and television",
+      "Music and singing",
+      "Religious services and prayer"
+    ]
+  },
+  {
+    "centre": "121",
+    "report": 1617,
+    "field": "facilities",
+    "status": "Withheld",
+    "sha256": "205f08482b19b851e4309029937728f0dbfdf791de2c9e8c3c783d2f0704f7a7",
+    "items": null
+  },
+  {
+    "centre": "342",
+    "report": 1000,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "c8bc00a481bfc68b2806ce3df8ce0184526face2ac3bee0e9628a9386fb64755",
+    "items": [
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "342",
+    "report": 1000,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "c8bc00a481bfc68b2806ce3df8ce0184526face2ac3bee0e9628a9386fb64755",
+    "items": [
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "342",
+    "report": 1000,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "c8bc00a481bfc68b2806ce3df8ce0184526face2ac3bee0e9628a9386fb64755",
+    "items": [
+      "Beauty and nail care",
+      "Bingo",
+      "Board and card games",
+      "Films and television",
+      "Music and singing",
+      "Outings",
+      "Quizzes and word games",
+      "Religious services and prayer"
+    ]
+  },
+  {
+    "centre": "342",
+    "report": 1000,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "c8bc00a481bfc68b2806ce3df8ce0184526face2ac3bee0e9628a9386fb64755",
+    "items": [
+      "Designated smoking area",
+      "Dining room",
+      "Garden",
+      "Lounge/day room"
+    ]
+  },
+  {
+    "centre": "650",
+    "report": 1039,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "91d4ab6918899387cb6dab12dd7ba509c77597418cffa8c806f4976090151082",
+    "items": [
+      "Dementia care",
+      "End-of-life care",
+      "General nursing care",
+      "Long-term residential care",
+      "Palliative care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "650",
+    "report": 1039,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "91d4ab6918899387cb6dab12dd7ba509c77597418cffa8c806f4976090151082",
+    "items": [
+      "Single room"
+    ]
+  },
+  {
+    "centre": "650",
+    "report": 1039,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "91d4ab6918899387cb6dab12dd7ba509c77597418cffa8c806f4976090151082",
+    "items": [
+      "Art therapy",
+      "Arts and crafts",
+      "Films and television",
+      "Occupational therapy",
+      "Outings",
+      "Radio",
+      "Religious services and prayer"
+    ]
+  },
+  {
+    "centre": "650",
+    "report": 1039,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "91d4ab6918899387cb6dab12dd7ba509c77597418cffa8c806f4976090151082",
+    "items": [
+      "Centre-provided bus/car transport",
+      "Conservatory/sun room",
+      "Courtyard",
+      "Dining room",
+      "Garden",
+      "Lounge/day room",
+      "Resident internet/Wi-Fi",
+      "Sensory room"
+    ]
+  },
+  {
+    "centre": "5589",
+    "report": 1024,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "ad9de958059d9ec16ebf0a2ae10352b32a23259be514212552b959590497a6a8",
+    "items": [
+      "Dementia care",
+      "Long-term residential care",
+      "Palliative care",
+      "Physical disability care",
+      "Sensory impairment care",
+      "Short-term care"
+    ]
+  },
+  {
+    "centre": "5589",
+    "report": 1024,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "ad9de958059d9ec16ebf0a2ae10352b32a23259be514212552b959590497a6a8",
+    "items": [
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "5589",
+    "report": 1024,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "ad9de958059d9ec16ebf0a2ae10352b32a23259be514212552b959590497a6a8",
+    "items": [
+      "Exercise classes",
+      "Films and television",
+      "Music and singing",
+      "Physiotherapy",
+      "Radio",
+      "Reading and writing",
+      "Religious services and prayer",
+      "Social gatherings and celebrations"
+    ]
+  },
+  {
+    "centre": "5589",
+    "report": 1024,
+    "field": "facilities",
+    "status": "Withheld",
+    "sha256": "ad9de958059d9ec16ebf0a2ae10352b32a23259be514212552b959590497a6a8",
+    "items": null
+  },
+  {
+    "centre": "141",
+    "report": 1315,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "010a2c0ad7fc9f3e6ea75d9a267d4783a82455d7c4f8bf4a65e5efe743a563d9",
+    "items": [
+      "Acquired brain injury care",
+      "Convalescent care",
+      "Dementia care",
+      "General nursing care",
+      "Intellectual disability care",
+      "Long-term residential care",
+      "Palliative care",
+      "Physical disability care",
+      "Short-term care"
+    ]
+  },
+  {
+    "centre": "141",
+    "report": 1315,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "010a2c0ad7fc9f3e6ea75d9a267d4783a82455d7c4f8bf4a65e5efe743a563d9",
+    "items": [
+      "En-suite facilities",
+      "Single room"
+    ]
+  },
+  {
+    "centre": "141",
+    "report": 1315,
+    "field": "activities",
+    "status": "Complete - no items",
+    "sha256": "010a2c0ad7fc9f3e6ea75d9a267d4783a82455d7c4f8bf4a65e5efe743a563d9",
+    "items": []
+  },
+  {
+    "centre": "141",
+    "report": 1315,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "010a2c0ad7fc9f3e6ea75d9a267d4783a82455d7c4f8bf4a65e5efe743a563d9",
+    "items": [
+      "Chapel/oratory",
+      "Courtyard",
+      "Dining room",
+      "Garden"
+    ]
+  },
+  {
+    "centre": "167",
+    "report": 1346,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "a83a0a78312a0cf321644c0553787895c617680f0c88ea1fc85b11e5b61fcdf9",
+    "items": [
+      "Convalescent care",
+      "Dementia care",
+      "End-of-life care",
+      "Intellectual disability care",
+      "Long-term residential care",
+      "Palliative care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "167",
+    "report": 1346,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "a83a0a78312a0cf321644c0553787895c617680f0c88ea1fc85b11e5b61fcdf9",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "167",
+    "report": 1346,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "a83a0a78312a0cf321644c0553787895c617680f0c88ea1fc85b11e5b61fcdf9",
+    "items": [
+      "Arts and crafts",
+      "Beauty and nail care",
+      "Bingo",
+      "Exercise classes",
+      "Films and television",
+      "Hairdressing",
+      "Radio",
+      "Talks and discussion groups"
+    ]
+  },
+  {
+    "centre": "167",
+    "report": 1346,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "a83a0a78312a0cf321644c0553787895c617680f0c88ea1fc85b11e5b61fcdf9",
+    "items": [
+      "Dining room",
+      "Garden",
+      "Hairdressing/beauty salon",
+      "Lounge/day room",
+      "Passenger lift",
+      "Patio/terrace",
+      "Private visitors/family room"
+    ]
+  },
+  {
+    "centre": "542",
+    "report": 1349,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "76b49309605f1d475b3d409f38efc9146c625a29a3e514e21bcffda5f2ad0a67",
+    "items": [
+      "Dementia care",
+      "General nursing care",
+      "Long-term residential care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "542",
+    "report": 1349,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "76b49309605f1d475b3d409f38efc9146c625a29a3e514e21bcffda5f2ad0a67",
+    "items": [
+      "En-suite facilities",
+      "Single room"
+    ]
+  },
+  {
+    "centre": "542",
+    "report": 1349,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "76b49309605f1d475b3d409f38efc9146c625a29a3e514e21bcffda5f2ad0a67",
+    "items": [
+      "Gardening and flower arranging",
+      "Outings"
+    ]
+  },
+  {
+    "centre": "542",
+    "report": 1349,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "76b49309605f1d475b3d409f38efc9146c625a29a3e514e21bcffda5f2ad0a67",
+    "items": [
+      "Activities room",
+      "Chapel/oratory",
+      "Courtyard",
+      "Dementia-specific unit",
+      "Dining room",
+      "Hairdressing/beauty salon",
+      "Library",
+      "Lounge/day room",
+      "Quiet/relaxation room"
+    ]
+  },
+  {
+    "centre": "148",
+    "report": 1916,
+    "field": "care_types",
+    "status": "Withheld",
+    "sha256": "a994c99e7852292e8b002c5c9e8b4ddda72ea49dbea2a20ece1b27dd70f783ed",
+    "items": null
+  },
+  {
+    "centre": "148",
+    "report": 1916,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "a994c99e7852292e8b002c5c9e8b4ddda72ea49dbea2a20ece1b27dd70f783ed",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "148",
+    "report": 1916,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "a994c99e7852292e8b002c5c9e8b4ddda72ea49dbea2a20ece1b27dd70f783ed",
+    "items": [
+      "Bingo",
+      "Exercise classes",
+      "Films and television",
+      "Outings",
+      "Radio"
+    ]
+  },
+  {
+    "centre": "148",
+    "report": 1916,
+    "field": "facilities",
+    "status": "Withheld",
+    "sha256": "a994c99e7852292e8b002c5c9e8b4ddda72ea49dbea2a20ece1b27dd70f783ed",
+    "items": null
+  },
+  {
+    "centre": "169",
+    "report": 1919,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "6147e7b0e2dedf006e7d1016554d51e078ad5b5ee361bb8f9617e40a9880cdef",
+    "items": [
+      "Convalescent care",
+      "Dementia care",
+      "Mental health care",
+      "Palliative care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "169",
+    "report": 1919,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "6147e7b0e2dedf006e7d1016554d51e078ad5b5ee361bb8f9617e40a9880cdef",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "169",
+    "report": 1919,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "6147e7b0e2dedf006e7d1016554d51e078ad5b5ee361bb8f9617e40a9880cdef",
+    "items": [
+      "Films and television",
+      "Physiotherapy"
+    ]
+  },
+  {
+    "centre": "169",
+    "report": 1919,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "6147e7b0e2dedf006e7d1016554d51e078ad5b5ee361bb8f9617e40a9880cdef",
+    "items": [
+      "Chapel/oratory",
+      "Dining room",
+      "Hairdressing/beauty salon",
+      "Outdoor space, type unspecified",
+      "Resident internet/Wi-Fi"
+    ]
+  },
+  {
+    "centre": "525",
+    "report": 1864,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "479c29b972621c1f96671c69d7fd713b2a56e3bbeba2ffc0937e5a54f0e8d5eb",
+    "items": [
+      "Convalescent care",
+      "Dementia care",
+      "General nursing care",
+      "Long-term residential care",
+      "Palliative care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "525",
+    "report": 1864,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "479c29b972621c1f96671c69d7fd713b2a56e3bbeba2ffc0937e5a54f0e8d5eb",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "525",
+    "report": 1864,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "479c29b972621c1f96671c69d7fd713b2a56e3bbeba2ffc0937e5a54f0e8d5eb",
+    "items": [
+      "Arts and crafts",
+      "Ball and movement games",
+      "Board and card games",
+      "Exercise classes",
+      "Gardening and flower arranging",
+      "Meditation and relaxation",
+      "Music and singing",
+      "Occupational therapy",
+      "Outings",
+      "Physiotherapy",
+      "Reading and writing",
+      "Religious services and prayer",
+      "Sensory activities",
+      "Sonas",
+      "Walking"
+    ]
+  },
+  {
+    "centre": "525",
+    "report": 1864,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "479c29b972621c1f96671c69d7fd713b2a56e3bbeba2ffc0937e5a54f0e8d5eb",
+    "items": [
+      "Conservatory/sun room",
+      "Designated smoking area",
+      "Dining room",
+      "Garden",
+      "Lounge/day room"
+    ]
+  },
+  {
+    "centre": "733",
+    "report": 1869,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "653904ebd952af09b517688e67ad73317074c09ad4b3d1ec5460dcc5833d4063",
+    "items": [
+      "Acquired brain injury care",
+      "Convalescent care",
+      "Dementia care",
+      "Intellectual disability care",
+      "Palliative care",
+      "Physical disability care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "733",
+    "report": 1869,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "653904ebd952af09b517688e67ad73317074c09ad4b3d1ec5460dcc5833d4063",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "733",
+    "report": 1869,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "653904ebd952af09b517688e67ad73317074c09ad4b3d1ec5460dcc5833d4063",
+    "items": [
+      "Physiotherapy",
+      "Social gatherings and celebrations"
+    ]
+  },
+  {
+    "centre": "733",
+    "report": 1869,
+    "field": "facilities",
+    "status": "Complete - no items",
+    "sha256": "653904ebd952af09b517688e67ad73317074c09ad4b3d1ec5460dcc5833d4063",
+    "items": []
+  },
+  {
+    "centre": "653",
+    "report": 1714,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "40245ac08d24758a6d2ff8fe49fe2bf388fa41602a88c6a90309ddd0101a921e",
+    "items": [
+      "Convalescent care",
+      "Dementia care",
+      "Long-term residential care",
+      "Palliative care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "653",
+    "report": 1714,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "40245ac08d24758a6d2ff8fe49fe2bf388fa41602a88c6a90309ddd0101a921e",
+    "items": [
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "653",
+    "report": 1714,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "40245ac08d24758a6d2ff8fe49fe2bf388fa41602a88c6a90309ddd0101a921e",
+    "items": [
+      "Films and television",
+      "Occupational therapy",
+      "Outings",
+      "Physiotherapy",
+      "Radio"
+    ]
+  },
+  {
+    "centre": "653",
+    "report": 1714,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "40245ac08d24758a6d2ff8fe49fe2bf388fa41602a88c6a90309ddd0101a921e",
+    "items": [
+      "Centre-provided bus/car transport",
+      "Chapel/oratory",
+      "Designated smoking area",
+      "Dining room",
+      "Garden",
+      "Lounge/day room",
+      "Private visitors/family room"
+    ]
+  },
+  {
+    "centre": "654",
+    "report": 1717,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "2aa2272edf3fa71a7d3b1974b8d973380ac411c9d5efedb031d81e7181ddd341",
+    "items": [
+      "General nursing care",
+      "Long-term residential care",
+      "Rehabilitation",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "654",
+    "report": 1717,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "2aa2272edf3fa71a7d3b1974b8d973380ac411c9d5efedb031d81e7181ddd341",
+    "items": [
+      "En-suite facilities",
+      "Shared room, occupancy unspecified",
+      "Single room"
+    ]
+  },
+  {
+    "centre": "654",
+    "report": 1717,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "2aa2272edf3fa71a7d3b1974b8d973380ac411c9d5efedb031d81e7181ddd341",
+    "items": [
+      "Arts and crafts",
+      "Ball and movement games",
+      "Bingo",
+      "Films and television",
+      "Knitting and sewing",
+      "Massage",
+      "Music and singing",
+      "Occupational therapy",
+      "Physiotherapy",
+      "Quizzes and word games",
+      "Radio",
+      "Reading and writing",
+      "Religious services and prayer",
+      "Talks and discussion groups"
+    ]
+  },
+  {
+    "centre": "654",
+    "report": 1717,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "2aa2272edf3fa71a7d3b1974b8d973380ac411c9d5efedb031d81e7181ddd341",
+    "items": [
+      "Dining room",
+      "Garden",
+      "Lounge/day room",
+      "Occupational therapy room",
+      "Physiotherapy room"
+    ]
+  },
+  {
+    "centre": "738",
+    "report": 1688,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "e80651e67d607a68fb7c5f82c6596403f6f93d0c74dfcba853cb1f7e9daee196",
+    "items": [
+      "Convalescent care",
+      "Dementia care",
+      "Long-term residential care",
+      "Palliative care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "738",
+    "report": 1688,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "e80651e67d607a68fb7c5f82c6596403f6f93d0c74dfcba853cb1f7e9daee196",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "738",
+    "report": 1688,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "e80651e67d607a68fb7c5f82c6596403f6f93d0c74dfcba853cb1f7e9daee196",
+    "items": [
+      "Occupational therapy"
+    ]
+  },
+  {
+    "centre": "738",
+    "report": 1688,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "e80651e67d607a68fb7c5f82c6596403f6f93d0c74dfcba853cb1f7e9daee196",
+    "items": [
+      "Dining room",
+      "Garden",
+      "Lounge/day room",
+      "Prayer/reflection room",
+      "Private visitors/family room"
+    ]
+  },
+  {
+    "centre": "369",
+    "report": 1806,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "72f80f5e4178cedabc0b1d2a51f7955e8f7f523ad5be865d3df2b780a035acda",
+    "items": [
+      "Convalescent care",
+      "Dementia care",
+      "General nursing care",
+      "Long-term residential care",
+      "Palliative care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "369",
+    "report": 1806,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "72f80f5e4178cedabc0b1d2a51f7955e8f7f523ad5be865d3df2b780a035acda",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "369",
+    "report": 1806,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "72f80f5e4178cedabc0b1d2a51f7955e8f7f523ad5be865d3df2b780a035acda",
+    "items": [
+      "Arts and crafts",
+      "Bingo",
+      "Films and television",
+      "Hairdressing",
+      "Music and singing",
+      "Occupational therapy",
+      "Outings",
+      "Physiotherapy",
+      "Reading and writing",
+      "Religious services and prayer",
+      "Reminiscence activities"
+    ]
+  },
+  {
+    "centre": "369",
+    "report": 1806,
+    "field": "facilities",
+    "status": "Withheld",
+    "sha256": "72f80f5e4178cedabc0b1d2a51f7955e8f7f523ad5be865d3df2b780a035acda",
+    "items": null
+  },
+  {
+    "centre": "660",
+    "report": 1818,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "f9e2f99ce96d437e96941a0e14dffed241bdb3e60c9d73d4d8028969b004468f",
+    "items": [
+      "Dementia care",
+      "Long-term residential care",
+      "Mental health care",
+      "Palliative care"
+    ]
+  },
+  {
+    "centre": "660",
+    "report": 1818,
+    "field": "room_types",
+    "status": "Withheld",
+    "sha256": "f9e2f99ce96d437e96941a0e14dffed241bdb3e60c9d73d4d8028969b004468f",
+    "items": null
+  },
+  {
+    "centre": "660",
+    "report": 1818,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "f9e2f99ce96d437e96941a0e14dffed241bdb3e60c9d73d4d8028969b004468f",
+    "items": [
+      "Drama and performances",
+      "Exercise classes",
+      "Films and television",
+      "Music and singing",
+      "Occupational therapy",
+      "Outings",
+      "Physiotherapy"
+    ]
+  },
+  {
+    "centre": "660",
+    "report": 1818,
+    "field": "facilities",
+    "status": "Withheld",
+    "sha256": "f9e2f99ce96d437e96941a0e14dffed241bdb3e60c9d73d4d8028969b004468f",
+    "items": null
+  },
+  {
+    "centre": "434",
+    "report": 865,
+    "field": "care_types",
+    "status": "Withheld",
+    "sha256": "372de389e43cf203ac880e46d43da5d9c9c7ccd554a94e7f559b38d3ec58eb37",
+    "items": null
+  },
+  {
+    "centre": "434",
+    "report": 865,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "372de389e43cf203ac880e46d43da5d9c9c7ccd554a94e7f559b38d3ec58eb37",
+    "items": [
+      "En-suite facilities",
+      "Single room"
+    ]
+  },
+  {
+    "centre": "434",
+    "report": 865,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "372de389e43cf203ac880e46d43da5d9c9c7ccd554a94e7f559b38d3ec58eb37",
+    "items": [
+      "Board and card games",
+      "Exercise classes",
+      "Films and television",
+      "Physiotherapy",
+      "Radio",
+      "Religious services and prayer"
+    ]
+  },
+  {
+    "centre": "434",
+    "report": 865,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "372de389e43cf203ac880e46d43da5d9c9c7ccd554a94e7f559b38d3ec58eb37",
+    "items": [
+      "Courtyard",
+      "Designated smoking area",
+      "Dining room",
+      "Garden",
+      "Lounge/day room",
+      "Private visitors/family room",
+      "Stairlift"
+    ]
+  },
+  {
+    "centre": "4584",
+    "report": 819,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "61fa0ee80bd7e6fce9a26c66ca60c604fe7f3cd6d6ac03cf3f174c9d976eb517",
+    "items": [
+      "Convalescent care",
+      "Dementia care",
+      "End-of-life care",
+      "General nursing care",
+      "Long-term residential care"
+    ]
+  },
+  {
+    "centre": "4584",
+    "report": 819,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "61fa0ee80bd7e6fce9a26c66ca60c604fe7f3cd6d6ac03cf3f174c9d976eb517",
+    "items": [
+      "En-suite facilities",
+      "Shared bathroom facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "4584",
+    "report": 819,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "61fa0ee80bd7e6fce9a26c66ca60c604fe7f3cd6d6ac03cf3f174c9d976eb517",
+    "items": [
+      "Films and television",
+      "Physiotherapy",
+      "Radio",
+      "Religious services and prayer"
+    ]
+  },
+  {
+    "centre": "4584",
+    "report": 819,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "61fa0ee80bd7e6fce9a26c66ca60c604fe7f3cd6d6ac03cf3f174c9d976eb517",
+    "items": [
+      "Designated smoking area",
+      "Dining room",
+      "Garden",
+      "Lounge/day room",
+      "Outdoor space, type unspecified",
+      "Private visitors/family room",
+      "Resident internet/Wi-Fi"
+    ]
+  },
+  {
+    "centre": "5519",
+    "report": 839,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "8dff5da081835e0aad76f7b69628c8a7401c042de902a9e273b1235d0d6ea926",
+    "items": [
+      "Convalescent care",
+      "General nursing care",
+      "Long-term residential care",
+      "Palliative care",
+      "Respite care",
+      "Short-term care"
+    ]
+  },
+  {
+    "centre": "5519",
+    "report": 839,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "8dff5da081835e0aad76f7b69628c8a7401c042de902a9e273b1235d0d6ea926",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "5519",
+    "report": 839,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "8dff5da081835e0aad76f7b69628c8a7401c042de902a9e273b1235d0d6ea926",
+    "items": [
+      "Arts and crafts",
+      "Ball and movement games",
+      "Exercise classes",
+      "Films and television",
+      "Hairdressing",
+      "Music and singing",
+      "Reading and writing"
+    ]
+  },
+  {
+    "centre": "5519",
+    "report": 839,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "8dff5da081835e0aad76f7b69628c8a7401c042de902a9e273b1235d0d6ea926",
+    "items": [
+      "Conservatory/sun room",
+      "Designated smoking area",
+      "Dining room",
+      "Garden",
+      "Hairdressing/beauty salon",
+      "Lounge/day room"
+    ]
+  },
+  {
+    "centre": "5573",
+    "report": 2002,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "50703c37506df27ca769da822e0a0b5e3c2561a00919dd6eb8cbc26259823c6c",
+    "items": [
+      "Convalescent care",
+      "Dementia care",
+      "General nursing care",
+      "Long-term residential care",
+      "Mental health care",
+      "Palliative care",
+      "Physical disability care",
+      "Respite care",
+      "Short-term care"
+    ]
+  },
+  {
+    "centre": "5573",
+    "report": 2002,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "50703c37506df27ca769da822e0a0b5e3c2561a00919dd6eb8cbc26259823c6c",
+    "items": [
+      "En-suite facilities",
+      "Multi-bed room",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "5573",
+    "report": 2002,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "50703c37506df27ca769da822e0a0b5e3c2561a00919dd6eb8cbc26259823c6c",
+    "items": [
+      "Arts and crafts",
+      "Bingo",
+      "Exercise classes",
+      "Films and television",
+      "Gardening and flower arranging",
+      "Music and singing",
+      "Occupational therapy",
+      "Outings",
+      "Physiotherapy",
+      "Radio",
+      "Religious services and prayer",
+      "Social gatherings and celebrations",
+      "Walking"
+    ]
+  },
+  {
+    "centre": "5573",
+    "report": 2002,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "50703c37506df27ca769da822e0a0b5e3c2561a00919dd6eb8cbc26259823c6c",
+    "items": [
+      "Courtyard",
+      "Designated smoking area",
+      "Dining room",
+      "Garden",
+      "Lounge/day room",
+      "Private visitors/family room",
+      "Resident internet/Wi-Fi"
+    ]
+  },
+  {
+    "centre": "231",
+    "report": 1646,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "8db59aa1d3b4ab326a1af67d595883912e0bcca2c658f09470e0c305007fa99d",
+    "items": [
+      "Convalescent care",
+      "General nursing care",
+      "Long-term residential care",
+      "Palliative care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "231",
+    "report": 1646,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "8db59aa1d3b4ab326a1af67d595883912e0bcca2c658f09470e0c305007fa99d",
+    "items": [
+      "En-suite facilities",
+      "Single room"
+    ]
+  },
+  {
+    "centre": "231",
+    "report": 1646,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "8db59aa1d3b4ab326a1af67d595883912e0bcca2c658f09470e0c305007fa99d",
+    "items": [
+      "Bingo",
+      "Exercise classes",
+      "Outings",
+      "Physiotherapy"
+    ]
+  },
+  {
+    "centre": "231",
+    "report": 1646,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "8db59aa1d3b4ab326a1af67d595883912e0bcca2c658f09470e0c305007fa99d",
+    "items": [
+      "Café/coffee dock",
+      "Conservatory/sun room",
+      "Dining room",
+      "Garden",
+      "Lounge/day room",
+      "Passenger lift",
+      "Prayer/reflection room"
+    ]
+  },
+  {
+    "centre": "687",
+    "report": 1672,
+    "field": "care_types",
+    "status": "Withheld",
+    "sha256": "82858d09e2cf17072dd961676c2eaefbd11432616760f34c8ef2854f16774175",
+    "items": null
+  },
+  {
+    "centre": "687",
+    "report": 1672,
+    "field": "room_types",
+    "status": "Withheld",
+    "sha256": "82858d09e2cf17072dd961676c2eaefbd11432616760f34c8ef2854f16774175",
+    "items": null
+  },
+  {
+    "centre": "687",
+    "report": 1672,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "82858d09e2cf17072dd961676c2eaefbd11432616760f34c8ef2854f16774175",
+    "items": [
+      "Arts and crafts",
+      "Films and television",
+      "Outings",
+      "Radio",
+      "Religious services and prayer"
+    ]
+  },
+  {
+    "centre": "687",
+    "report": 1672,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "82858d09e2cf17072dd961676c2eaefbd11432616760f34c8ef2854f16774175",
+    "items": [
+      "Chapel/oratory",
+      "Courtyard",
+      "Dining room",
+      "Garden",
+      "Lounge/day room",
+      "Private visitors/family room",
+      "Resident internet/Wi-Fi"
+    ]
+  },
+  {
+    "centre": "7792",
+    "report": 1686,
+    "field": "care_types",
+    "status": "Withheld",
+    "sha256": "8300cba98c78da7de6f00fa93335d9d03fc19828856582822e1130a68f6d7841",
+    "items": null
+  },
+  {
+    "centre": "7792",
+    "report": 1686,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "8300cba98c78da7de6f00fa93335d9d03fc19828856582822e1130a68f6d7841",
+    "items": [
+      "En-suite facilities",
+      "Single room"
+    ]
+  },
+  {
+    "centre": "7792",
+    "report": 1686,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "8300cba98c78da7de6f00fa93335d9d03fc19828856582822e1130a68f6d7841",
+    "items": [
+      "Ball and movement games",
+      "Bingo",
+      "Exercise classes",
+      "Films and television",
+      "Hairdressing",
+      "Physiotherapy",
+      "Radio",
+      "Religious services and prayer"
+    ]
+  },
+  {
+    "centre": "7792",
+    "report": 1686,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "8300cba98c78da7de6f00fa93335d9d03fc19828856582822e1130a68f6d7841",
+    "items": [
+      "Activities room",
+      "Café/coffee dock",
+      "Courtyard",
+      "Dining room",
+      "Garden",
+      "Hairdressing/beauty salon",
+      "Lounge/day room",
+      "Passenger lift",
+      "Prayer/reflection room",
+      "Private visitors/family room",
+      "Quiet/relaxation room",
+      "Resident internet/Wi-Fi"
+    ]
+  },
+  {
+    "centre": "68",
+    "report": 1737,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "a79fddcef814ff318a4f0b5199a342a06ee4908703dae6300edcd3c94f0c95f3",
+    "items": [
+      "Convalescent care",
+      "Dementia care",
+      "Long-term residential care",
+      "Palliative care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "68",
+    "report": 1737,
+    "field": "room_types",
+    "status": "Withheld",
+    "sha256": "a79fddcef814ff318a4f0b5199a342a06ee4908703dae6300edcd3c94f0c95f3",
+    "items": null
+  },
+  {
+    "centre": "68",
+    "report": 1737,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "a79fddcef814ff318a4f0b5199a342a06ee4908703dae6300edcd3c94f0c95f3",
+    "items": [
+      "Occupational therapy",
+      "Outings"
+    ]
+  },
+  {
+    "centre": "68",
+    "report": 1737,
+    "field": "facilities",
+    "status": "Withheld",
+    "sha256": "a79fddcef814ff318a4f0b5199a342a06ee4908703dae6300edcd3c94f0c95f3",
+    "items": null
+  },
+  {
+    "centre": "84",
+    "report": 1745,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "bc79f2df6af51903e6957731bf90fa97bb911b9e236f6453d63af199723e21a3",
+    "items": [
+      "Acquired brain injury care",
+      "Convalescent care",
+      "Dementia care",
+      "Intellectual disability care",
+      "Long-term residential care",
+      "Palliative care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "84",
+    "report": 1745,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "bc79f2df6af51903e6957731bf90fa97bb911b9e236f6453d63af199723e21a3",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "84",
+    "report": 1745,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "bc79f2df6af51903e6957731bf90fa97bb911b9e236f6453d63af199723e21a3",
+    "items": [
+      "Hairdressing",
+      "Outings",
+      "Religious services and prayer"
+    ]
+  },
+  {
+    "centre": "84",
+    "report": 1745,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "bc79f2df6af51903e6957731bf90fa97bb911b9e236f6453d63af199723e21a3",
+    "items": [
+      "Centre-provided bus/car transport",
+      "Dining room",
+      "Hairdressing/beauty salon"
+    ]
+  },
+  {
+    "centre": "5422",
+    "report": 1752,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "9eea48f26f1dc18a69e7b96ef23e4b0e3cfe816bdc197b84842467f12ec23b9f",
+    "items": [
+      "Convalescent care",
+      "Dementia care",
+      "End-of-life care",
+      "General nursing care",
+      "Long-term residential care",
+      "Mental health care",
+      "Palliative care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "5422",
+    "report": 1752,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "9eea48f26f1dc18a69e7b96ef23e4b0e3cfe816bdc197b84842467f12ec23b9f",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "5422",
+    "report": 1752,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "9eea48f26f1dc18a69e7b96ef23e4b0e3cfe816bdc197b84842467f12ec23b9f",
+    "items": [
+      "Arts and crafts",
+      "Ball and movement games",
+      "Films and television",
+      "Gardening and flower arranging",
+      "Hairdressing",
+      "Outings",
+      "Radio",
+      "Reading and writing",
+      "Religious services and prayer",
+      "Social gatherings and celebrations",
+      "Walking"
+    ]
+  },
+  {
+    "centre": "5422",
+    "report": 1752,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "9eea48f26f1dc18a69e7b96ef23e4b0e3cfe816bdc197b84842467f12ec23b9f",
+    "items": [
+      "Chapel/oratory",
+      "Courtyard",
+      "Dining room",
+      "Garden",
+      "Lounge/day room",
+      "Passenger lift",
+      "Resident internet/Wi-Fi"
+    ]
+  },
+  {
+    "centre": "240",
+    "report": 1993,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "83887f6c19c75d76747037f35d45133c371950cfb7eaf0a263521bef45336896",
+    "items": [
+      "Acquired brain injury care",
+      "General nursing care",
+      "Long-term residential care",
+      "Palliative care",
+      "Rehabilitation"
+    ]
+  },
+  {
+    "centre": "240",
+    "report": 1993,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "83887f6c19c75d76747037f35d45133c371950cfb7eaf0a263521bef45336896",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "240",
+    "report": 1993,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "83887f6c19c75d76747037f35d45133c371950cfb7eaf0a263521bef45336896",
+    "items": [
+      "Outings",
+      "Physiotherapy",
+      "Reading and writing"
+    ]
+  },
+  {
+    "centre": "240",
+    "report": 1993,
+    "field": "facilities",
+    "status": "Withheld",
+    "sha256": "83887f6c19c75d76747037f35d45133c371950cfb7eaf0a263521bef45336896",
+    "items": null
+  },
+  {
+    "centre": "243",
+    "report": 1455,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "0e8b517c3a001e3320002b68654ce45a1b9a06d8f8c577aa07fb56c91af625da",
+    "items": [
+      "Acquired brain injury care",
+      "Convalescent care",
+      "Dementia care",
+      "General nursing care",
+      "Intellectual disability care",
+      "Long-term residential care",
+      "Palliative care",
+      "Physical disability care",
+      "Respite care",
+      "Sensory impairment care"
+    ]
+  },
+  {
+    "centre": "243",
+    "report": 1455,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "0e8b517c3a001e3320002b68654ce45a1b9a06d8f8c577aa07fb56c91af625da",
+    "items": [
+      "En-suite facilities",
+      "Single room"
+    ]
+  },
+  {
+    "centre": "243",
+    "report": 1455,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "0e8b517c3a001e3320002b68654ce45a1b9a06d8f8c577aa07fb56c91af625da",
+    "items": [
+      "Board and card games",
+      "Films and television",
+      "Hairdressing",
+      "Knitting and sewing",
+      "Meditation and relaxation",
+      "Music and singing",
+      "Physiotherapy",
+      "Radio",
+      "Religious services and prayer",
+      "Social gatherings and celebrations"
+    ]
+  },
+  {
+    "centre": "243",
+    "report": 1455,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "0e8b517c3a001e3320002b68654ce45a1b9a06d8f8c577aa07fb56c91af625da",
+    "items": [
+      "Chapel/oratory",
+      "Conservatory/sun room",
+      "Designated smoking area",
+      "Dining room",
+      "Garden",
+      "Hairdressing/beauty salon",
+      "Lounge/day room",
+      "Patio/terrace",
+      "Resident internet/Wi-Fi"
+    ]
+  },
+  {
+    "centre": "251",
+    "report": 1462,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "8685af383ac51d4c97ffec6b1e39e1ab9727ea80ae3f1e826ae343e82ce05ced",
+    "items": [
+      "Convalescent care",
+      "General nursing care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "251",
+    "report": 1462,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "8685af383ac51d4c97ffec6b1e39e1ab9727ea80ae3f1e826ae343e82ce05ced",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "251",
+    "report": 1462,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "8685af383ac51d4c97ffec6b1e39e1ab9727ea80ae3f1e826ae343e82ce05ced",
+    "items": [
+      "Arts and crafts",
+      "Beauty and nail care",
+      "Exercise classes",
+      "Films and television",
+      "Music and singing",
+      "Outings",
+      "Radio",
+      "Reading and writing",
+      "Reminiscence activities"
+    ]
+  },
+  {
+    "centre": "251",
+    "report": 1462,
+    "field": "facilities",
+    "status": "Withheld",
+    "sha256": "8685af383ac51d4c97ffec6b1e39e1ab9727ea80ae3f1e826ae343e82ce05ced",
+    "items": null
+  },
+  {
+    "centre": "10",
+    "report": 1368,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "8ea63613514e97d3f2842fbbb6d2737d785dbb1ec65365b3e8da789f5ec58ad2",
+    "items": [
+      "Convalescent care",
+      "Respite care"
+    ]
+  },
+  {
+    "centre": "10",
+    "report": 1368,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "8ea63613514e97d3f2842fbbb6d2737d785dbb1ec65365b3e8da789f5ec58ad2",
+    "items": [
+      "En-suite facilities",
+      "Multi-bed room",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "10",
+    "report": 1368,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "8ea63613514e97d3f2842fbbb6d2737d785dbb1ec65365b3e8da789f5ec58ad2",
+    "items": [
+      "Arts and crafts",
+      "Bingo",
+      "Board and card games",
+      "Exercise classes",
+      "Films and television",
+      "Knitting and sewing",
+      "Music and singing",
+      "Physiotherapy",
+      "Radio",
+      "Religious services and prayer"
+    ]
+  },
+  {
+    "centre": "10",
+    "report": 1368,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "8ea63613514e97d3f2842fbbb6d2737d785dbb1ec65365b3e8da789f5ec58ad2",
+    "items": [
+      "Conservatory/sun room",
+      "Courtyard",
+      "Dining room",
+      "Lounge/day room",
+      "Passenger lift"
+    ]
+  },
+  {
+    "centre": "16",
+    "report": 1396,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "d5c4b06eb388b446fc9d0f6f79e89556fd41626ea2cdbed4c691c8e1e73ff8a3",
+    "items": [
+      "General nursing care"
+    ]
+  },
+  {
+    "centre": "16",
+    "report": 1396,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "d5c4b06eb388b446fc9d0f6f79e89556fd41626ea2cdbed4c691c8e1e73ff8a3",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "16",
+    "report": 1396,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "d5c4b06eb388b446fc9d0f6f79e89556fd41626ea2cdbed4c691c8e1e73ff8a3",
+    "items": [
+      "Arts and crafts",
+      "Bingo",
+      "Exercise classes",
+      "Films and television",
+      "Hairdressing",
+      "Knitting and sewing",
+      "Music and singing",
+      "Physiotherapy",
+      "Reading and writing"
+    ]
+  },
+  {
+    "centre": "16",
+    "report": 1396,
+    "field": "facilities",
+    "status": "Withheld",
+    "sha256": "d5c4b06eb388b446fc9d0f6f79e89556fd41626ea2cdbed4c691c8e1e73ff8a3",
+    "items": null
+  },
+  {
+    "centre": "31",
+    "report": 1386,
+    "field": "care_types",
+    "status": "Complete",
+    "sha256": "8613ac06da0abea25e02fc8f599ec781751a4778bc49d1e9cd8b4e2ad01e133a",
+    "items": [
+      "Dementia care",
+      "End-of-life care",
+      "General nursing care",
+      "Long-term residential care",
+      "Neurological care",
+      "Physical disability care",
+      "Sensory impairment care",
+      "Short-term care"
+    ]
+  },
+  {
+    "centre": "31",
+    "report": 1386,
+    "field": "room_types",
+    "status": "Complete",
+    "sha256": "8613ac06da0abea25e02fc8f599ec781751a4778bc49d1e9cd8b4e2ad01e133a",
+    "items": [
+      "En-suite facilities",
+      "Single room",
+      "Twin/double room"
+    ]
+  },
+  {
+    "centre": "31",
+    "report": 1386,
+    "field": "activities",
+    "status": "Complete",
+    "sha256": "8613ac06da0abea25e02fc8f599ec781751a4778bc49d1e9cd8b4e2ad01e133a",
+    "items": [
+      "Ball and movement games",
+      "Bingo",
+      "Board and card games",
+      "Exercise classes",
+      "Films and television",
+      "Gardening and flower arranging",
+      "Music and singing",
+      "Physiotherapy",
+      "Radio",
+      "Reading and writing",
+      "Religious services and prayer",
+      "Reminiscence activities",
+      "Social gatherings and celebrations",
+      "Walking"
+    ]
+  },
+  {
+    "centre": "31",
+    "report": 1386,
+    "field": "facilities",
+    "status": "Complete",
+    "sha256": "8613ac06da0abea25e02fc8f599ec781751a4778bc49d1e9cd8b4e2ad01e133a",
+    "items": [
+      "Conservatory/sun room",
+      "Dining room",
+      "Garden",
+      "Lounge/day room"
+    ]
+  }
+]
