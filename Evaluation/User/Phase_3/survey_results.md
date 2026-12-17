@@ -92,12 +92,13 @@ By age group, as context only (age is not a pass condition in the restated crite
 
 ### Original H2 wording
 
-The User Evaluation Report's H2 also required participants aged 65 and over, phone users, and Easier to Read participants agreeing at least as often as standard design. Those conditions are not part of the restated criterion above and do not pass on this sample:
+The User Evaluation Report's H2 also required participants aged 65 and over, phone users, and Easier to Read participants agreeing at least as often as standard design. Those conditions are not part of the restated criterion above. The 65+ condition does not pass and the phone condition cannot be tested; the Easier to Read comparison points the expected way but rests on four people.
 
 - **Aged 65 and over:** 0 of 2 participants aged 65-74 averaged 4 or above (3.64 and 3.91). No participant was aged 75 or over.
 - **Phone users:** cannot be tested; all 14 used a computer or laptop.
-- **Easier to Read:** 8 of 10 who turned it on averaged 4 or above (mean of participant averages 4.36) against 2 of 4 who did not (4.05). The direction matches the expected comparison, but the comparison group has four people. Q4 records only whether the setting was turned on, not whether it was used.
-- **Statement count:** the report says "five accessibility statements (Q6, Q9, Q10, 12)" while naming four questions. Those four questions hold 11 statements, the count used here.
+- **Easier to Read:** 8 of 10 who turned it on averaged 4 or above (mean of participant averages 4.36) against 2 of 4 who did not (4.05). Q4 records only whether the setting was turned on, not whether it was used.
+
+Separately, the report's wording says "five accessibility statements (Q6, Q9, Q10, 12)" while naming four questions. Those four questions hold 11 statements, the count used here.
 
 ## H3 Worth using: supported
 
@@ -125,6 +126,6 @@ Nine of the 14 respondents left at least one comment. Several answers were "n/a"
 - **Small, skewed sample.** The 14 responses were recruited mostly through the team's network, not a probability sample. Eight of 14 were under 30, 10 of 14 turned on Easier to Read, and all 14 used a computer or laptop. One response is about 7 percentage points, so percentages are indicative only.
 - **Older and mobile users are missing.** Only two participants were aged 65-74, and neither averaged 4 or above on accessibility. No one was aged 75 or over and no one used a phone.
 - **H1's failure is indeterminate.** The survey did not ask whether respondents met an error; 11 of 14 answered Neutral to both error statements. Heuristic 9 cannot distinguish "no error to judge" from poor error handling.
-- **H2 depends on the restated criterion.** The 65+ condition fails on this sample and the phone condition has no data, as set out under H2.
+- **H2 depends on the restated criterion.** The 65+ condition fails on this sample, the phone condition has no data, and the Easier to Read comparison rests on four people, as set out under H2.
 - **Self-reported across several site releases.** Answers record impressions, not observed task success. Responses came between 16 November and 3 December, across six site releases (`phase2-evaluation-1`, `-2`, `-3`, `-4`, `-5` and `-8`), so they refer to slightly different versions of the site.
 - **All 14 responses were kept.** One respondent described their role as "testing the website", and one form took about 55 minutes, which suggests it was left open.
