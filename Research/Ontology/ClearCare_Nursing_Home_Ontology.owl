@@ -1,0 +1,1198 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rdf:RDF xmlns:cc="https://example.org/clearcare/ontology#" xmlns:owl="http://www.w3.org/2002/07/owl#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#">
+  <owl:Ontology rdf:about="https://example.org/clearcare/ontology">
+    <rdfs:label xml:lang="en">ClearCare nursing-home discovery ontology</rdfs:label>
+    <rdfs:comment xml:lang="en">Research model for nursing-home discovery in Ireland. In the Individuals view, open Aclare House Nursing Home. Follow “has register entry” for its recorded county and capacity, or “has inspection”, “has inspection report” and “records finding” for the January findings and their evidence. The register and inspection examples describe different dates. The example contains selected observations only. Missing findings leave provision unknown.</rdfs:comment>
+    <owl:versionInfo>1.1 (2026-11-27)</owl:versionInfo>
+    <owl:versionIRI rdf:resource="https://example.org/clearcare/ontology/1.1" />
+    <rdfs:comment xml:lang="en">The 93 category labels follow the ClearCare amenities-v2 schema and checklist gold-v2-2026-11-02. Category membership describes the vocabulary. Evidence from a specific report is required to associate an offering with a home. The namespace identifies this standalone research model.</rdfs:comment>
+    <cc:exampleQuery>PREFIX cc: &lt;https://example.org/clearcare/ontology#&gt;
+PREFIX rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt;
+SELECT ?home ?date ?facility ?page ?quote WHERE {
+  ?finding cc:classifiesProvisionAs ?category ; cc:reportedIn ?report ; cc:supportedBy ?passage .
+  ?category a cc:Facility ; rdfs:label ?facility .
+  ?passage cc:passageIn ?report ; cc:pageStart ?page ; cc:quote ?quote .
+  ?report cc:documentsInspection ?inspection .
+  ?inspection cc:inspectsHome ?centre ; cc:inspectionDate ?date .
+  ?centre rdfs:label ?home .
+}</cc:exampleQuery>
+    <owl:priorVersion rdf:resource="https://example.org/clearcare/ontology/1.0" />
+  </owl:Ontology>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#NursingHome">
+    <rdfs:label xml:lang="en">Nursing home</rdfs:label>
+    <rdfs:comment xml:lang="en">A designated centre for older people identified by a HIQA centre ID.</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#SourceDocument">
+    <rdfs:label xml:lang="en">Source document</rdfs:label>
+    <rdfs:comment xml:lang="en">A source used to establish a dated record.</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#RegisterSnapshot">
+    <rdfs:label xml:lang="en">Register snapshot</rdfs:label>
+    <rdfs:comment xml:lang="en">A downloaded version of the HIQA register of designated centres for older people.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://example.org/clearcare/ontology#SourceDocument" />
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#RegisterEntry">
+    <rdfs:label xml:lang="en">Register entry</rdfs:label>
+    <rdfs:comment xml:lang="en">The details recorded for one centre in one register snapshot.</rdfs:comment>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://example.org/clearcare/ontology#entryForHome" />
+        <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://example.org/clearcare/ontology#fromSnapshot" />
+        <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#Place">
+    <rdfs:label xml:lang="en">Place</rdfs:label>
+    <rdfs:comment xml:lang="en">A geographic location used to identify where a home is situated.</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#County">
+    <rdfs:label xml:lang="en">County</rdfs:label>
+    <rdfs:comment xml:lang="en">An Irish county used for geographic search.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://example.org/clearcare/ontology#Place" />
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#Provider">
+    <rdfs:label xml:lang="en">Registered provider</rdfs:label>
+    <rdfs:comment xml:lang="en">The provider identified for a centre in a register entry.</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#Inspection">
+    <rdfs:label xml:lang="en">Inspection</rdfs:label>
+    <rdfs:comment xml:lang="en">A HIQA inspection of a designated centre.</rdfs:comment>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://example.org/clearcare/ontology#inspectsHome" />
+        <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#InspectionReport">
+    <rdfs:label xml:lang="en">Inspection report</rdfs:label>
+    <rdfs:comment xml:lang="en">The source document reporting the inspection and its findings.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://example.org/clearcare/ontology#SourceDocument" />
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://example.org/clearcare/ontology#documentsInspection" />
+        <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#ReportFinding">
+    <rdfs:label xml:lang="en">Report finding</rdfs:label>
+    <rdfs:comment xml:lang="en">An observation or judgment tied to a particular inspection report.</rdfs:comment>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://example.org/clearcare/ontology#reportedIn" />
+        <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#AmenityFinding">
+    <rdfs:label xml:lang="en">Reported care or amenity</rdfs:label>
+    <rdfs:comment xml:lang="en">A finding linking a category of provision to supporting text in an inspection report.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://example.org/clearcare/ontology#ReportFinding" />
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://example.org/clearcare/ontology#classifiesProvisionAs" />
+        <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://example.org/clearcare/ontology#supportedBy" />
+        <owl:minCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minCardinality>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+    <owl:disjointWith rdf:resource="https://example.org/clearcare/ontology#ComplianceFinding" />
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#ComplianceFinding">
+    <rdfs:label xml:lang="en">Regulation judgment</rdfs:label>
+    <rdfs:comment xml:lang="en">The judgment recorded for one regulation assessed in a particular report.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://example.org/clearcare/ontology#ReportFinding" />
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://example.org/clearcare/ontology#assessesRegulation" />
+        <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://example.org/clearcare/ontology#hasJudgment" />
+        <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#Regulation">
+    <rdfs:label xml:lang="en">Regulation</rdfs:label>
+    <rdfs:comment xml:lang="en">A regulatory provision identified in the inspection report.</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#JudgmentCategory">
+    <rdfs:label xml:lang="en">Judgment category</rdfs:label>
+    <rdfs:comment xml:lang="en">A named outcome recorded for an assessed regulation.</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#EvidencePassage">
+    <rdfs:label xml:lang="en">Evidence passage</rdfs:label>
+    <rdfs:comment xml:lang="en">A continuous passage of source text with its PDF page range. Pages are numbered from one, including the cover.</rdfs:comment>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://example.org/clearcare/ontology#passageIn" />
+        <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#ProvisionCategory">
+    <rdfs:label xml:lang="en">Provision category</rdfs:label>
+    <rdfs:comment xml:lang="en">A term from the ClearCare V2 checklist for reported care or amenities.</rdfs:comment>
+    <owl:equivalentClass>
+      <owl:Class>
+        <owl:unionOf rdf:parseType="Collection">
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#RoomType" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility" />
+        </owl:unionOf>
+      </owl:Class>
+    </owl:equivalentClass>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#CareType">
+    <rdfs:label xml:lang="en">Care type</rdfs:label>
+    <rdfs:comment xml:lang="en">ClearCare V2 checklist categories for types of care.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://example.org/clearcare/ontology#ProvisionCategory" />
+    <owl:equivalentClass>
+      <owl:Class>
+        <owl:oneOf rdf:parseType="Collection">
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_General_nursing_care" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Long_term_residential_care" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Short_term_care" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Respite_care" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Convalescent_care" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Transitional_care" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Step_down_care" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Rehabilitation" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Day_care" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Dementia_care" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Palliative_care" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_End_of_life_care" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Acquired_brain_injury_care" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Physical_disability_care" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Sensory_impairment_care" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Neurological_care" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Intellectual_disability_care" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Mental_health_care" />
+        </owl:oneOf>
+      </owl:Class>
+    </owl:equivalentClass>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#RoomType">
+    <rdfs:label xml:lang="en">Room type</rdfs:label>
+    <rdfs:comment xml:lang="en">ClearCare V2 checklist categories for bedroom occupancy and bathroom arrangements.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://example.org/clearcare/ontology#ProvisionCategory" />
+    <owl:equivalentClass>
+      <owl:Class>
+        <owl:oneOf rdf:parseType="Collection">
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#RoomType_Single_room" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#RoomType_Twin_double_room" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#RoomType_Multi_bed_room" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#RoomType_Shared_room_occupancy_unspecified" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#RoomType_En_suite_facilities" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#RoomType_Shared_bathroom_facilities" />
+        </owl:oneOf>
+      </owl:Class>
+    </owl:equivalentClass>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#Activity">
+    <rdfs:label xml:lang="en">Activity or service</rdfs:label>
+    <rdfs:comment xml:lang="en">ClearCare V2 checklist categories for resident activities and services.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://example.org/clearcare/ontology#ProvisionCategory" />
+    <owl:equivalentClass>
+      <owl:Class>
+        <owl:oneOf rdf:parseType="Collection">
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Music_and_singing" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Dancing" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Drama_and_performances" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Arts_and_crafts" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Knitting_and_sewing" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Cooking_and_baking" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Gardening_and_flower_arranging" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Bingo" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Quizzes_and_word_games" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Board_and_card_games" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Ball_and_movement_games" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Reading_and_writing" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Talks_and_discussion_groups" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Exercise_classes" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Walking" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Outings" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Social_gatherings_and_celebrations" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Mens_groups" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Films_and_television" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Radio" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Reminiscence_activities" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Sensory_activities" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Cognitive_stimulation_therapy" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Sonas" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Physiotherapy" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Occupational_therapy" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Music_therapy" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Art_therapy" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Pet_therapy" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Aromatherapy" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Meditation_and_relaxation" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Hairdressing" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Beauty_and_nail_care" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Massage" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Religious_services_and_prayer" />
+        </owl:oneOf>
+      </owl:Class>
+    </owl:equivalentClass>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#Facility">
+    <rdfs:label xml:lang="en">Facility</rdfs:label>
+    <rdfs:comment xml:lang="en">ClearCare V2 checklist categories for resident facilities.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://example.org/clearcare/ontology#ProvisionCategory" />
+    <owl:equivalentClass>
+      <owl:Class>
+        <owl:oneOf rdf:parseType="Collection">
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Garden" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Courtyard" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Patio_terrace" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Balcony" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Outdoor_space_type_unspecified" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Lounge_day_room" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Dining_room" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Activities_room" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Private_visitors_family_room" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Conservatory_sun_room" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Quiet_relaxation_room" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Chapel_oratory" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Prayer_reflection_room" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Library" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Cinema_room" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Games_room" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Sensory_room" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Gym" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Cafe_coffee_dock" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Shop" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Hairdressing_beauty_salon" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Designated_smoking_area" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Physiotherapy_room" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Occupational_therapy_room" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Hydrotherapy_pool_bathroom" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Resident_internet_Wi_Fi" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Visitor_parking" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Passenger_lift" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Stairlift" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Dementia_specific_unit" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Mental_health_specific_unit" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Acquired_brain_injury_unit" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Convalescence_unit" />
+          <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Centre_provided_bus_car_transport" />
+        </owl:oneOf>
+      </owl:Class>
+    </owl:equivalentClass>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#PriceList">
+    <rdfs:label xml:lang="en">Published contract price list</rdfs:label>
+    <rdfs:comment xml:lang="en">A dated Nursing Homes Support Scheme price list.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://example.org/clearcare/ontology#SourceDocument" />
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#ContractPrice">
+    <rdfs:label xml:lang="en">Published weekly contract price</rdfs:label>
+    <rdfs:comment xml:lang="en">A price in euros per resident per week for a centre in a particular published list. A resident contribution is a separate concept.</rdfs:comment>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://example.org/clearcare/ontology#priceForHome" />
+        <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://example.org/clearcare/ontology#inPriceList" />
+        <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/clearcare/ontology#CompliancePlanItem">
+    <rdfs:label xml:lang="en">Compliance plan item</rdfs:label>
+    <rdfs:comment xml:lang="en">A report entry describing required action in response to a regulatory finding. Planned provision does not establish an existing amenity.</rdfs:comment>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://example.org/clearcare/ontology#entryForHome">
+    <rdfs:label xml:lang="en">entry for home</rdfs:label>
+    <rdfs:comment xml:lang="en">Identifies the centre described in a register entry.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#RegisterEntry" />
+    <rdfs:range rdf:resource="https://example.org/clearcare/ontology#NursingHome" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/clearcare/ontology#fromSnapshot">
+    <rdfs:label xml:lang="en">from register snapshot</rdfs:label>
+    <rdfs:comment xml:lang="en">Identifies the version of the register containing the entry.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#RegisterEntry" />
+    <rdfs:range rdf:resource="https://example.org/clearcare/ontology#RegisterSnapshot" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/clearcare/ontology#recordsCounty">
+    <rdfs:label xml:lang="en">records county</rdfs:label>
+    <rdfs:comment xml:lang="en">County recorded for the centre in this entry.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#RegisterEntry" />
+    <rdfs:range rdf:resource="https://example.org/clearcare/ontology#County" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/clearcare/ontology#recordsProvider">
+    <rdfs:label xml:lang="en">records provider</rdfs:label>
+    <rdfs:comment xml:lang="en">Provider named in this register entry.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#RegisterEntry" />
+    <rdfs:range rdf:resource="https://example.org/clearcare/ontology#Provider" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/clearcare/ontology#inspectsHome">
+    <rdfs:label xml:lang="en">inspects home</rdfs:label>
+    <rdfs:comment xml:lang="en">Identifies the centre visited.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#Inspection" />
+    <rdfs:range rdf:resource="https://example.org/clearcare/ontology#NursingHome" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/clearcare/ontology#documentsInspection">
+    <rdfs:label xml:lang="en">documents inspection</rdfs:label>
+    <rdfs:comment xml:lang="en">Relates the published report to the inspection event.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#InspectionReport" />
+    <rdfs:range rdf:resource="https://example.org/clearcare/ontology#Inspection" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/clearcare/ontology#reportedIn">
+    <rdfs:label xml:lang="en">reported in</rdfs:label>
+    <rdfs:comment xml:lang="en">Identifies the report from which a finding is taken.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#ReportFinding" />
+    <rdfs:range rdf:resource="https://example.org/clearcare/ontology#InspectionReport" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/clearcare/ontology#classifiesProvisionAs">
+    <rdfs:label xml:lang="en">classifies provision as</rdfs:label>
+    <rdfs:comment xml:lang="en">Assigns the finding an approved checklist term.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#AmenityFinding" />
+    <rdfs:range rdf:resource="https://example.org/clearcare/ontology#ProvisionCategory" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/clearcare/ontology#supportedBy">
+    <rdfs:label xml:lang="en">supported by passage</rdfs:label>
+    <rdfs:comment xml:lang="en">Identifies the passage supporting the finding.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#ReportFinding" />
+    <rdfs:range rdf:resource="https://example.org/clearcare/ontology#EvidencePassage" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/clearcare/ontology#passageIn">
+    <rdfs:label xml:lang="en">passage in report</rdfs:label>
+    <rdfs:comment xml:lang="en">The exact report containing this passage.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#EvidencePassage" />
+    <rdfs:range rdf:resource="https://example.org/clearcare/ontology#InspectionReport" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/clearcare/ontology#assessesRegulation">
+    <rdfs:label xml:lang="en">assesses regulation</rdfs:label>
+    <rdfs:comment xml:lang="en">The regulatory provision assessed in this judgment.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#ComplianceFinding" />
+    <rdfs:range rdf:resource="https://example.org/clearcare/ontology#Regulation" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/clearcare/ontology#hasJudgment">
+    <rdfs:label xml:lang="en">has judgment</rdfs:label>
+    <rdfs:comment xml:lang="en">The outcome for this assessed regulation.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#ComplianceFinding" />
+    <rdfs:range rdf:resource="https://example.org/clearcare/ontology#JudgmentCategory" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/clearcare/ontology#planInReport">
+    <rdfs:label xml:lang="en">plan item in report</rdfs:label>
+    <rdfs:comment xml:lang="en">Identifies the report publishing the compliance plan item.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#CompliancePlanItem" />
+    <rdfs:range rdf:resource="https://example.org/clearcare/ontology#InspectionReport" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/clearcare/ontology#planForRegulation">
+    <rdfs:label xml:lang="en">plan item concerns regulation</rdfs:label>
+    <rdfs:comment xml:lang="en">Identifies the regulatory provision addressed by the plan item.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#CompliancePlanItem" />
+    <rdfs:range rdf:resource="https://example.org/clearcare/ontology#Regulation" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/clearcare/ontology#priceForHome">
+    <rdfs:label xml:lang="en">price for home</rdfs:label>
+    <rdfs:comment xml:lang="en">Identifies the centre associated with a price.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#ContractPrice" />
+    <rdfs:range rdf:resource="https://example.org/clearcare/ontology#NursingHome" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/clearcare/ontology#inPriceList">
+    <rdfs:label xml:lang="en">in price list</rdfs:label>
+    <rdfs:comment xml:lang="en">Identifies the dated list containing the weekly contract price.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#ContractPrice" />
+    <rdfs:range rdf:resource="https://example.org/clearcare/ontology#PriceList" />
+  </owl:ObjectProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/clearcare/ontology#centreID">
+    <rdfs:label xml:lang="en">HIQA centre ID</rdfs:label>
+    <rdfs:comment xml:lang="en">ClearCare numeric text identifier, for example 1.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#NursingHome" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/clearcare/ontology#registeredName">
+    <rdfs:label xml:lang="en">registered centre name</rdfs:label>
+    <rdfs:comment xml:lang="en">Name used in this register entry.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#RegisterEntry" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/clearcare/ontology#registeredAddress">
+    <rdfs:label xml:lang="en">registered address</rdfs:label>
+    <rdfs:comment xml:lang="en">Address published in this register entry.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#RegisterEntry" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/clearcare/ontology#maximumOccupancy">
+    <rdfs:label xml:lang="en">registered maximum occupancy</rdfs:label>
+    <rdfs:comment xml:lang="en">The maximum number of registered places. This number does not measure vacancies.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#RegisterEntry" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#nonNegativeInteger" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/clearcare/ontology#sourceURL">
+    <rdfs:label xml:lang="en">source URL</rdfs:label>
+    <rdfs:comment xml:lang="en">Published location of the source document.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#SourceDocument" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#anyURI" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/clearcare/ontology#sha256">
+    <rdfs:label xml:lang="en">source SHA-256</rdfs:label>
+    <rdfs:comment xml:lang="en">SHA-256 digest identifying the source bytes used.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#SourceDocument" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/clearcare/ontology#retrievedAt">
+    <rdfs:label xml:lang="en">retrieved at</rdfs:label>
+    <rdfs:comment xml:lang="en">Timestamp of the source download, when recorded.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#SourceDocument" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/clearcare/ontology#inspectionDate">
+    <rdfs:label xml:lang="en">inspection date</rdfs:label>
+    <rdfs:comment xml:lang="en">Date of inspection as printed in the report, in YYYY-MM-DD form.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#Inspection" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/clearcare/ontology#fieldworkID">
+    <rdfs:label xml:lang="en">HIQA fieldwork ID</rdfs:label>
+    <rdfs:comment xml:lang="en">Fieldwork identifier printed on the report cover.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#Inspection" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/clearcare/ontology#quote">
+    <rdfs:label xml:lang="en">source passage</rdfs:label>
+    <rdfs:comment xml:lang="en">Verbatim source words, with PDF line breaks normalised to spaces.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#EvidencePassage" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/clearcare/ontology#pageStart">
+    <rdfs:label xml:lang="en">first PDF page</rdfs:label>
+    <rdfs:comment xml:lang="en">One-based first page including the cover.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#EvidencePassage" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#positiveInteger" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/clearcare/ontology#pageEnd">
+    <rdfs:label xml:lang="en">last PDF page</rdfs:label>
+    <rdfs:comment xml:lang="en">One-based last page including the cover.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#EvidencePassage" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#positiveInteger" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/clearcare/ontology#weeklyEuro">
+    <rdfs:label xml:lang="en">euros per resident per week</rdfs:label>
+    <rdfs:comment xml:lang="en">Weekly contract price as published in its list.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#ContractPrice" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/clearcare/ontology#priceListDate">
+    <rdfs:label xml:lang="en">price list date</rdfs:label>
+    <rdfs:comment xml:lang="en">Published record date in YYYY-MM-DD form.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#PriceList" />
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#CareType_General_nursing_care">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#CareType" />
+    <rdfs:label xml:lang="en">General nursing care</rdfs:label>
+    <rdfs:comment xml:lang="en">General or 24-hour nursing care. Do not infer long-term care.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#CareType_Long_term_residential_care">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#CareType" />
+    <rdfs:label xml:lang="en">Long-term residential care</rdfs:label>
+    <rdfs:comment xml:lang="en">Long-term, long-stay or continuing residential care.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#CareType_Short_term_care">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#CareType" />
+    <rdfs:label xml:lang="en">Short-term care</rdfs:label>
+    <rdfs:comment xml:lang="en">Unspecified short-term care. Do not add automatically from respite or convalescence.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#CareType_Respite_care">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#CareType" />
+    <rdfs:label xml:lang="en">Respite care</rdfs:label>
+    <rdfs:comment xml:lang="en">Select only when the report directly supports current resident provision.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#CareType_Convalescent_care">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#CareType" />
+    <rdfs:label xml:lang="en">Convalescent care</rdfs:label>
+    <rdfs:comment xml:lang="en">Select only when the report directly supports current resident provision.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#CareType_Transitional_care">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#CareType" />
+    <rdfs:label xml:lang="en">Transitional care</rdfs:label>
+    <rdfs:comment xml:lang="en">Explicit transitional care, separate from step-down.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#CareType_Step_down_care">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#CareType" />
+    <rdfs:label xml:lang="en">Step-down care</rdfs:label>
+    <rdfs:comment xml:lang="en">Explicit step-down care, separate from transitional.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#CareType_Rehabilitation">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#CareType" />
+    <rdfs:label xml:lang="en">Rehabilitation</rdfs:label>
+    <rdfs:comment xml:lang="en">Actual rehabilitation service/programme, not a centre name or physiotherapy visit alone.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#CareType_Day_care">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#CareType" />
+    <rdfs:label xml:lang="en">Day care</rdfs:label>
+    <rdfs:comment xml:lang="en">A day service provided by this centre, not a room or another organisation alone.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#CareType_Dementia_care">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#CareType" />
+    <rdfs:label xml:lang="en">Dementia care</rdfs:label>
+    <rdfs:comment xml:lang="en">Care provision for dementia, including Alzheimer disease. Diagnosis alone is insufficient.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#CareType_Palliative_care">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#CareType" />
+    <rdfs:label xml:lang="en">Palliative care</rdfs:label>
+    <rdfs:comment xml:lang="en">Explicit palliative care. Do not add end-of-life automatically.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#CareType_End_of_life_care">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#CareType" />
+    <rdfs:label xml:lang="en">End-of-life care</rdfs:label>
+    <rdfs:comment xml:lang="en">Explicit end-of-life care. Do not add palliative automatically.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#CareType_Acquired_brain_injury_care">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#CareType" />
+    <rdfs:label xml:lang="en">Acquired brain injury care</rdfs:label>
+    <rdfs:comment xml:lang="en">Select only when the report directly supports current resident provision.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#CareType_Physical_disability_care">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#CareType" />
+    <rdfs:label xml:lang="en">Physical disability care</rdfs:label>
+    <rdfs:comment xml:lang="en">Select only when the report directly supports current resident provision.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#CareType_Sensory_impairment_care">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#CareType" />
+    <rdfs:label xml:lang="en">Sensory impairment care</rdfs:label>
+    <rdfs:comment xml:lang="en">Select only when the report directly supports current resident provision.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#CareType_Neurological_care">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#CareType" />
+    <rdfs:label xml:lang="en">Neurological care</rdfs:label>
+    <rdfs:comment xml:lang="en">Select only when the report directly supports current resident provision.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#CareType_Intellectual_disability_care">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#CareType" />
+    <rdfs:label xml:lang="en">Intellectual disability care</rdfs:label>
+    <rdfs:comment xml:lang="en">Select only when the report directly supports current resident provision.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#CareType_Mental_health_care">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#CareType" />
+    <rdfs:label xml:lang="en">Mental health care</rdfs:label>
+    <rdfs:comment xml:lang="en">Select only when the report directly supports current resident provision.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#RoomType_Single_room">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#RoomType" />
+    <rdfs:label xml:lang="en">Single room</rdfs:label>
+    <rdfs:comment xml:lang="en">One-person bedroom.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#RoomType_Twin_double_room">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#RoomType" />
+    <rdfs:label xml:lang="en">Twin/double room</rdfs:label>
+    <rdfs:comment xml:lang="en">Explicit two-person bedroom. A double bed alone is insufficient.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#RoomType_Multi_bed_room">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#RoomType" />
+    <rdfs:label xml:lang="en">Multi-bed room</rdfs:label>
+    <rdfs:comment xml:lang="en">Bedroom for three or more residents.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#RoomType_Shared_room_occupancy_unspecified">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#RoomType" />
+    <rdfs:label xml:lang="en">Shared room, occupancy unspecified</rdfs:label>
+    <rdfs:comment xml:lang="en">Explicit sharing, number unclear. Do not add when occupancy is known.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#RoomType_En_suite_facilities">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#RoomType" />
+    <rdfs:label xml:lang="en">En-suite facilities</rdfs:label>
+    <rdfs:comment xml:lang="en">Attached toilet/bathroom. Do not infer a shower or universal provision.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#RoomType_Shared_bathroom_facilities">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#RoomType" />
+    <rdfs:label xml:lang="en">Shared bathroom facilities</rdfs:label>
+    <rdfs:comment xml:lang="en">Bedrooms explicitly use shared bathrooms. Communal toilets alone are insufficient.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Music_and_singing">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Music and singing</rdfs:label>
+    <rdfs:comment xml:lang="en">Choir, sing-alongs, live music, listening or playing instruments.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Dancing">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Dancing</rdfs:label>
+    <rdfs:comment xml:lang="en">Select only when the report directly supports current resident provision.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Drama_and_performances">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Drama and performances</rdfs:label>
+    <rdfs:comment xml:lang="en">Drama, theatre or non-music performance.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Arts_and_crafts">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Arts and crafts</rdfs:label>
+    <rdfs:comment xml:lang="en">Art, painting, colouring, pottery and crafts.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Knitting_and_sewing">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Knitting and sewing</rdfs:label>
+    <rdfs:comment xml:lang="en">Explicit knitting/sewing. Do not automatically add arts and crafts.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Cooking_and_baking">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Cooking and baking</rdfs:label>
+    <rdfs:comment xml:lang="en">Resident cooking/baking, not ordinary meal preparation.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Gardening_and_flower_arranging">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Gardening and flower arranging</rdfs:label>
+    <rdfs:comment xml:lang="en">Gardening, horticulture or flower arranging. Garden alone is insufficient.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Bingo">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Bingo</rdfs:label>
+    <rdfs:comment xml:lang="en">Select only when the report directly supports current resident provision.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Quizzes_and_word_games">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Quizzes and word games</rdfs:label>
+    <rdfs:comment xml:lang="en">Quizzes, crosswords and word games.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Board_and_card_games">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Board and card games</rdfs:label>
+    <rdfs:comment xml:lang="en">Board games, cards, bridge, Scrabble or jigsaws. Vague games need review.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Ball_and_movement_games">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Ball and movement games</rdfs:label>
+    <rdfs:comment xml:lang="en">Ball, balloon, parachute, bowling and similar games.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Reading_and_writing">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Reading and writing</rdfs:label>
+    <rdfs:comment xml:lang="en">Books/newspapers, book clubs, poetry, storytelling or creative writing.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Talks_and_discussion_groups">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Talks and discussion groups</rdfs:label>
+    <rdfs:comment xml:lang="en">Organised talks/discussion, not ordinary conversation alone.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Exercise_classes">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Exercise classes</rdfs:label>
+    <rdfs:comment xml:lang="en">Exercise sessions, chair exercise, yoga, Tai Chi, Pilates or Zumba.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Walking">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Walking</rdfs:label>
+    <rdfs:comment xml:lang="en">Walks as an activity, not routine corridor movement.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Outings">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Outings</rdfs:label>
+    <rdfs:comment xml:lang="en">Resident trips outside the centre. Do not infer transport.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Social_gatherings_and_celebrations">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Social gatherings and celebrations</rdfs:label>
+    <rdfs:comment xml:lang="en">Coffee mornings, parties, social clubs or organised celebrations.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Mens_groups">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Men’s groups</rdfs:label>
+    <rdfs:comment xml:lang="en">Men's Shed or explicitly named men's groups.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Films_and_television">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Films and television</rdfs:label>
+    <rdfs:comment xml:lang="en">Resident access to films/TV, not staff equipment.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Radio">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Radio</rdfs:label>
+    <rdfs:comment xml:lang="en">Resident radio access or radio activity.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Reminiscence_activities">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Reminiscence activities</rdfs:label>
+    <rdfs:comment xml:lang="en">Explicit reminiscence session/activity.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Sensory_activities">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Sensory activities</rdfs:label>
+    <rdfs:comment xml:lang="en">Sensory engagement/games. Room alone is insufficient.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Cognitive_stimulation_therapy">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Cognitive stimulation therapy</rdfs:label>
+    <rdfs:comment xml:lang="en">Explicitly named therapy, not inferred from games.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Sonas">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Sonas</rdfs:label>
+    <rdfs:comment xml:lang="en">Explicitly named programme. Do not infer additional therapies.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Physiotherapy">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Physiotherapy</rdfs:label>
+    <rdfs:comment xml:lang="en">Available physiotherapy service. Room alone is insufficient.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Occupational_therapy">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Occupational therapy</rdfs:label>
+    <rdfs:comment xml:lang="en">Available occupational therapy service.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Music_therapy">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Music therapy</rdfs:label>
+    <rdfs:comment xml:lang="en">Explicit therapy, not ordinary music.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Art_therapy">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Art therapy</rdfs:label>
+    <rdfs:comment xml:lang="en">Explicit therapy, not ordinary art.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Pet_therapy">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Pet therapy</rdfs:label>
+    <rdfs:comment xml:lang="en">Explicit pet therapy/animal-interaction session. Pet alone is insufficient.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Aromatherapy">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Aromatherapy</rdfs:label>
+    <rdfs:comment xml:lang="en">Select only when the report directly supports current resident provision.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Meditation_and_relaxation">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Meditation and relaxation</rdfs:label>
+    <rdfs:comment xml:lang="en">Explicit sessions. Quiet room alone is insufficient.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Hairdressing">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Hairdressing</rdfs:label>
+    <rdfs:comment xml:lang="en">Available hairdresser/service. Salon alone is insufficient.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Beauty_and_nail_care">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Beauty and nail care</rdfs:label>
+    <rdfs:comment xml:lang="en">Beauty treatments, manicures or nail care.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Massage">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Massage</rdfs:label>
+    <rdfs:comment xml:lang="en">Including hand massage.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Activity_Religious_services_and_prayer">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Activity" />
+    <rdfs:label xml:lang="en">Religious services and prayer</rdfs:label>
+    <rdfs:comment xml:lang="en">Mass, prayer, rosary, chaplain or streamed worship. Chapel alone is insufficient.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Garden">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Garden</rdfs:label>
+    <rdfs:comment xml:lang="en">Resident garden. Nearby public gardens or grounds with unclear resident use need review.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Courtyard">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Courtyard</rdfs:label>
+    <rdfs:comment xml:lang="en">Resident courtyard. Courtyard garden can support both if both are explicit.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Patio_terrace">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Patio/terrace</rdfs:label>
+    <rdfs:comment xml:lang="en">Select only when the report directly supports current resident provision.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Balcony">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Balcony</rdfs:label>
+    <rdfs:comment xml:lang="en">Select only when the report directly supports current resident provision.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Outdoor_space_type_unspecified">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Outdoor space, type unspecified</rdfs:label>
+    <rdfs:comment xml:lang="en">Resident outdoor space, type unclear. Do not add when type is known.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Lounge_day_room">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Lounge/day room</rdfs:label>
+    <rdfs:comment xml:lang="en">Select only when the report directly supports current resident provision.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Dining_room">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Dining room</rdfs:label>
+    <rdfs:comment xml:lang="en">Resident dining room. Menu/mealtime descriptions excluded.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Activities_room">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Activities room</rdfs:label>
+    <rdfs:comment xml:lang="en">Select only when the report directly supports current resident provision.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Private_visitors_family_room">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Private visitors/family room</rdfs:label>
+    <rdfs:comment xml:lang="en">Dedicated room, not bedroom visits alone.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Conservatory_sun_room">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Conservatory/sun room</rdfs:label>
+    <rdfs:comment xml:lang="en">Select only when the report directly supports current resident provision.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Quiet_relaxation_room">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Quiet/relaxation room</rdfs:label>
+    <rdfs:comment xml:lang="en">Quiet/relaxation room. No inferred religious use.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Chapel_oratory">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Chapel/oratory</rdfs:label>
+    <rdfs:comment xml:lang="en">Physical space. Mass alone is insufficient.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Prayer_reflection_room">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Prayer/reflection room</rdfs:label>
+    <rdfs:comment xml:lang="en">Physical room. Not automatically chapel/oratory.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Library">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Library</rdfs:label>
+    <rdfs:comment xml:lang="en">On-site library, not books alone or a public library.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Cinema_room">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Cinema room</rdfs:label>
+    <rdfs:comment xml:lang="en">Actual room, not TV/movie night alone.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Games_room">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Games room</rdfs:label>
+    <rdfs:comment xml:lang="en">Dedicated room, not games in lounge alone.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Sensory_room">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Sensory room</rdfs:label>
+    <rdfs:comment xml:lang="en">Sensory/Snoezelen room. Non-functional or conflicting accounts need review.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Gym">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Gym</rdfs:label>
+    <rdfs:comment xml:lang="en">Existing resident gym, not future proposal.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Cafe_coffee_dock">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Café/coffee dock</rdfs:label>
+    <rdfs:comment xml:lang="en">On-site cafe/coffee dock for residents.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Shop">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Shop</rdfs:label>
+    <rdfs:comment xml:lang="en">Operating shop, not painted shop fronts.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Hairdressing_beauty_salon">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Hairdressing/beauty salon</rdfs:label>
+    <rdfs:comment xml:lang="en">Physical salon. Visiting hairdresser alone is insufficient.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Designated_smoking_area">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Designated smoking area</rdfs:label>
+    <rdfs:comment xml:lang="en">Resident smoking room, hut or designated space.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Physiotherapy_room">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Physiotherapy room</rdfs:label>
+    <rdfs:comment xml:lang="en">Dedicated room, not temporarily borrowed space.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Occupational_therapy_room">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Occupational therapy room</rdfs:label>
+    <rdfs:comment xml:lang="en">Dedicated occupational therapy room.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Hydrotherapy_pool_bathroom">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Hydrotherapy pool/bathroom</rdfs:label>
+    <rdfs:comment xml:lang="en">Explicit hydrotherapy facility, not any assisted bath.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Resident_internet_Wi_Fi">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Resident internet/Wi-Fi</rdfs:label>
+    <rdfs:comment xml:lang="en">Available to residents, not staff-only.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Visitor_parking">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Visitor parking</rdfs:label>
+    <rdfs:comment xml:lang="en">On-site visitor parking, not staff-only.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Passenger_lift">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Passenger lift</rdfs:label>
+    <rdfs:comment xml:lang="en">Resident passenger lift, not service lift alone.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Stairlift">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Stairlift</rdfs:label>
+    <rdfs:comment xml:lang="en">Resident stairlift/chairlift.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Dementia_specific_unit">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Dementia-specific unit</rdfs:label>
+    <rdfs:comment xml:lang="en">Dedicated unit/area. Dementia care alone is insufficient.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Mental_health_specific_unit">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Mental-health-specific unit</rdfs:label>
+    <rdfs:comment xml:lang="en">Explicit dedicated unit/area.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Acquired_brain_injury_unit">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Acquired-brain-injury unit</rdfs:label>
+    <rdfs:comment xml:lang="en">Explicit dedicated unit/area.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Convalescence_unit">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Convalescence unit</rdfs:label>
+    <rdfs:comment xml:lang="en">Explicit dedicated convalescence unit.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Facility_Centre_provided_bus_car_transport">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Facility" />
+    <rdfs:label xml:lang="en">Centre-provided bus/car transport</rdfs:label>
+    <rdfs:comment xml:lang="en">Mentioned vehicle provided for residents, no ownership proof required. Exclude public transport and vehicle-free outings.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Home_1">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#NursingHome" />
+    <rdfs:label xml:lang="en">Aclare House Nursing Home</rdfs:label>
+    <cc:centreID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1</cc:centreID>
+    <cc:hasRegisterEntry rdf:resource="https://example.org/clearcare/ontology#RegisterEntry_20261026_1" />
+    <cc:hasInspection rdf:resource="https://example.org/clearcare/ontology#Inspection_MON0049345" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Register_20261026">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#RegisterSnapshot" />
+    <rdfs:label xml:lang="en">HIQA older persons register retrieved 26 October 2026</rdfs:label>
+    <cc:sourceURL rdf:datatype="http://www.w3.org/2001/XMLSchema#anyURI">https://www.hiqa.ie/centre/export/older_persons_register.csv?_format=csv</cc:sourceURL>
+    <cc:sha256 rdf:datatype="http://www.w3.org/2001/XMLSchema#string">870ca9905d4ca22fc55adeeed3c1a5d6539ec445604ff88fa3c85bedc5ef53a2</cc:sha256>
+    <cc:retrievedAt rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-10-26T11:35:36+00:00</cc:retrievedAt>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#RegisterEntry_20261026_1">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#RegisterEntry" />
+    <rdfs:label xml:lang="en">Aclare House register entry, 26 October 2026</rdfs:label>
+    <cc:entryForHome rdf:resource="https://example.org/clearcare/ontology#Home_1" />
+    <cc:fromSnapshot rdf:resource="https://example.org/clearcare/ontology#Register_20261026" />
+    <cc:recordsCounty rdf:resource="https://example.org/clearcare/ontology#County_Dublin" />
+    <cc:recordsProvider rdf:resource="https://example.org/clearcare/ontology#Provider_Aclare" />
+    <cc:registeredName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Aclare House Nursing Home</cc:registeredName>
+    <cc:registeredAddress rdf:datatype="http://www.w3.org/2001/XMLSchema#string">4/5 Tivoli Terrace South, Dun Laoghaire, A96 FX74</cc:registeredAddress>
+    <cc:maximumOccupancy rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">27</cc:maximumOccupancy>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#County_Dublin">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#County" />
+    <rdfs:label xml:lang="en">Dublin</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Provider_Aclare">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Provider" />
+    <rdfs:label xml:lang="en">Aclare Nursing Home Limited</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Inspection_MON0049345">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Inspection" />
+    <rdfs:label xml:lang="en">Aclare House inspection, 15 January 2026</rdfs:label>
+    <cc:inspectionDate rdf:datatype="http://www.w3.org/2001/XMLSchema#string">2026-01-15</cc:inspectionDate>
+    <cc:fieldworkID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MON-0049345</cc:fieldworkID>
+    <cc:inspectsHome rdf:resource="https://example.org/clearcare/ontology#Home_1" />
+    <cc:hasInspectionReport rdf:resource="https://example.org/clearcare/ontology#Report_MON0049345" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Report_MON0049345">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#InspectionReport" />
+    <rdfs:label xml:lang="en">HIQA inspection report for Aclare House, 15 January 2026</rdfs:label>
+    <cc:documentsInspection rdf:resource="https://example.org/clearcare/ontology#Inspection_MON0049345" />
+    <cc:sourceURL rdf:datatype="http://www.w3.org/2001/XMLSchema#anyURI">https://www.hiqa.ie/system/files/inspectionreports/0001-aclare-house-nursing-home-15-january-2026.pdf</cc:sourceURL>
+    <cc:sha256 rdf:datatype="http://www.w3.org/2001/XMLSchema#string">220e8b82583294ce6470a23b807d7baba5004344ed62a0af8d9dd2c7bca9e8a4</cc:sha256>
+    <cc:recordsFinding rdf:resource="https://example.org/clearcare/ontology#Finding_MON0049345_Garden" />
+    <cc:recordsFinding rdf:resource="https://example.org/clearcare/ontology#Finding_MON0049345_Reg19" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Passage_MON0049345_Garden">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#EvidencePassage" />
+    <rdfs:label xml:lang="en">Garden evidence, PDF page 6</rdfs:label>
+    <cc:passageIn rdf:resource="https://example.org/clearcare/ontology#Report_MON0049345" />
+    <cc:pageStart rdf:datatype="http://www.w3.org/2001/XMLSchema#positiveInteger">6</cc:pageStart>
+    <cc:pageEnd rdf:datatype="http://www.w3.org/2001/XMLSchema#positiveInteger">6</cc:pageEnd>
+    <cc:quote rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Residents had unrestricted access to a secure back garden.</cc:quote>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Finding_MON0049345_Garden">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#AmenityFinding" />
+    <rdfs:label xml:lang="en">Resident access to a garden at the January inspection</rdfs:label>
+    <cc:reportedIn rdf:resource="https://example.org/clearcare/ontology#Report_MON0049345" />
+    <cc:supportedBy rdf:resource="https://example.org/clearcare/ontology#Passage_MON0049345_Garden" />
+    <cc:classifiesProvisionAs rdf:resource="https://example.org/clearcare/ontology#Facility_Garden" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Passage_MON0049345_Reg19">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#EvidencePassage" />
+    <rdfs:label xml:lang="en">Regulation 19 judgment, PDF page 13</rdfs:label>
+    <cc:passageIn rdf:resource="https://example.org/clearcare/ontology#Report_MON0049345" />
+    <cc:pageStart rdf:datatype="http://www.w3.org/2001/XMLSchema#positiveInteger">13</cc:pageStart>
+    <cc:pageEnd rdf:datatype="http://www.w3.org/2001/XMLSchema#positiveInteger">13</cc:pageEnd>
+    <cc:quote rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Regulation 19: Directory of residents Compliant</cc:quote>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#DirectoryOfResidentsRegulation">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#Regulation" />
+    <rdfs:label xml:lang="en">Regulation 19: Directory of residents</rdfs:label>
+    <rdfs:comment xml:lang="en">Provision assessed under this title in Appendix 1 of the example report.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Judgment_Compliant">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#JudgmentCategory" />
+    <rdfs:label xml:lang="en">Compliant</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Judgment_SubstantiallyCompliant">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#JudgmentCategory" />
+    <rdfs:label xml:lang="en">Substantially compliant</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Judgment_NotCompliant">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#JudgmentCategory" />
+    <rdfs:label xml:lang="en">Not compliant</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://example.org/clearcare/ontology#Finding_MON0049345_Reg19">
+    <rdf:type rdf:resource="https://example.org/clearcare/ontology#ComplianceFinding" />
+    <rdfs:label xml:lang="en">Directory of residents judgment at the January inspection</rdfs:label>
+    <cc:reportedIn rdf:resource="https://example.org/clearcare/ontology#Report_MON0049345" />
+    <cc:supportedBy rdf:resource="https://example.org/clearcare/ontology#Passage_MON0049345_Reg19" />
+    <cc:assessesRegulation rdf:resource="https://example.org/clearcare/ontology#DirectoryOfResidentsRegulation" />
+    <cc:hasJudgment rdf:resource="https://example.org/clearcare/ontology#Judgment_Compliant" />
+  </owl:NamedIndividual>
+  <owl:AnnotationProperty rdf:about="https://example.org/clearcare/ontology#exampleQuery">
+    <rdfs:label xml:lang="en">Example SPARQL query</rdfs:label>
+    <rdfs:comment xml:lang="en">Retrieves an answer from the included demonstration data.</rdfs:comment>
+  </owl:AnnotationProperty>
+  <owl:AllDifferent>
+    <owl:distinctMembers rdf:parseType="Collection">
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_General_nursing_care" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Long_term_residential_care" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Short_term_care" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Respite_care" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Convalescent_care" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Transitional_care" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Step_down_care" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Rehabilitation" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Day_care" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Dementia_care" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Palliative_care" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_End_of_life_care" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Acquired_brain_injury_care" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Physical_disability_care" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Sensory_impairment_care" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Neurological_care" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Intellectual_disability_care" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#CareType_Mental_health_care" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#RoomType_Single_room" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#RoomType_Twin_double_room" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#RoomType_Multi_bed_room" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#RoomType_Shared_room_occupancy_unspecified" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#RoomType_En_suite_facilities" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#RoomType_Shared_bathroom_facilities" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Music_and_singing" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Dancing" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Drama_and_performances" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Arts_and_crafts" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Knitting_and_sewing" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Cooking_and_baking" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Gardening_and_flower_arranging" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Bingo" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Quizzes_and_word_games" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Board_and_card_games" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Ball_and_movement_games" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Reading_and_writing" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Talks_and_discussion_groups" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Exercise_classes" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Walking" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Outings" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Social_gatherings_and_celebrations" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Mens_groups" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Films_and_television" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Radio" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Reminiscence_activities" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Sensory_activities" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Cognitive_stimulation_therapy" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Sonas" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Physiotherapy" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Occupational_therapy" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Music_therapy" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Art_therapy" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Pet_therapy" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Aromatherapy" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Meditation_and_relaxation" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Hairdressing" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Beauty_and_nail_care" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Massage" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Activity_Religious_services_and_prayer" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Garden" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Courtyard" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Patio_terrace" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Balcony" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Outdoor_space_type_unspecified" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Lounge_day_room" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Dining_room" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Activities_room" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Private_visitors_family_room" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Conservatory_sun_room" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Quiet_relaxation_room" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Chapel_oratory" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Prayer_reflection_room" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Library" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Cinema_room" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Games_room" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Sensory_room" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Gym" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Cafe_coffee_dock" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Shop" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Hairdressing_beauty_salon" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Designated_smoking_area" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Physiotherapy_room" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Occupational_therapy_room" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Hydrotherapy_pool_bathroom" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Resident_internet_Wi_Fi" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Visitor_parking" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Passenger_lift" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Stairlift" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Dementia_specific_unit" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Mental_health_specific_unit" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Acquired_brain_injury_unit" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Convalescence_unit" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Facility_Centre_provided_bus_car_transport" />
+    </owl:distinctMembers>
+  </owl:AllDifferent>
+  <owl:AllDifferent>
+    <owl:distinctMembers rdf:parseType="Collection">
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Judgment_Compliant" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Judgment_SubstantiallyCompliant" />
+      <rdf:Description rdf:about="https://example.org/clearcare/ontology#Judgment_NotCompliant" />
+    </owl:distinctMembers>
+  </owl:AllDifferent>
+  <owl:ObjectProperty rdf:about="https://example.org/clearcare/ontology#hasRegisterEntry">
+    <rdfs:label xml:lang="en">has register entry</rdfs:label>
+    <owl:inverseOf rdf:resource="https://example.org/clearcare/ontology#entryForHome" />
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#NursingHome" />
+    <rdfs:range rdf:resource="https://example.org/clearcare/ontology#RegisterEntry" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/clearcare/ontology#hasInspection">
+    <rdfs:label xml:lang="en">has inspection</rdfs:label>
+    <owl:inverseOf rdf:resource="https://example.org/clearcare/ontology#inspectsHome" />
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#NursingHome" />
+    <rdfs:range rdf:resource="https://example.org/clearcare/ontology#Inspection" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/clearcare/ontology#hasInspectionReport">
+    <rdfs:label xml:lang="en">has inspection report</rdfs:label>
+    <owl:inverseOf rdf:resource="https://example.org/clearcare/ontology#documentsInspection" />
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#Inspection" />
+    <rdfs:range rdf:resource="https://example.org/clearcare/ontology#InspectionReport" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/clearcare/ontology#recordsFinding">
+    <rdfs:label xml:lang="en">records finding</rdfs:label>
+    <owl:inverseOf rdf:resource="https://example.org/clearcare/ontology#reportedIn" />
+    <rdfs:domain rdf:resource="https://example.org/clearcare/ontology#InspectionReport" />
+    <rdfs:range rdf:resource="https://example.org/clearcare/ontology#ReportFinding" />
+  </owl:ObjectProperty>
+</rdf:RDF>
